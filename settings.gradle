@@ -1,0 +1,12 @@
+rootProject.name = 'andromeda'
+
+include 'common'
+include 'core'
+include 'api'
+include 'batch'
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
