@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  # H2 인메모리 데이터베이스 (로컬 개발용)
+  datasource:
+    url: jdbc:h2:mem:andromeda
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # H2 콘솔 활성화
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+
+  # Spring Security (개발용 기본 인증)
+  security:
+    user:
+      name: admin
+      password: admin
+
+logging:
+  level:
+    me.daejeong.andromeda: DEBUG
+    org.springframework.web: DEBUG

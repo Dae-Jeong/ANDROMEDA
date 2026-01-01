@@ -79,8 +79,13 @@ out/
 .env
 .env.local
 .env.*.local
+
+# Properties는 사용 안 함 (YAML 사용)
 application-local.properties
-application-local.yml
+
+# 개인 설정 파일만 제외 (실제 비밀번호가 있는 경우)
+application-secret.yml
+application-*.local.yml
 
 # Database
 *.db

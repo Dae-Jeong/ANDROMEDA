@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: andromeda-api
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  # Profile 기본값 (로컬 개발용)
+  profiles:
+    active: local

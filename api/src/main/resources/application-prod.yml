@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  # PostgreSQL (환경변수로 주입)
+  datasource:
+    url: ${DATABASE_URL}
+    driver-class-name: org.postgresql.Driver
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+
+  jpa:
+    hibernate:
+      ddl-auto: validate  # 운영에서는 validate만 사용
+    show-sql: false
+
+  # H2 콘솔 비활성화
+  h2:
+    console:
+      enabled: false
+
+logging:
+  level:
+    me.daejeong.andromeda: INFO
+    org.springframework.web: WARN
+
+# 운영 환경에서는 환경변수로 설정:
+# export DATABASE_URL=jdbc:postgresql://your-db-host:5432/andromeda
+# export DATABASE_USERNAME=your_username
+# export DATABASE_PASSWORD=your_password
+# export SERVER_PORT=8080
