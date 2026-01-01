@@ -3,6 +3,7 @@ spring-boot = "4.0.1"
 spring-dependency-management = "1.1.7"
 jjwt = "0.12.3"
 lombok = "1.18.36"
+spotless = "8.1.0"
 
 [libraries]
 # Spring Boot BOM
@@ -41,3 +42,4 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
