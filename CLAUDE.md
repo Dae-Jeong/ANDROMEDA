@@ -14,6 +14,181 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Project language: **Korean** (code, comments, commits, business logic)
 - Documentation language: English for technical docs, Korean for business/design docs
 
+## Module Architecture
+
+### common module
+**Purpose**: Domain logic, data access, business rules
+- `domain/`: JPA entities (DB table mapping)
+- `repository/`: Spring Data JPA repositories
+- `service/`: Business logic (Service layer)
+- `dto/`: Internal transfer DTOs (optional)
+
+### api module
+**Purpose**: REST API exposure, request/response transformation
+- `controller/`: REST controllers (organized by domain)
+- `dto/request/`: API Request DTOs (client → server)
+- `dto/response/`: API Response DTOs (server → client)
+
+### batch module
+**Purpose**: Batch jobs, scheduling
+- `job/`: Batch jobs (purchase suggestions, inventory checks, etc.)
+- `scheduler/`: Schedulers
+
+**Rationale**:
+- Separation of concerns (API handles HTTP layer, common handles business logic)
+- Reusability (common is shared by both api and batch modules)
+- DTO separation: API DTOs are client contracts, Domain Entities are DB structures - separation prevents internal changes from affecting external APIs
+
+## Coding Conventions
+
+### DTO Naming
+- **Request**: `{Action}{Domain}Request`
+  - Examples: `CreateUserRequest`, `UpdateProductRequest`, `LoginRequest`
+- **Response**: `{Domain}Response` or `{Domain}{Detail}Response`
+  - Examples: `UserResponse`, `ProductDetailResponse`, `LoginResponse`
+
+### Package Structure
+```
+api/dto/request/{domain}/      # Request DTOs by domain
+api/dto/response/{domain}/     # Response DTOs by domain
+common/domain/{domain}/        # Entities by domain
+common/service/{domain}/       # Services by domain
+```
+
+**Example**:
+```
+api/dto/request/user/CreateUserRequest.java
+api/dto/response/user/UserResponse.java
+common/domain/user/User.java
+common/service/user/UserService.java
+```
+
+### Validation
+
+#### Principles
+- **DRY (Don't Repeat Yourself)**: Use custom validation annotations to avoid duplicating validation logic across DTOs
+- **Domain-driven**: Validation rules are business rules, not presentation concerns
+- **Reusable**: Validation should work across API, domain entities, and batch modules
+- **Declarative**: Prefer annotations over imperative validation code
+
+#### Module Location
+**Location**: `common/validation/` ✅
+
+**Rationale**:
+- Validation rules = business rules (domain layer responsibility)
+- Shared across api (DTO validation), common (entity validation), and batch (input validation)
+- Maintains proper dependency direction: api/batch → common
+- Follows Spring Data JPA and Hibernate Validator conventions
+
+#### Package Structure
+```
+common/validation/
+├── annotation/              # Custom validation annotations
+│   ├── ValidPhone.java
+│   ├── ValidEmail.java
+│   ├── ValidBusinessNumber.java
+│   ├── ValidProductCode.java
+│   └── ValidUsername.java
+├── validator/               # Validator implementations
+│   ├── PhoneValidator.java
+│   ├── EmailValidator.java
+│   └── BusinessNumberValidator.java
+└── constants/               # Validation constants
+    ├── ValidationPatterns.java  # Regex patterns
+    └── ValidationMessages.java  # Error messages
+```
+
+#### Naming Conventions
+- **Annotation**: `Valid{Domain}` or `Valid{Concept}`
+  - Examples: `@ValidPhone`, `@ValidEmail`, `@ValidProductCode`
+- **Validator**: `{Concept}Validator`
+  - Examples: `PhoneValidator`, `EmailValidator`
+- **Constants**: `{Category}Patterns` or `{Category}Messages`
+  - Examples: `ValidationPatterns`, `ValidationMessages`
+
+#### Implementation Guidelines
+
+**1. Custom Annotation**
+```java
+@Target({ElementType.FIELD, ElementType.PARAMETER})
+@Retention(RetentionPolicy.RUNTIME)
+@Constraint(validatedBy = PhoneValidator.class)
+public @interface ValidPhone {
+    String message() default "전화번호 형식이 올바르지 않습니다 (010-XXXX-XXXX)";
+    Class<?>[] groups() default {};
+    Class<? extends Payload>[] payload() default {};
+}
+```
+
+**2. Validator Implementation**
+```java
+public class PhoneValidator implements ConstraintValidator<ValidPhone, String> {
+    private static final Pattern PATTERN = Pattern.compile("^010-\\d{4}-\\d{4}$");
+
+    @Override
+    public boolean isValid(String value, ConstraintValidatorContext context) {
+        if (value == null) return true; // Null handled by @NotNull
+        return PATTERN.matcher(value).matches();
+    }
+}
+```
+
+**3. Constants (Optional)**
+```java
+public class ValidationPatterns {
+    public static final String PHONE = "^010-\\d{4}-\\d{4}$";
+    public static final String BUSINESS_NUMBER = "^\\d{3}-\\d{2}-\\d{5}$";
+    public static final String PRODUCT_CODE = "^[A-Z0-9]{2,50}$";
+}
+```
+
+#### Usage Examples
+
+**API DTO**:
+```java
+// api/dto/request/user/CreateUserRequest.java
+public class CreateUserRequest {
+    @ValidUsername
+    @NotBlank
+    private String username;
+
+    @ValidPhone
+    private String phone;
+
+    @ValidEmail
+    @NotBlank
+    private String email;
+}
+```
+
+**Domain Entity**:
+```java
+// common/domain/user/User.java
+@Entity
+public class User {
+    @ValidPhone
+    private String phone;
+
+    @ValidEmail
+    @Column(nullable = false)
+    private String email;
+}
+```
+
+**Batch Input**:
+```java
+// batch/job/dto/UserImportDto.java
+public class UserImportDto {
+    @ValidPhone
+    private String phone;
+}
+```
+
+#### Migration Strategy
+- **New code**: Use custom validation annotations from the start
+- **Existing code**: Refactor when touching validation logic (Boy Scout Rule)
+- **Priority**: High-frequency validations first (phone, email, business number)
+
 ## Documentation Principles
 
 - Compact: Remove unnecessary explanations

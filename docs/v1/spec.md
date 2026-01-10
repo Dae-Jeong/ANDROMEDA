@@ -29,12 +29,96 @@
 
 ### User Domain
 - 토큰 기반 인증 (Access Token 30분, Refresh Token 1일)
-- 중복 로그인 금지
+- 중복 로그인 금지 (`forceLogout` 옵션으로 기존 세션 강제 종료)
 - 역할 기반 접근 제어 (RBAC)
+- 계층형 권한 구조 (Hierarchical Permission)
 - 부서 계층 구조
+- 창고 기반 데이터 격리
 - 포괄적 감사 추적
 
 > **상세 정책**: [policy.md § 보안 정책](./policy.md) 참조
+
+#### 권한 구조 (RBAC + Hierarchical Permission)
+
+**구조**: Role이 Permission을 그룹으로 관리
+```
+Role ─── Permission 묶음
+  │
+User ─── Role (1개)
+```
+
+**Permission 형식**: 도메인별 액션 배열 (Hierarchical)
+```json
+{
+  "permissions": {
+    "user": ["READ", "CREATE", "UPDATE", "DELETE"],
+    "product": ["READ", "CREATE"],
+    "inventory": ["READ"]
+  }
+}
+```
+
+**와일드카드 지원**: 전체 액션 허용
+```json
+{
+  "permissions": {
+    "user": ["*"],
+    "product": ["*"]
+  }
+}
+```
+
+**권한 체크 로직**:
+```javascript
+function can(permissions, domain, action) {
+  const actions = permissions[domain];
+  if (!actions) return false;
+  return actions.includes('*') || actions.includes(action);
+}
+```
+
+**도메인 목록**:
+
+| 도메인 | 설명 |
+|--------|------|
+| `user` | 사용자 관리 |
+| `department` | 부서 관리 |
+| `role` | 역할 관리 |
+| `product` | 제품 관리 |
+| `category` | 카테고리 관리 |
+| `unit` | 단위 관리 |
+| `supplier` | 공급사 관리 |
+| `customer` | 고객 관리 |
+| `warehouse` | 창고 관리 |
+| `location` | 로케이션 관리 |
+| `lot` | LOT 관리 |
+| `inventory` | 재고 관리 |
+| `stockLevel` | 재고 수준 관리 |
+| `purchaseOrder` | 발주 관리 |
+| `inboundReceipt` | 입고 관리 |
+| `salesOrder` | 판매 주문 관리 |
+| `outboundShipment` | 출고 관리 |
+| `pickingTask` | 피킹 작업 |
+| `packingTask` | 패킹 작업 |
+| `analytics` | 분석/대시보드 |
+| `notification` | 알림 |
+
+**액션 목록**:
+
+| Phase | 액션 | 설명 |
+|-------|------|------|
+| Phase 1 | `READ` | 조회 |
+| Phase 1 | `CREATE` | 생성 |
+| Phase 1 | `UPDATE` | 수정 (APPROVE, REJECT 등 상태 변경 포함) |
+| Phase 1 | `DELETE` | 삭제 |
+| Phase 2 | `APPROVE` | 승인 (고도화 시 분리) |
+| Phase 2 | `REJECT` | 반려 (고도화 시 분리) |
+| Phase 2 | `CANCEL` | 취소 (고도화 시 분리) |
+
+**창고 기반 데이터 격리**:
+- 모든 API 요청은 `X-Warehouse-Id` 헤더 필수
+- 사용자는 항상 1개 창고 컨텍스트에서만 작업
+- 전체 창고 조회는 별도 어드민 시스템으로 분리
 
 ### Purchase & Inbound Domain
 - 발주 생명주기: PENDING → APPROVED → 입고
@@ -276,12 +360,14 @@ HAVING order_base_qty != COALESCE(shipped_base_qty, 0);
 3. **로케이션 필수**: 모든 입출고 작업은 `location_id` 지정
 4. **기본 단위 일관성**: 모든 재고는 `product.base_unit_code`로 저장
 5. **FIFO 강제**: 피킹 로직은 `manufacture_date ASC`로 LOT 조회 필수
+6. **창고 컨텍스트 필수**: 모든 API 요청은 `X-Warehouse-Id` 헤더 필수
 
 ## 버전 정보
-- 버전: 1.0
+- 버전: 1.1
 - 상태: 초기 설계
-- 최종 수정: 2025-12-21
+- 최종 수정: 2025-01-10
 - 변경 이력:
-  - 단위 처리 논리 검증 완료 (allow_decimal 기준, conversion_rate_snapshot, 거래 항목 연결)
-  - 복수 LOT 할당 시 소수점 허용/불가 단위 분리
-  - 거래 항목 간 FK 관계 명시 (추적성 강화)
+  - v1.1: RBAC + Hierarchical Permission 구조 추가, 창고 기반 데이터 격리 정책 추가, forceLogout 옵션 추가
+  - v1.0: 단위 처리 논리 검증 완료 (allow_decimal 기준, conversion_rate_snapshot, 거래 항목 연결)
+  - v1.0: 복수 LOT 할당 시 소수점 허용/불가 단위 분리
+  - v1.0: 거래 항목 간 FK 관계 명시 (추적성 강화)
