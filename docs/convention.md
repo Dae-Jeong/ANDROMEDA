@@ -687,11 +687,330 @@ tasks.named<org.springframework.boot.gradle.tasks.bundling.BootBuildImage>("boot
 
 ---
 
+## 5. Controller 컨벤션
+
+### 5.1 패키지 구조
+
+```
+api/src/main/java/.../api/
+├── controller/
+│   ├── user/           # 도메인별 패키지
+│   │   ├── AuthController.java
+│   │   ├── UserController.java
+│   │   ├── DepartmentController.java
+│   │   └── RoleController.java
+│   ├── product/
+│   │   ├── ProductController.java
+│   │   ├── CategoryController.java
+│   │   └── UnitController.java
+│   └── partner/
+│       ├── SupplierController.java
+│       └── CustomerController.java
+├── dto/
+│   ├── request/        # 도메인별 Request DTO
+│   └── response/       # 도메인별 Response DTO
+├── support/            # Controller 지원 클래스
+│   ├── RequestContext.java
+│   ├── RequestContextArgumentResolver.java
+│   ├── CursorPageRequest.java
+│   └── CursorPageResponse.java
+└── filter/             # 필터
+    ├── RequestIdFilter.java
+    └── LoggingFilter.java
+```
+
+### 5.2 네이밍 컨벤션
+
+| 구분 | 네이밍 | 예시 |
+|------|--------|------|
+| Controller | `{Domain}Controller` | `UserController`, `ProductController` |
+| 목록 조회 | `get{Domain}s` | `getUsers()`, `getProducts()` |
+| 상세 조회 | `get{Domain}` | `getUser()`, `getProduct()` |
+| 생성 | `create{Domain}` | `createUser()`, `createProduct()` |
+| 수정 | `update{Domain}` | `updateUser()`, `updateProduct()` |
+| 삭제 | `delete{Domain}` | `deleteUser()`, `deleteProduct()` |
+| 액션 | `{action}{Domain}` | `approveOrder()`, `confirmOrder()` |
+
+### 5.3 파라미터 설계 원칙
+
+#### 목표: 파라미터 4개 이하 권장
+
+파라미터가 많아지면 가독성이 떨어지고 테스트가 어려워집니다.
+**강제 규칙이 아닌 권장 가이드라인**으로, 상황에 따라 유연하게 적용합니다.
+
+| 케이스 | 파라미터 예시 | 권장 개수 |
+|--------|--------------|----------|
+| 단순 목록 | page, context | 2개 |
+| 검색 목록 | criteria, page, context | 3개 |
+| 생성 | body, context | 2개 |
+| 수정 | id, body, context | 3개 |
+| 중첩 리소스 | parentId, childId, body, context | 4개 |
+
+#### RequestContext 통합
+
+사용자 인증 정보와 창고 컨텍스트를 하나의 객체로 통합합니다.
+
+```java
+public record RequestContext(
+    Long userId,
+    String username,
+    Long warehouseId,
+    Set<String> permissions
+) {
+    public boolean hasPermission(String permission) {
+        return permissions.contains("*") || permissions.contains(permission);
+    }
+}
+```
+
+```java
+// ArgumentResolver로 자동 주입
+@Target(ElementType.PARAMETER)
+@Retention(RetentionPolicy.RUNTIME)
+public @interface Context { }
+```
+
+#### 페이지네이션 (Cursor 기반)
+
+```java
+public record CursorPageRequest(
+    String cursor,
+    @Max(100) Integer limit,
+    String sort                    // "createdAt,desc"
+) {
+    public CursorPageRequest {
+        if (limit == null) limit = 20;
+    }
+}
+```
+
+#### 검색 조건 (도메인별)
+
+검색/필터 파라미터가 필요한 도메인만 Criteria 객체를 생성합니다.
+
+```java
+// 사용자 검색
+public record UserSearchCriteria(
+    String name,
+    String email,
+    Long departmentId,
+    UserStatus status
+) { }
+
+// 제품 검색
+public record ProductSearchCriteria(
+    String name,
+    String code,
+    Long categoryId,
+    ProductStatus status
+) { }
+```
+
+### 5.4 Controller 패턴
+
+#### 기본 CRUD
+
+```java
+@RestController
+@RequestMapping("/api/v1/users")
+@RequiredArgsConstructor
+public class UserController {
+
+    private final UserService userService;
+
+    // 목록 조회 (검색 + 페이지네이션)
+    @GetMapping
+    public ApiResponse<List<UserResponse>> getUsers(
+            @ModelAttribute UserSearchCriteria criteria,
+            @ModelAttribute CursorPageRequest page,
+            @Context RequestContext context) {
+        return userService.getUsers(criteria, page, context);
+    }
+
+    // 상세 조회
+    @GetMapping("/{id}")
+    public ApiResponse<UserResponse> getUser(
+            @PathVariable Long id,
+            @Context RequestContext context) {
+        return ApiResponse.of(userService.getUser(id, context));
+    }
+
+    // 생성
+    @PostMapping
+    public ApiResponse<UserResponse> createUser(
+            @RequestBody @Valid CreateUserRequest request,
+            @Context RequestContext context) {
+        return ApiResponse.of(userService.createUser(request, context));
+    }
+
+    // 수정 (부분 수정)
+    @PatchMapping("/{id}")
+    public ApiResponse<UserResponse> updateUser(
+            @PathVariable Long id,
+            @RequestBody @Valid UpdateUserRequest request,
+            @Context RequestContext context) {
+        return ApiResponse.of(userService.updateUser(id, request, context));
+    }
+
+    // 삭제
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> deleteUser(
+            @PathVariable Long id,
+            @Context RequestContext context) {
+        userService.deleteUser(id, context);
+        return ApiResponse.ok();
+    }
+}
+```
+
+#### 중첩 리소스
+
+```java
+@RestController
+@RequestMapping("/api/v1/products/{productId}/barcodes")
+@RequiredArgsConstructor
+public class ProductBarcodeController {
+
+    private final ProductBarcodeService barcodeService;
+
+    // 목록 조회
+    @GetMapping
+    public ApiResponse<List<BarcodeResponse>> getBarcodes(
+            @PathVariable Long productId,
+            @Context RequestContext context) {
+        return ApiResponse.of(barcodeService.getBarcodes(productId, context));
+    }
+
+    // 수정 (파라미터 4개)
+    @PatchMapping("/{barcodeId}")
+    public ApiResponse<BarcodeResponse> updateBarcode(
+            @PathVariable Long productId,
+            @PathVariable Long barcodeId,
+            @RequestBody @Valid UpdateBarcodeRequest request,
+            @Context RequestContext context) {
+        return ApiResponse.of(
+            barcodeService.updateBarcode(productId, barcodeId, request, context));
+    }
+
+    // 액션 (주 바코드 설정)
+    @PostMapping("/{barcodeId}/set-primary")
+    public ApiResponse<BarcodeResponse> setPrimaryBarcode(
+            @PathVariable Long productId,
+            @PathVariable Long barcodeId,
+            @Context RequestContext context) {
+        return ApiResponse.of(
+            barcodeService.setPrimaryBarcode(productId, barcodeId, context));
+    }
+}
+```
+
+#### 액션 API
+
+```java
+// 상태 변경 액션
+@PostMapping("/{orderId}/confirm")
+public ApiResponse<OrderResponse> confirmOrder(
+        @PathVariable Long orderId,
+        @RequestBody @Valid ConfirmOrderRequest request,
+        @Context RequestContext context) {
+    return ApiResponse.of(orderService.confirm(orderId, request, context));
+}
+
+// Request Body 없는 액션
+@PostMapping("/{orderId}/cancel")
+public ApiResponse<OrderResponse> cancelOrder(
+        @PathVariable Long orderId,
+        @Context RequestContext context) {
+    return ApiResponse.of(orderService.cancel(orderId, context));
+}
+```
+
+### 5.5 응답 처리
+
+#### 성공 응답
+
+모든 응답은 `ApiResponse<T>`로 래핑합니다.
+
+```java
+// 단건
+return ApiResponse.of(data);
+
+// 목록 (페이지네이션 포함)
+return ApiResponse.of(dataList, pagination);
+
+// 데이터 없음 (삭제 등)
+return ApiResponse.ok();
+```
+
+#### 에러 응답
+
+`GlobalExceptionHandler`가 자동으로 `ApiErrorResponse`로 변환합니다.
+Controller에서는 예외만 던지면 됩니다.
+
+```java
+// Service에서 예외 던지기
+if (user == null) {
+    throw new BusinessException(ErrorCode.USER_NOT_FOUND);
+}
+
+// 커스텀 메시지
+throw new BusinessException(ErrorCode.USER_NOT_FOUND, "ID: " + userId);
+```
+
+### 5.6 Validation
+
+#### Request DTO에서 처리
+
+```java
+public record CreateUserRequest(
+    @NotBlank @ValidUsername
+    String username,
+
+    @NotBlank @ValidPassword
+    String password,
+
+    @NotBlank
+    String name,
+
+    @ValidEmail
+    String email,
+
+    @ValidPhone
+    String phone
+) { }
+```
+
+#### Controller에서 @Valid 사용
+
+```java
+@PostMapping
+public ApiResponse<UserResponse> createUser(
+        @RequestBody @Valid CreateUserRequest request,  // @Valid 필수
+        @Context RequestContext context) { ... }
+```
+
+### 5.7 권장사항
+
+#### DO
+- `@Context RequestContext`로 인증/창고 정보 통합
+- 검색 조건은 `@ModelAttribute`로 객체 바인딩
+- Request DTO에 Validation 어노테이션 선언
+- Service에서 비즈니스 예외 던지기 (`BusinessException`)
+
+#### DON'T
+- Controller에서 비즈니스 로직 처리
+- 파라미터 5개 이상 (리팩토링 검토)
+- 응답을 `ApiResponse`로 래핑하지 않기
+- `@RequestParam`을 5개 이상 개별 선언
+
+---
+
 ## 버전 정보
-- 버전: 1.4
-- 상태: Docker 배포 방식 추가
+- 버전: 1.5
+- 상태: Controller 컨벤션 추가
 - 최종 수정: 2026-01-10
 - 변경 이력:
+  - v1.5: Controller 컨벤션 추가 (파라미터 설계, RequestContext, CursorPageRequest, 패턴 예시)
   - v1.4: Docker 배포 방식 추가 (bootBuildImage), Dependency Locking 문서 정리
   - v1.3: Gradle 빌드 컨벤션 추가 (Convention Plugin, 의존성 관리, 빌드 최적화)
   - v1.2: 프론트엔드 에러 처리 계층 정리 (type → code → details → message)
