@@ -189,6 +189,25 @@ public class UserImportDto {
 - **Existing code**: Refactor when touching validation logic (Boy Scout Rule)
 - **Priority**: High-frequency validations first (phone, email, business number)
 
+## Development Approach
+
+### API-First Development
+**Principle**: Start design from API perspective, not Schema(DB).
+
+**Rationale**:
+- Schema-First: API becomes dependent on DB structure → reduced flexibility
+- API-First: Focus on business requirements → only necessary data goes into Schema
+
+**Process**:
+1. Implement Controller/DTO based on `api.md` policies
+2. Define Service interfaces only (return mock data)
+3. After all APIs complete → derive required Schema
+4. Finally implement `erd.md` + Entity + Repository
+
+**Prohibited**:
+- Do NOT design Entity/tables before API implementation
+- Do NOT design API responses based on DB columns
+
 ## Documentation Principles
 
 - Compact: Remove unnecessary explanations
