@@ -1,12 +1,10 @@
 [versions]
 spring-boot = "4.0.1"
-spring-dependency-management = "1.1.7"
-jjwt = "0.12.3"
-lombok = "1.18.36"
 spotless = "8.1.0"
+jjwt = "0.12.3"
 
 [libraries]
-# Spring Boot BOM
+# BOM
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
 
 # Spring Boot Starters
@@ -18,7 +16,7 @@ spring-boot-starter-batch = { module = "org.springframework.boot:spring-boot-sta
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 spring-boot-devtools = { module = "org.springframework.boot:spring-boot-devtools" }
 
-# Spring Core (for common module)
+# Spring Core
 spring-context = { module = "org.springframework:spring-context" }
 
 # JWT
@@ -34,12 +32,11 @@ h2 = { module = "com.h2database:h2" }
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
 
 # Lombok
-lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+lombok = { module = "org.projectlombok:lombok" }
 
 # Test
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
-spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

@@ -93,3 +93,8 @@ application-*.local.yml
 
 # Legacy files
 docs/legacy/
+
+# Secrets
+**/secrets/
+*.pem
+*.key
