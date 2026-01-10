@@ -2,6 +2,7 @@
 spring-boot = "4.0.1"
 spotless = "8.1.0"
 jjwt = "0.12.3"
+logstash-logback = "8.0"
 
 [libraries]
 # BOM
@@ -30,6 +31,9 @@ h2 = { module = "com.h2database:h2" }
 
 # Jackson
 jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
+
+# Logging
+logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-logback" }
 
 # Lombok
 lombok = { module = "org.projectlombok:lombok" }

@@ -1,6 +1,6 @@
 # ANDROMEDA REST API 설계 v1
 
-> **연관 문서**: [spec.md](./spec.md), [policy.md](./policy.md)
+> **연관 문서**: [spec.md](./spec.md), [policy.md](./policy.md), [convention.md](../convention.md)
 
 ## 문서 목적
 
@@ -11,14 +11,33 @@
 ## API 공통 정책
 
 > **상세 정책**: [policy.md § 15. API 공통 정책](./policy.md) 참조
+> **Response/에러/로그 표준**: [convention.md](../convention.md) 참조
 
 - **스타일**: REST API (HTTP + JSON)
 - **페이지네이션**: Cursor 기반 (무한 스크롤)
 - **인증**: JWT (Access Token 30분, Refresh Token 1일)
+- **창고 컨텍스트**: `X-Warehouse-Id` 헤더 필수 (인증 API 제외)
 - **검색**: LIKE 검색 (추후 Elasticsearch 마이그레이션)
 - **정렬**: 최대 3개 필드 복합 정렬
 - **필터링**: 최대 10개 필터 조합
-- **Rate Limiting**: 역할 기반 (ADMIN: 1000/h, USER: 500/h, GUEST: 100/h)
+- **Rate Limiting**: 역할 기반 (ADMIN: 10000/h, USER: 1000/h, GUEST: 100/h)
+
+### 창고 컨텍스트 헤더
+
+모든 API 요청에 `X-Warehouse-Id` 헤더 필수 (예외: 인증 API)
+
+```
+GET /api/v1/inventory HTTP/1.1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+X-Warehouse-Id: 1
+```
+
+**예외 (헤더 불필요)**:
+- `/api/v1/auth/*` - 인증 관련 API
+
+**에러 응답**:
+- 헤더 없음: `400 Bad Request`
+- 권한 없는 창고: `403 Forbidden`
 
 ### HTTP 메서드 컨벤션
 
@@ -158,8 +177,130 @@ Level 0 → Level 1 → Level 2 → Level 3 (의존성 순서)
 | POST | `/api/v1/auth/logout` | 로그아웃 (토큰 무효화) | Authenticated |
 | POST | `/api/v1/auth/refresh` | Access Token 갱신 | Refresh Token |
 | GET | `/api/v1/auth/me` | 현재 로그인 사용자 정보 조회 | Authenticated |
-| POST | `/api/v1/auth/check-session` | 중복 로그인 체크 | Authenticated |
-| DELETE | `/api/v1/auth/sessions/{sessionId}` | 기존 세션 강제 종료 | Authenticated |
+
+##### POST /api/v1/auth/login
+
+**Request**:
+```json
+{
+  "username": "admin",
+  "password": "password123",
+  "forceLogout": false
+}
+```
+
+| 필드 | 타입 | 필수 | 설명 |
+|------|------|------|------|
+| `username` | string | O | 사용자 아이디 |
+| `password` | string | O | 비밀번호 |
+| `forceLogout` | boolean | X | 기존 세션 강제 종료 여부 (기본값: false) |
+
+**Response (200 OK)**:
+```json
+{
+  "success": true,
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expiresIn": 1800
+  }
+}
+```
+
+**Response (409 Conflict)** - 기존 세션 존재 시:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "AUTH_004",
+    "type": "SESSION_EXISTS",
+    "message": "다른 기기에서 로그인 중입니다. 기존 세션을 종료하고 로그인하시겠습니까?"
+  }
+}
+```
+
+**Response (401 Unauthorized)** - 인증 실패:
+```json
+{
+  "success": false,
+  "error": {
+    "code": "AUTH_001",
+    "type": "INVALID_CREDENTIALS",
+    "message": "아이디 또는 비밀번호가 올바르지 않습니다."
+  }
+}
+```
+
+##### GET /api/v1/auth/me
+
+**Response (200 OK)**:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "username": "admin",
+    "name": "홍길동",
+    "email": "admin@example.com",
+    "phone": "010-1234-5678",
+    "role": {
+      "id": 1,
+      "name": "ADMIN",
+      "description": "시스템 관리자",
+      "permissions": {
+        "user": ["*"],
+        "product": ["*"],
+        "inventory": ["READ", "UPDATE"],
+        "purchaseOrder": ["READ", "CREATE", "UPDATE"]
+      }
+    },
+    "department": {
+      "id": 1,
+      "name": "경영지원팀"
+    },
+    "warehouses": [
+      {
+        "id": 1,
+        "code": "WH-SEOUL",
+        "name": "서울 물류센터"
+      },
+      {
+        "id": 2,
+        "code": "WH-BUSAN",
+        "name": "부산 물류센터"
+      }
+    ],
+    "lastLoginAt": "2024-12-21T10:30:00Z"
+  }
+}
+```
+
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| `id` | number | 사용자 ID |
+| `username` | string | 사용자 아이디 |
+| `name` | string | 사용자 이름 |
+| `email` | string | 이메일 |
+| `phone` | string | 전화번호 |
+| `role` | object | 역할 정보 (permissions 포함) |
+| `role.permissions` | object | 도메인별 권한 배열 (Hierarchical) |
+| `department` | object | 소속 부서 |
+| `warehouses` | array | 접근 가능한 창고 목록 |
+| `lastLoginAt` | string | 마지막 로그인 시각 (ISO 8601) |
+
+**권한 체크 (프론트엔드)**:
+```javascript
+function can(permissions, domain, action) {
+  const actions = permissions[domain];
+  if (!actions) return false;
+  return actions.includes('*') || actions.includes(action);
+}
+
+// 사용 예시
+if (can(user.role.permissions, 'purchaseOrder', 'UPDATE')) {
+  // 발주 수정 버튼 표시
+}
+```
 
 #### 1.2 Users
 
@@ -717,17 +858,21 @@ Level 0 → Level 1 → Level 2 → Level 3 (의존성 순서)
 ---
 
 ## 버전 정보
-- 버전: 1.0
-- 상태: High Level API 설계
-- 최종 수정: 2025-12-21
+- 버전: 1.1
+- 상태: High Level API 설계 + Auth API 상세 스키마
+- 최종 수정: 2025-01-10
 - 변경 이력:
-  - **HTTP 메서드 컨벤션 표준화** (업계 표준 적용)
+  - **v1.1: Auth API 상세 스키마 추가**
+    - `POST /auth/login`: Request/Response 스키마, forceLogout 옵션
+    - `GET /auth/me`: Response 스키마 (RBAC + Hierarchical Permission)
+    - `X-Warehouse-Id` 헤더 정책 추가
+  - **v1.0: HTTP 메서드 컨벤션 표준화** (업계 표준 적용)
     - PATCH: 부분 수정 (사용자, 제품, 주문 등 일반적인 수정)
     - PUT: 전체 교체 (권한 목록, 설정 등 컬렉션 교체)
     - POST: 생성 및 액션 (approve, confirm, assign, inspect 등)
-  - HTTP 메서드 컨벤션 가이드 문서화 (API 공통 정책)
-  - 단위 변환 처리 정책 반영 (API 공통 정책, 입고/출고 품목 API)
-  - Sales Order Allocation API 추가 (주문 확정 시 FIFO LOT 할당)
-  - 거래 항목 간 FK 관계 명시 (추적성 강화)
-  - Request/Response 예시 추가
-- 다음 단계: Detailed API 설계 (Request/Response Schema 전체 정의)
+  - v1.0: HTTP 메서드 컨벤션 가이드 문서화 (API 공통 정책)
+  - v1.0: 단위 변환 처리 정책 반영 (API 공통 정책, 입고/출고 품목 API)
+  - v1.0: Sales Order Allocation API 추가 (주문 확정 시 FIFO LOT 할당)
+  - v1.0: 거래 항목 간 FK 관계 명시 (추적성 강화)
+  - v1.0: Request/Response 예시 추가
+- 다음 단계: Detailed API 설계 (나머지 도메인 Request/Response Schema 정의)

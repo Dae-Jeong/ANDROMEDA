@@ -669,11 +669,14 @@
 
 **중복 로그인 금지**:
 - 동일 계정의 중복 로그인 불가
-- 새로운 로그인 시도 시 처리:
+- 새로운 로그인 시도 시 처리 (`forceLogout` 옵션 사용):
   1. 기존 활성 세션 감지
-  2. 사용자에게 확인 메시지 표시: "다른 기기에서 로그인 중입니다. 기존 세션을 종료하고 로그인하시겠습니까?"
-  3. 승인 시: 기존 세션 강제 종료 → 새 세션 생성
-  4. 거부 시: 로그인 취소
+  2. `forceLogout: false` (기본값): 409 Conflict 응답 (기존 세션 존재 알림)
+  3. `forceLogout: true`: 기존 세션 강제 종료 → 새 세션 생성
+- 프론트엔드 흐름:
+  1. 로그인 요청 (`forceLogout: false`)
+  2. 409 응답 시 사용자에게 확인 메시지 표시
+  3. 사용자 승인 시 재로그인 (`forceLogout: true`)
 
 **토큰 기반 인증**:
 - **Access Token**: 유효 기간 30분
@@ -894,13 +897,50 @@ GET /api/v1/inventory?sort=quantity,asc&sort=productName,asc
 - 새로운 엔드포인트 추가
 - Response에 새 필드 추가
 
+### 15.7 창고 컨텍스트 정책
+
+**헤더**: `X-Warehouse-Id`
+
+**정책**:
+- 모든 API 요청에 `X-Warehouse-Id` 헤더 필수 (인증 API 제외)
+- 사용자는 항상 1개 창고 컨텍스트에서만 작업
+- 헤더 없이 요청 시: `400 Bad Request`
+- 권한 없는 창고 ID로 요청 시: `403 Forbidden`
+
+**예외 (헤더 불필요)**:
+- `/api/v1/auth/*` - 인증 관련 API
+- `/api/v1/users/me` - 내 정보 조회 (창고 목록 포함)
+
+**프론트엔드 구현**:
+```javascript
+// axios interceptor 예시
+axios.interceptors.request.use(config => {
+  const warehouseId = store.getState().selectedWarehouseId;
+  if (warehouseId) {
+    config.headers['X-Warehouse-Id'] = warehouseId;
+  }
+  return config;
+});
+```
+
+**창고 선택 흐름**:
+1. 로그인 후 `GET /auth/me`로 사용자 정보 조회
+2. `warehouses` 배열에서 창고 선택 (UI에서)
+3. 선택된 `warehouseId`를 클라이언트 상태에 저장
+4. 이후 모든 API 요청에 `X-Warehouse-Id` 헤더 포함
+
+**전체 창고 조회**:
+- 일반 시스템에서는 지원하지 않음
+- 별도 어드민 시스템에서 전체 창고 총괄 기능 제공
+
 ---
 
 ## 버전 정보
-- 버전: 1.0
+- 버전: 1.1
 - 상태: 초기 정책
-- 최종 수정: 2025-12-21
+- 최종 수정: 2025-01-10
 - 변경 이력:
-  - 재고 예약 및 LOT 할당 시점 정책 추가 (주문 확정 시 FIFO 할당)
-  - sales_order_allocation 테이블을 통한 예약 관리 명시
+  - v1.1: forceLogout 옵션 기반 중복 로그인 처리 방식 변경, X-Warehouse-Id 헤더 정책 추가
+  - v1.0: 재고 예약 및 LOT 할당 시점 정책 추가 (주문 확정 시 FIFO 할당)
+  - v1.0: sales_order_allocation 테이블을 통한 예약 관리 명시
 - 연관 문서: spec.md (비즈니스 룰)

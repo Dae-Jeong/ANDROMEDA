@@ -19,4 +19,7 @@ dependencies {
     // Database
     runtimeOnly(libs.postgresql)
     runtimeOnly(libs.h2)
+
+    // Logging
+    implementation(libs.logstash.logback.encoder)
 }
