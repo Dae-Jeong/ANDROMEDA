@@ -1,9 +1,17 @@
 package me.daejeong.andromeda.api.dto.response.user;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Builder;
+import me.daejeong.andromeda.api.dto.response.inventory.WarehouseResponse;
 
-/* 사용자 응답 DTO */
+/**
+ * 사용자 응답 DTO
+ *
+ * <p>GET /auth/me 응답에도 사용됨
+ *
+ * <p>warehouses: 사용자가 접근 가능한 창고 목록 (X-Warehouse-Id 헤더 선택 시 사용)
+ */
 @Builder
 public record UserResponse(
     /* 사용자 ID */
@@ -27,8 +35,14 @@ public record UserResponse(
     /* 역할 정보 */
     RoleResponse role,
 
+    /* 접근 가능한 창고 목록 */
+    List<WarehouseResponse> warehouses,
+
     /* 활성 여부 */
     Boolean active,
+
+    /* 마지막 로그인 시각 */
+    LocalDateTime lastLoginAt,
 
     /* 생성일시 */
     LocalDateTime createdAt,
