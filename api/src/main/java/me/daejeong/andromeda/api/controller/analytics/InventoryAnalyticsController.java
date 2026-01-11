@@ -2,6 +2,8 @@ package me.daejeong.andromeda.api.controller.analytics;
 
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.analytics.InventoryAnalyticsDocs;
 import me.daejeong.andromeda.api.dto.response.analytics.DeadStockResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.InventoryAgingResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.InventorySummaryResponse;
@@ -32,6 +34,7 @@ public class InventoryAnalyticsController {
   private final InventoryAnalyticsService inventoryAnalyticsService;
 
   /** 재고 요약 */
+  @ApiDocs(InventoryAnalyticsDocs.GetInventorySummary.class)
   @GetMapping("/summary")
   public ResponseEntity<ApiBody<InventorySummaryResponse>> getInventorySummary(
       @Context RequestContext context) {
@@ -39,6 +42,7 @@ public class InventoryAnalyticsController {
   }
 
   /** 재고 회전율 */
+  @ApiDocs(InventoryAnalyticsDocs.GetInventoryTurnover.class)
   @GetMapping("/turnover")
   public ResponseEntity<ApiBody<InventoryTurnoverResponse>> getInventoryTurnover(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -49,6 +53,7 @@ public class InventoryAnalyticsController {
   }
 
   /** 재고 노후화 분석 */
+  @ApiDocs(InventoryAnalyticsDocs.GetInventoryAging.class)
   @GetMapping("/aging")
   public ResponseEntity<ApiBody<InventoryAgingResponse>> getInventoryAging(
       @Context RequestContext context) {
@@ -56,13 +61,15 @@ public class InventoryAnalyticsController {
   }
 
   /** 부족 재고 리포트 */
-  @GetMapping("/low-stock")
+  @ApiDocs(InventoryAnalyticsDocs.GetLowStockReport.class)
+  @GetMapping("/low-stock-report")
   public ResponseEntity<ApiBody<LowStockReportResponse>> getLowStockReport(
       @Context RequestContext context) {
     return ApiResponse.ok(inventoryAnalyticsService.getLowStockReport(context));
   }
 
   /** 불용 재고 분석 */
+  @ApiDocs(InventoryAnalyticsDocs.GetDeadStock.class)
   @GetMapping("/dead-stock")
   public ResponseEntity<ApiBody<DeadStockResponse>> getDeadStock(
       @RequestParam(defaultValue = "90") Integer thresholdDays, @Context RequestContext context) {

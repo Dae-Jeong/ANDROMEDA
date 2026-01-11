@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.inventory;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inventory.LocationDocs;
 import me.daejeong.andromeda.api.dto.request.inventory.CreateLocationRequest;
 import me.daejeong.andromeda.api.dto.request.inventory.UpdateLocationRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationInventoryResponse;
@@ -38,6 +40,7 @@ public class LocationController {
   private final LocationService locationService;
 
   /** 로케이션 목록 조회 (filter by warehouse) */
+  @ApiDocs(LocationDocs.GetLocations.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<LocationResponse>>> getLocations(
       @ModelAttribute LocationSearchCriteria criteria,
@@ -47,6 +50,7 @@ public class LocationController {
   }
 
   /** 로케이션 상세 조회 */
+  @ApiDocs(LocationDocs.GetLocation.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<LocationResponse>> getLocation(
       @PathVariable Long id, @Context RequestContext context) {
@@ -54,6 +58,7 @@ public class LocationController {
   }
 
   /** 로케이션 생성 */
+  @ApiDocs(LocationDocs.CreateLocation.class)
   @PostMapping
   public ResponseEntity<ApiBody<LocationResponse>> createLocation(
       @RequestBody @Valid CreateLocationRequest request, @Context RequestContext context) {
@@ -61,6 +66,7 @@ public class LocationController {
   }
 
   /** 로케이션 수정 (부분 수정) */
+  @ApiDocs(LocationDocs.UpdateLocation.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<LocationResponse>> updateLocation(
       @PathVariable Long id,
@@ -70,6 +76,7 @@ public class LocationController {
   }
 
   /** 로케이션 삭제 */
+  @ApiDocs(LocationDocs.DeleteLocation.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteLocation(
       @PathVariable Long id, @Context RequestContext context) {
@@ -78,6 +85,7 @@ public class LocationController {
   }
 
   /** 로케이션별 재고 조회 (FIFO 정렬) */
+  @ApiDocs(LocationDocs.GetLocationInventory.class)
   @GetMapping("/{id}/inventory")
   public ResponseEntity<ApiBody<LocationInventoryResponse>> getLocationInventory(
       @PathVariable Long id, @Context RequestContext context) {

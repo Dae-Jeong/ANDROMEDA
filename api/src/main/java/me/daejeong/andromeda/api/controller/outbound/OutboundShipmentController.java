@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.outbound;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.outbound.OutboundShipmentDocs;
 import me.daejeong.andromeda.api.dto.request.outbound.CompleteOutboundRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.CreateOutboundShipmentRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.ShipOutboundRequest;
@@ -33,11 +36,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/outbound-shipments")
 @RequiredArgsConstructor
+@Tag(name = "출고 배송", description = "출고 배송 CRUD, 배송 시작/완료, 배송 추적")
 public class OutboundShipmentController {
 
   private final OutboundShipmentService outboundShipmentService;
 
-  /** 출고 배송 목록 조회 */
+  @ApiDocs(OutboundShipmentDocs.GetOutboundShipments.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<OutboundShipmentResponse>>> getOutboundShipments(
       @ModelAttribute OutboundShipmentSearchCriteria criteria,
@@ -46,21 +50,21 @@ public class OutboundShipmentController {
     return ApiResponse.ok(outboundShipmentService.getOutboundShipments(criteria, page, context));
   }
 
-  /** 출고 배송 상세 조회 */
+  @ApiDocs(OutboundShipmentDocs.GetOutboundShipment.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<OutboundShipmentResponse>> getOutboundShipment(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(outboundShipmentService.getOutboundShipment(id, context));
   }
 
-  /** 출고 배송 생성 */
+  @ApiDocs(OutboundShipmentDocs.CreateOutboundShipment.class)
   @PostMapping
   public ResponseEntity<ApiBody<OutboundShipmentResponse>> createOutboundShipment(
       @RequestBody @Valid CreateOutboundShipmentRequest request, @Context RequestContext context) {
     return ApiResponse.created(outboundShipmentService.createOutboundShipment(request, context));
   }
 
-  /** 출고 배송 삭제 (PENDING 상태만) */
+  @ApiDocs(OutboundShipmentDocs.DeleteOutboundShipment.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteOutboundShipment(
       @PathVariable Long id, @Context RequestContext context) {
@@ -68,7 +72,7 @@ public class OutboundShipmentController {
     return ApiResponse.noContent();
   }
 
-  /** 배송 시작 (액션) - 재고 차감 */
+  @ApiDocs(OutboundShipmentDocs.ShipOutbound.class)
   @PostMapping("/{id}/ship")
   public ResponseEntity<ApiBody<OutboundShipmentResponse>> shipOutbound(
       @PathVariable Long id,
@@ -77,7 +81,7 @@ public class OutboundShipmentController {
     return ApiResponse.ok(outboundShipmentService.shipOutbound(id, request, context));
   }
 
-  /** 배송 완료 (액션) */
+  @ApiDocs(OutboundShipmentDocs.CompleteOutbound.class)
   @PostMapping("/{id}/complete")
   public ResponseEntity<ApiBody<OutboundShipmentResponse>> completeOutbound(
       @PathVariable Long id,
@@ -86,7 +90,7 @@ public class OutboundShipmentController {
     return ApiResponse.ok(outboundShipmentService.completeOutbound(id, request, context));
   }
 
-  /** 배송 추적 조회 */
+  @ApiDocs(OutboundShipmentDocs.GetShipmentTracking.class)
   @GetMapping("/{id}/tracking")
   public ResponseEntity<ApiBody<ShipmentTrackingResponse>> getShipmentTracking(
       @PathVariable Long id, @Context RequestContext context) {

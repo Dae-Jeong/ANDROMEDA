@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.inventory;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inventory.WarehouseDocs;
 import me.daejeong.andromeda.api.dto.request.inventory.CreateWarehouseRequest;
 import me.daejeong.andromeda.api.dto.request.inventory.UpdateWarehouseRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationResponse;
@@ -38,6 +40,7 @@ public class WarehouseController {
   private final WarehouseService warehouseService;
 
   /** 창고 목록 조회 */
+  @ApiDocs(WarehouseDocs.GetWarehouses.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<WarehouseResponse>>> getWarehouses(
       @ModelAttribute WarehouseSearchCriteria criteria,
@@ -47,6 +50,7 @@ public class WarehouseController {
   }
 
   /** 창고 상세 조회 */
+  @ApiDocs(WarehouseDocs.GetWarehouse.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<WarehouseResponse>> getWarehouse(
       @PathVariable Long id, @Context RequestContext context) {
@@ -54,6 +58,7 @@ public class WarehouseController {
   }
 
   /** 창고 생성 */
+  @ApiDocs(WarehouseDocs.CreateWarehouse.class)
   @PostMapping
   public ResponseEntity<ApiBody<WarehouseResponse>> createWarehouse(
       @RequestBody @Valid CreateWarehouseRequest request, @Context RequestContext context) {
@@ -61,6 +66,7 @@ public class WarehouseController {
   }
 
   /** 창고 수정 (부분 수정) */
+  @ApiDocs(WarehouseDocs.UpdateWarehouse.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<WarehouseResponse>> updateWarehouse(
       @PathVariable Long id,
@@ -70,6 +76,7 @@ public class WarehouseController {
   }
 
   /** 창고 삭제 */
+  @ApiDocs(WarehouseDocs.DeleteWarehouse.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteWarehouse(
       @PathVariable Long id, @Context RequestContext context) {
@@ -78,6 +85,7 @@ public class WarehouseController {
   }
 
   /** 창고별 로케이션 목록 */
+  @ApiDocs(WarehouseDocs.GetWarehouseLocations.class)
   @GetMapping("/{id}/locations")
   public ResponseEntity<ApiBody<List<LocationResponse>>> getWarehouseLocations(
       @PathVariable Long id,

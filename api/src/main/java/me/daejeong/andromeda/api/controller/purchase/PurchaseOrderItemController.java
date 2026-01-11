@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.purchase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.purchase.PurchaseOrderItemDocs;
 import me.daejeong.andromeda.api.dto.request.purchase.CreatePurchaseOrderItemRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.UpdatePurchaseOrderItemRequest;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderItemResponse;
@@ -34,6 +36,7 @@ public class PurchaseOrderItemController {
   private final PurchaseOrderItemService purchaseOrderItemService;
 
   /** 발주서 품목 목록 조회 */
+  @ApiDocs(PurchaseOrderItemDocs.GetPurchaseOrderItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PurchaseOrderItemResponse>>> getPurchaseOrderItems(
       @PathVariable Long poId, @Context RequestContext context) {
@@ -41,6 +44,7 @@ public class PurchaseOrderItemController {
   }
 
   /** 발주서 품목 추가 */
+  @ApiDocs(PurchaseOrderItemDocs.AddPurchaseOrderItem.class)
   @PostMapping
   public ResponseEntity<ApiBody<PurchaseOrderItemResponse>> addPurchaseOrderItem(
       @PathVariable Long poId,
@@ -51,6 +55,7 @@ public class PurchaseOrderItemController {
   }
 
   /** 발주서 품목 수정 */
+  @ApiDocs(PurchaseOrderItemDocs.UpdatePurchaseOrderItem.class)
   @PatchMapping("/{itemId}")
   public ResponseEntity<ApiBody<PurchaseOrderItemResponse>> updatePurchaseOrderItem(
       @PathVariable Long poId,
@@ -62,6 +67,7 @@ public class PurchaseOrderItemController {
   }
 
   /** 발주서 품목 삭제 */
+  @ApiDocs(PurchaseOrderItemDocs.DeletePurchaseOrderItem.class)
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deletePurchaseOrderItem(
       @PathVariable Long poId, @PathVariable Long itemId, @Context RequestContext context) {

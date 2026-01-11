@@ -2,6 +2,8 @@ package me.daejeong.andromeda.api.controller.notification;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.notification.NotificationDocs;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationCountResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationResponse;
 import me.daejeong.andromeda.api.dto.search.NotificationSearchCriteria;
@@ -33,6 +35,7 @@ public class NotificationController {
   private final NotificationService notificationService;
 
   /** 알림 목록 조회 */
+  @ApiDocs(NotificationDocs.GetNotifications.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<NotificationResponse>>> getNotifications(
       @ModelAttribute NotificationSearchCriteria criteria,
@@ -42,6 +45,7 @@ public class NotificationController {
   }
 
   /** 알림 상세 조회 */
+  @ApiDocs(NotificationDocs.GetNotification.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<NotificationResponse>> getNotification(
       @PathVariable Long id, @Context RequestContext context) {
@@ -49,6 +53,7 @@ public class NotificationController {
   }
 
   /** 읽지 않은 알림 개수 조회 */
+  @ApiDocs(NotificationDocs.GetUnreadCount.class)
   @GetMapping("/unread-count")
   public ResponseEntity<ApiBody<NotificationCountResponse>> getUnreadCount(
       @Context RequestContext context) {
@@ -56,6 +61,7 @@ public class NotificationController {
   }
 
   /** 알림 읽음 처리 */
+  @ApiDocs(NotificationDocs.MarkAsRead.class)
   @PostMapping("/{id}/read")
   public ResponseEntity<ApiBody<NotificationResponse>> markAsRead(
       @PathVariable Long id, @Context RequestContext context) {
@@ -63,6 +69,7 @@ public class NotificationController {
   }
 
   /** 전체 알림 읽음 처리 */
+  @ApiDocs(NotificationDocs.MarkAllAsRead.class)
   @PostMapping("/read-all")
   public ResponseEntity<Void> markAllAsRead(@Context RequestContext context) {
     notificationService.markAllAsRead(context);
@@ -70,6 +77,7 @@ public class NotificationController {
   }
 
   /** 알림 삭제 */
+  @ApiDocs(NotificationDocs.DeleteNotification.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteNotification(
       @PathVariable Long id, @Context RequestContext context) {

@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.sales;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.sales.SalesOrderAllocationDocs;
 import me.daejeong.andromeda.api.dto.request.sales.ReallocateSalesOrderItemRequest;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderAllocationResponse;
 import me.daejeong.andromeda.api.service.sales.SalesOrderAllocationService;
@@ -36,30 +39,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1")
 @RequiredArgsConstructor
+@Tag(name = "주문 LOT 할당", description = "주문별/품목별 LOT 할당 조회, 재할당")
 public class SalesOrderAllocationController {
 
   private final SalesOrderAllocationService salesOrderAllocationService;
 
-  /**
-   * 주문별 LOT 할당 내역 조회
-   *
-   * @param soId 판매 주문 ID
-   * @param context 요청 컨텍스트
-   * @return LOT 할당 목록
-   */
+  @ApiDocs(SalesOrderAllocationDocs.GetAllocationsBySalesOrder.class)
   @GetMapping("/sales-orders/{soId}/allocations")
   public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> getAllocationsBySalesOrder(
       @PathVariable Long soId, @Context RequestContext context) {
     return ApiResponse.ok(salesOrderAllocationService.getAllocationsBySalesOrder(soId, context));
   }
 
-  /**
-   * 주문 품목별 LOT 할당 내역 조회
-   *
-   * @param itemId 주문 품목 ID
-   * @param context 요청 컨텍스트
-   * @return LOT 할당 목록
-   */
+  @ApiDocs(SalesOrderAllocationDocs.GetAllocationsBySalesOrderItem.class)
   @GetMapping("/sales-order-items/{itemId}/allocations")
   public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> getAllocationsBySalesOrderItem(
       @PathVariable Long itemId, @Context RequestContext context) {
@@ -67,16 +59,7 @@ public class SalesOrderAllocationController {
         salesOrderAllocationService.getAllocationsBySalesOrderItem(itemId, context));
   }
 
-  /**
-   * LOT 재할당
-   *
-   * <p>재고 실사 후 불일치 발견 시 기존 할당을 해제하고 FIFO 순서로 재할당합니다.
-   *
-   * @param itemId 주문 품목 ID
-   * @param request 재할당 요청 (사유)
-   * @param context 요청 컨텍스트
-   * @return 재할당된 LOT 할당 목록
-   */
+  @ApiDocs(SalesOrderAllocationDocs.Reallocate.class)
   @PostMapping("/sales-order-items/{itemId}/reallocate")
   public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> reallocate(
       @PathVariable Long itemId,

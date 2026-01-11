@@ -2,6 +2,8 @@ package me.daejeong.andromeda.api.controller.inventory;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inventory.InventoryTransactionDocs;
 import me.daejeong.andromeda.api.dto.response.inventory.InventoryTransactionResponse;
 import me.daejeong.andromeda.api.dto.search.InventoryTransactionSearchCriteria;
 import me.daejeong.andromeda.api.service.inventory.InventoryTransactionService;
@@ -49,6 +51,7 @@ public class InventoryTransactionController {
    * @param context 요청 컨텍스트
    * @return 거래 이력 목록
    */
+  @ApiDocs(InventoryTransactionDocs.GetTransactions.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<InventoryTransactionResponse>>> getTransactions(
       @ModelAttribute InventoryTransactionSearchCriteria criteria,
@@ -64,6 +67,7 @@ public class InventoryTransactionController {
    * @param context 요청 컨텍스트
    * @return 거래 상세 정보
    */
+  @ApiDocs(InventoryTransactionDocs.GetTransaction.class)
   @GetMapping("/{transactionId}")
   public ResponseEntity<ApiBody<InventoryTransactionResponse>> getTransaction(
       @PathVariable Long transactionId, @Context RequestContext context) {
@@ -79,6 +83,7 @@ public class InventoryTransactionController {
    * @param context 요청 컨텍스트
    * @return 거래 이력 목록
    */
+  @ApiDocs(InventoryTransactionDocs.GetTransactionsByReference.class)
   @GetMapping("/by-reference")
   public ResponseEntity<ApiBody<List<InventoryTransactionResponse>>> getTransactionsByReference(
       @RequestParam String referenceType,
@@ -98,6 +103,7 @@ public class InventoryTransactionController {
    * @param context 요청 컨텍스트
    * @return 거래 이력 목록
    */
+  @ApiDocs(InventoryTransactionDocs.GetTransactionsByProduct.class)
   @GetMapping("/by-product/{productId}")
   public ResponseEntity<ApiBody<List<InventoryTransactionResponse>>> getTransactionsByProduct(
       @PathVariable Long productId,
@@ -115,6 +121,7 @@ public class InventoryTransactionController {
    * @param context 요청 컨텍스트
    * @return 거래 이력 목록
    */
+  @ApiDocs(InventoryTransactionDocs.GetTransactionsByLot.class)
   @GetMapping("/by-lot/{lotId}")
   public ResponseEntity<ApiBody<List<InventoryTransactionResponse>>> getTransactionsByLot(
       @PathVariable Long lotId,
@@ -131,6 +138,7 @@ public class InventoryTransactionController {
    * @param context 요청 컨텍스트
    * @return 거래 이력 목록
    */
+  @ApiDocs(InventoryTransactionDocs.GetTransactionsByLocation.class)
   @GetMapping("/by-location/{locationId}")
   public ResponseEntity<ApiBody<List<InventoryTransactionResponse>>> getTransactionsByLocation(
       @PathVariable Long locationId,

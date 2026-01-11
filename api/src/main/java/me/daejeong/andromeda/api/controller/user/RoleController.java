@@ -1,9 +1,12 @@
 package me.daejeong.andromeda.api.controller.user;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.user.RoleDocs;
 import me.daejeong.andromeda.api.dto.request.user.CreateRoleRequest;
 import me.daejeong.andromeda.api.dto.request.user.UpdateRolePermissionsRequest;
 import me.daejeong.andromeda.api.dto.request.user.UpdateRoleRequest;
@@ -35,6 +38,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/roles")
 @RequiredArgsConstructor
+@Tag(name = "역할", description = "역할 CRUD, 역할별 권한 조회 및 설정")
 public class RoleController {
 
   private final RoleService roleService;
@@ -47,6 +51,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 역할 목록
    */
+  @ApiDocs(RoleDocs.GetRoles.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<RoleResponse>>> getRoles(
       @ModelAttribute RoleSearchCriteria criteria,
@@ -62,6 +67,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 역할 상세 정보
    */
+  @ApiDocs(RoleDocs.GetRole.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<RoleResponse>> getRole(
       @PathVariable Long id, @Context RequestContext context) {
@@ -75,6 +81,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 생성된 역할 정보
    */
+  @ApiDocs(RoleDocs.CreateRole.class)
   @PostMapping
   public ResponseEntity<ApiBody<RoleResponse>> createRole(
       @RequestBody @Valid CreateRoleRequest request, @Context RequestContext context) {
@@ -89,6 +96,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 수정된 역할 정보
    */
+  @ApiDocs(RoleDocs.UpdateRole.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<RoleResponse>> updateRole(
       @PathVariable Long id,
@@ -104,6 +112,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 성공 응답
    */
+  @ApiDocs(RoleDocs.DeleteRole.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteRole(@PathVariable Long id, @Context RequestContext context) {
     roleService.deleteRole(id, context);
@@ -117,6 +126,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 계층적 권한 구조
    */
+  @ApiDocs(RoleDocs.GetRolePermissions.class)
   @GetMapping("/{id}/permissions")
   public ResponseEntity<ApiBody<Map<String, List<String>>>> getRolePermissions(
       @PathVariable Long id, @Context RequestContext context) {
@@ -131,6 +141,7 @@ public class RoleController {
    * @param context 요청 컨텍스트
    * @return 업데이트된 역할 정보
    */
+  @ApiDocs(RoleDocs.UpdateRolePermissions.class)
   @PutMapping("/{id}/permissions")
   public ResponseEntity<ApiBody<RoleResponse>> updateRolePermissions(
       @PathVariable Long id,

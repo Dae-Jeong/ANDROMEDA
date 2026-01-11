@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.outbound;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.outbound.PickingTaskDocs;
 import me.daejeong.andromeda.api.dto.request.outbound.AssignPickingTaskRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.CompletePickingTaskRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.CreatePickingTaskRequest;
@@ -32,11 +35,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/picking-tasks")
 @RequiredArgsConstructor
+@Tag(name = "피킹 작업", description = "피킹 작업 조회, 생성, 할당, 시작, 완료")
 public class PickingTaskController {
 
   private final PickingTaskService pickingTaskService;
 
-  /** 피킹 작업 목록 조회 */
+  @ApiDocs(PickingTaskDocs.GetPickingTasks.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PickingTaskResponse>>> getPickingTasks(
       @ModelAttribute PickingTaskSearchCriteria criteria,
@@ -45,21 +49,21 @@ public class PickingTaskController {
     return ApiResponse.ok(pickingTaskService.getPickingTasks(criteria, page, context));
   }
 
-  /** 피킹 작업 상세 조회 */
+  @ApiDocs(PickingTaskDocs.GetPickingTask.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PickingTaskResponse>> getPickingTask(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(pickingTaskService.getPickingTask(id, context));
   }
 
-  /** 피킹 작업 생성 */
+  @ApiDocs(PickingTaskDocs.CreatePickingTask.class)
   @PostMapping
   public ResponseEntity<ApiBody<PickingTaskResponse>> createPickingTask(
       @RequestBody @Valid CreatePickingTaskRequest request, @Context RequestContext context) {
     return ApiResponse.created(pickingTaskService.createPickingTask(request, context));
   }
 
-  /** 피커 할당 (액션) */
+  @ApiDocs(PickingTaskDocs.AssignPickingTask.class)
   @PostMapping("/{id}/assign")
   public ResponseEntity<ApiBody<PickingTaskResponse>> assignPickingTask(
       @PathVariable Long id,
@@ -68,14 +72,14 @@ public class PickingTaskController {
     return ApiResponse.ok(pickingTaskService.assignPickingTask(id, request, context));
   }
 
-  /** 피킹 시작 (액션) */
+  @ApiDocs(PickingTaskDocs.StartPickingTask.class)
   @PostMapping("/{id}/start")
   public ResponseEntity<ApiBody<PickingTaskResponse>> startPickingTask(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(pickingTaskService.startPickingTask(id, context));
   }
 
-  /** 피킹 완료 (액션) */
+  @ApiDocs(PickingTaskDocs.CompletePickingTask.class)
   @PostMapping("/{id}/complete")
   public ResponseEntity<ApiBody<PickingTaskResponse>> completePickingTask(
       @PathVariable Long id,
@@ -84,14 +88,14 @@ public class PickingTaskController {
     return ApiResponse.ok(pickingTaskService.completePickingTask(id, request, context));
   }
 
-  /** 피킹 작업별 LOT 목록 조회 */
+  @ApiDocs(PickingTaskDocs.GetPickingTaskLots.class)
   @GetMapping("/{id}/lots")
   public ResponseEntity<ApiBody<List<PickingTaskLotResponse>>> getPickingTaskLots(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(pickingTaskService.getPickingTaskLots(id, context));
   }
 
-  /** 내 피킹 작업 목록 조회 (현재 사용자에게 할당된 작업) */
+  @ApiDocs(PickingTaskDocs.GetMyPickingTasks.class)
   @GetMapping("/my-tasks")
   public ResponseEntity<ApiBody<List<PickingTaskResponse>>> getMyPickingTasks(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {

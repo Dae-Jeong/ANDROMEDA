@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.partner;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.partner.SupplierDocs;
 import me.daejeong.andromeda.api.dto.request.partner.AddSupplierProductRequest;
 import me.daejeong.andromeda.api.dto.request.partner.CreateSupplierRequest;
 import me.daejeong.andromeda.api.dto.request.partner.UpdateSupplierRequest;
@@ -40,6 +42,7 @@ public class SupplierController {
   private final SupplierService supplierService;
 
   /** 공급사 목록 조회 */
+  @ApiDocs(SupplierDocs.GetSuppliers.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<SupplierResponse>>> getSuppliers(
       @ModelAttribute SupplierSearchCriteria criteria,
@@ -49,6 +52,7 @@ public class SupplierController {
   }
 
   /** 공급사 상세 조회 */
+  @ApiDocs(SupplierDocs.GetSupplier.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<SupplierResponse>> getSupplier(
       @PathVariable Long id, @Context RequestContext context) {
@@ -56,6 +60,7 @@ public class SupplierController {
   }
 
   /** 공급사 생성 */
+  @ApiDocs(SupplierDocs.CreateSupplier.class)
   @PostMapping
   public ResponseEntity<ApiBody<SupplierResponse>> createSupplier(
       @RequestBody @Valid CreateSupplierRequest request, @Context RequestContext context) {
@@ -63,6 +68,7 @@ public class SupplierController {
   }
 
   /** 공급사 수정 (부분 수정, history 생성) */
+  @ApiDocs(SupplierDocs.UpdateSupplier.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<SupplierResponse>> updateSupplier(
       @PathVariable Long id,
@@ -72,6 +78,7 @@ public class SupplierController {
   }
 
   /** 공급사 삭제 (soft delete) */
+  @ApiDocs(SupplierDocs.DeleteSupplier.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteSupplier(
       @PathVariable Long id, @Context RequestContext context) {
@@ -80,6 +87,7 @@ public class SupplierController {
   }
 
   /** 공급사 변경 이력 조회 */
+  @ApiDocs(SupplierDocs.GetSupplierHistory.class)
   @GetMapping("/{id}/history")
   public ResponseEntity<ApiBody<List<SupplierHistoryResponse>>> getSupplierHistory(
       @PathVariable Long id,
@@ -89,6 +97,7 @@ public class SupplierController {
   }
 
   /** 공급사별 공급 제품 목록 */
+  @ApiDocs(SupplierDocs.GetSupplierProducts.class)
   @GetMapping("/{id}/products")
   public ResponseEntity<ApiBody<List<SupplierProductResponse>>> getSupplierProducts(
       @PathVariable Long id,
@@ -98,6 +107,7 @@ public class SupplierController {
   }
 
   /** 공급 제품 매핑 */
+  @ApiDocs(SupplierDocs.AddSupplierProduct.class)
   @PostMapping("/{id}/products")
   public ResponseEntity<ApiBody<SupplierProductResponse>> addSupplierProduct(
       @PathVariable Long id,
@@ -107,6 +117,7 @@ public class SupplierController {
   }
 
   /** 공급 제품 매핑 해제 */
+  @ApiDocs(SupplierDocs.RemoveSupplierProduct.class)
   @DeleteMapping("/{id}/products/{productId}")
   public ResponseEntity<Void> removeSupplierProduct(
       @PathVariable Long id, @PathVariable Long productId, @Context RequestContext context) {

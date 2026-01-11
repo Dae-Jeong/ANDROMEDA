@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.purchase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.purchase.PurchaseOrderDocs;
 import me.daejeong.andromeda.api.dto.request.purchase.ApprovePurchaseOrderRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.CancelPurchaseOrderRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.CreatePurchaseOrderRequest;
@@ -41,6 +43,7 @@ public class PurchaseOrderController {
   private final PurchaseOrderService purchaseOrderService;
 
   /** 발주서 목록 조회 */
+  @ApiDocs(PurchaseOrderDocs.GetPurchaseOrders.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PurchaseOrderResponse>>> getPurchaseOrders(
       @ModelAttribute PurchaseOrderSearchCriteria criteria,
@@ -50,6 +53,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 상세 조회 */
+  @ApiDocs(PurchaseOrderDocs.GetPurchaseOrder.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> getPurchaseOrder(
       @PathVariable Long id, @Context RequestContext context) {
@@ -57,6 +61,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 생성 */
+  @ApiDocs(PurchaseOrderDocs.CreatePurchaseOrder.class)
   @PostMapping
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> createPurchaseOrder(
       @RequestBody @Valid CreatePurchaseOrderRequest request, @Context RequestContext context) {
@@ -64,6 +69,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 수정 (PENDING 상태만) */
+  @ApiDocs(PurchaseOrderDocs.UpdatePurchaseOrder.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> updatePurchaseOrder(
       @PathVariable Long id,
@@ -73,6 +79,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 삭제 (PENDING 상태만) */
+  @ApiDocs(PurchaseOrderDocs.DeletePurchaseOrder.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deletePurchaseOrder(
       @PathVariable Long id, @Context RequestContext context) {
@@ -81,6 +88,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 승인 (액션) */
+  @ApiDocs(PurchaseOrderDocs.ApprovePurchaseOrder.class)
   @PostMapping("/{id}/approve")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> approvePurchaseOrder(
       @PathVariable Long id,
@@ -90,6 +98,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 반려 (액션) */
+  @ApiDocs(PurchaseOrderDocs.RejectPurchaseOrder.class)
   @PostMapping("/{id}/reject")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> rejectPurchaseOrder(
       @PathVariable Long id,
@@ -99,6 +108,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서 취소 (액션) */
+  @ApiDocs(PurchaseOrderDocs.CancelPurchaseOrder.class)
   @PostMapping("/{id}/cancel")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> cancelPurchaseOrder(
       @PathVariable Long id,
@@ -108,6 +118,7 @@ public class PurchaseOrderController {
   }
 
   /** 발주서별 입고 목록 조회 */
+  @ApiDocs(PurchaseOrderDocs.GetInboundReceipts.class)
   @GetMapping("/{id}/inbound-receipts")
   public ResponseEntity<ApiBody<List<InboundReceiptResponse>>> getInboundReceipts(
       @PathVariable Long id,

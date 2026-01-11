@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.outbound;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.outbound.PackingTaskDocs;
 import me.daejeong.andromeda.api.dto.request.outbound.AssignPackingTaskRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.CompletePackingTaskRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.CreatePackingTaskRequest;
@@ -31,11 +34,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/packing-tasks")
 @RequiredArgsConstructor
+@Tag(name = "패킹 작업", description = "패킹 작업 조회, 생성, 할당, 시작, 완료")
 public class PackingTaskController {
 
   private final PackingTaskService packingTaskService;
 
-  /** 패킹 작업 목록 조회 */
+  @ApiDocs(PackingTaskDocs.GetPackingTasks.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PackingTaskResponse>>> getPackingTasks(
       @ModelAttribute PackingTaskSearchCriteria criteria,
@@ -44,21 +48,21 @@ public class PackingTaskController {
     return ApiResponse.ok(packingTaskService.getPackingTasks(criteria, page, context));
   }
 
-  /** 패킹 작업 상세 조회 */
+  @ApiDocs(PackingTaskDocs.GetPackingTask.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PackingTaskResponse>> getPackingTask(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(packingTaskService.getPackingTask(id, context));
   }
 
-  /** 패킹 작업 생성 */
+  @ApiDocs(PackingTaskDocs.CreatePackingTask.class)
   @PostMapping
   public ResponseEntity<ApiBody<PackingTaskResponse>> createPackingTask(
       @RequestBody @Valid CreatePackingTaskRequest request, @Context RequestContext context) {
     return ApiResponse.created(packingTaskService.createPackingTask(request, context));
   }
 
-  /** 패커 할당 (액션) */
+  @ApiDocs(PackingTaskDocs.AssignPackingTask.class)
   @PostMapping("/{id}/assign")
   public ResponseEntity<ApiBody<PackingTaskResponse>> assignPackingTask(
       @PathVariable Long id,
@@ -67,14 +71,14 @@ public class PackingTaskController {
     return ApiResponse.ok(packingTaskService.assignPackingTask(id, request, context));
   }
 
-  /** 패킹 시작 (액션) */
+  @ApiDocs(PackingTaskDocs.StartPackingTask.class)
   @PostMapping("/{id}/start")
   public ResponseEntity<ApiBody<PackingTaskResponse>> startPackingTask(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(packingTaskService.startPackingTask(id, context));
   }
 
-  /** 패킹 완료 (액션) */
+  @ApiDocs(PackingTaskDocs.CompletePackingTask.class)
   @PostMapping("/{id}/complete")
   public ResponseEntity<ApiBody<PackingTaskResponse>> completePackingTask(
       @PathVariable Long id,
@@ -83,7 +87,7 @@ public class PackingTaskController {
     return ApiResponse.ok(packingTaskService.completePackingTask(id, request, context));
   }
 
-  /** 내 패킹 작업 목록 조회 (현재 사용자에게 할당된 작업) */
+  @ApiDocs(PackingTaskDocs.GetMyPackingTasks.class)
   @GetMapping("/my-tasks")
   public ResponseEntity<ApiBody<List<PackingTaskResponse>>> getMyPackingTasks(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {

@@ -40,7 +40,8 @@ public final class UserDocs {
           ## 응답 예시
           ```json
           {
-            "items": [
+            "success": true,
+            "data": [
               {
                 "id": 1,
                 "username": "admin",
@@ -52,8 +53,11 @@ public final class UserDocs {
                 "lastLoginAt": "2024-01-15T10:30:00"
               }
             ],
-            "nextCursor": "eyJpZCI6MTB9",
-            "hasNext": true
+            "pagination": {
+              "nextCursor": "eyJpZCI6MTB9",
+              "hasMore": true,
+              "limit": 20
+            }
           }
           ```
 
@@ -93,18 +97,21 @@ public final class UserDocs {
           ## 응답 예시
           ```json
           {
-            "id": 1,
-            "username": "admin",
-            "email": "admin@example.com",
-            "name": "관리자",
-            "phone": "010-1234-5678",
-            "roleId": 1,
-            "roleName": "시스템관리자",
-            "departmentId": 1,
-            "departmentName": "IT팀",
-            "isActive": true,
-            "lastLoginAt": "2024-01-15T10:30:00",
-            "createdAt": "2024-01-01T00:00:00"
+            "success": true,
+            "data": {
+              "id": 1,
+              "username": "admin",
+              "email": "admin@example.com",
+              "name": "관리자",
+              "phone": "010-1234-5678",
+              "roleId": 1,
+              "roleName": "시스템관리자",
+              "departmentId": 1,
+              "departmentName": "IT팀",
+              "isActive": true,
+              "lastLoginAt": "2024-01-15T10:30:00",
+              "createdAt": "2024-01-01T00:00:00"
+            }
           }
           ```
           """;
@@ -162,14 +169,17 @@ public final class UserDocs {
           ## 응답 예시
           ```json
           {
-            "id": 10,
-            "username": "newuser",
-            "email": "newuser@example.com",
-            "name": "신규사용자",
-            "roleName": "일반사용자",
-            "departmentName": "IT팀",
-            "isActive": true,
-            "createdAt": "2024-01-15T14:00:00"
+            "success": true,
+            "data": {
+              "id": 10,
+              "username": "newuser",
+              "email": "newuser@example.com",
+              "name": "신규사용자",
+              "roleName": "일반사용자",
+              "departmentName": "IT팀",
+              "isActive": true,
+              "createdAt": "2024-01-15T14:00:00"
+            }
           }
           ```
 

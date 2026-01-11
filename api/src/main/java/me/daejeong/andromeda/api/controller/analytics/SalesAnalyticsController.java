@@ -2,6 +2,8 @@ package me.daejeong.andromeda.api.controller.analytics;
 
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.analytics.SalesAnalyticsDocs;
 import me.daejeong.andromeda.api.dto.response.analytics.RevenueRecognitionResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesByCategoryResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesByCustomerResponse;
@@ -33,6 +35,7 @@ public class SalesAnalyticsController {
   private final SalesAnalyticsService salesAnalyticsService;
 
   /** 매출 요약 */
+  @ApiDocs(SalesAnalyticsDocs.GetSalesSummary.class)
   @GetMapping("/summary")
   public ResponseEntity<ApiBody<SalesSummaryResponse>> getSalesSummary(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -42,6 +45,7 @@ public class SalesAnalyticsController {
   }
 
   /** 고객별 매출 */
+  @ApiDocs(SalesAnalyticsDocs.GetSalesByCustomer.class)
   @GetMapping("/by-customer")
   public ResponseEntity<ApiBody<SalesByCustomerResponse>> getSalesByCustomer(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -51,6 +55,7 @@ public class SalesAnalyticsController {
   }
 
   /** 제품별 매출 */
+  @ApiDocs(SalesAnalyticsDocs.GetSalesByProduct.class)
   @GetMapping("/by-product")
   public ResponseEntity<ApiBody<SalesByProductResponse>> getSalesByProduct(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -60,6 +65,7 @@ public class SalesAnalyticsController {
   }
 
   /** 카테고리별 매출 */
+  @ApiDocs(SalesAnalyticsDocs.GetSalesByCategory.class)
   @GetMapping("/by-category")
   public ResponseEntity<ApiBody<SalesByCategoryResponse>> getSalesByCategory(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -69,6 +75,7 @@ public class SalesAnalyticsController {
   }
 
   /** 매출 추이 */
+  @ApiDocs(SalesAnalyticsDocs.GetSalesTrend.class)
   @GetMapping("/trend")
   public ResponseEntity<ApiBody<SalesTrendResponse>> getSalesTrend(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -80,6 +87,7 @@ public class SalesAnalyticsController {
   }
 
   /** 수익 인식 분석 */
+  @ApiDocs(SalesAnalyticsDocs.GetRevenueRecognition.class)
   @GetMapping("/revenue-recognition")
   public ResponseEntity<ApiBody<RevenueRecognitionResponse>> getRevenueRecognition(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,

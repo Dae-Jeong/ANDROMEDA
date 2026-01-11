@@ -2,6 +2,8 @@ package me.daejeong.andromeda.api.controller.analytics;
 
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.analytics.PurchaseAnalyticsDocs;
 import me.daejeong.andromeda.api.dto.response.analytics.LeadTimeAnalysisResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.PurchaseBySupplierResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.PurchaseSummaryResponse;
@@ -30,6 +32,7 @@ public class PurchaseAnalyticsController {
   private final PurchaseAnalyticsService purchaseAnalyticsService;
 
   /** 구매 요약 */
+  @ApiDocs(PurchaseAnalyticsDocs.GetPurchaseSummary.class)
   @GetMapping("/summary")
   public ResponseEntity<ApiBody<PurchaseSummaryResponse>> getPurchaseSummary(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -39,6 +42,7 @@ public class PurchaseAnalyticsController {
   }
 
   /** 공급업체별 구매 */
+  @ApiDocs(PurchaseAnalyticsDocs.GetPurchaseBySupplier.class)
   @GetMapping("/by-supplier")
   public ResponseEntity<ApiBody<PurchaseBySupplierResponse>> getPurchaseBySupplier(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -49,6 +53,7 @@ public class PurchaseAnalyticsController {
   }
 
   /** 리드타임 분석 */
+  @ApiDocs(PurchaseAnalyticsDocs.GetLeadTimeAnalysis.class)
   @GetMapping("/lead-time")
   public ResponseEntity<ApiBody<LeadTimeAnalysisResponse>> getLeadTimeAnalysis(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,

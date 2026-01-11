@@ -1,6 +1,9 @@
 package me.daejeong.andromeda.api.controller.product;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.product.BarcodeDocs;
 import me.daejeong.andromeda.api.dto.response.product.ProductResponse;
 import me.daejeong.andromeda.api.service.product.BarcodeService;
 import me.daejeong.andromeda.api.support.Context;
@@ -21,11 +24,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/barcodes")
 @RequiredArgsConstructor
+@Tag(name = "바코드", description = "바코드로 제품 조회")
 public class BarcodeController {
 
   private final BarcodeService barcodeService;
 
-  /** 바코드로 제품 조회 */
+  @ApiDocs(BarcodeDocs.GetProductByBarcode.class)
   @GetMapping("/{barcode}/product")
   public ResponseEntity<ApiBody<ProductResponse>> getProductByBarcode(
       @PathVariable String barcode, @Context RequestContext context) {

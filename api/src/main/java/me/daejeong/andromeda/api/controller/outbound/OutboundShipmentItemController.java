@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.outbound;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.outbound.OutboundShipmentItemDocs;
 import me.daejeong.andromeda.api.dto.request.outbound.CreateOutboundShipmentItemRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.UpdateOutboundShipmentItemRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentItemResponse;
@@ -29,11 +32,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/outbound-shipments/{shipmentId}/items")
 @RequiredArgsConstructor
+@Tag(name = "출고 품목", description = "출고별 품목 CRUD")
 public class OutboundShipmentItemController {
 
   private final OutboundShipmentItemService outboundShipmentItemService;
 
-  /** 출고 품목 목록 조회 */
+  @ApiDocs(OutboundShipmentItemDocs.GetOutboundShipmentItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<OutboundShipmentItemResponse>>> getOutboundShipmentItems(
       @PathVariable Long shipmentId, @Context RequestContext context) {
@@ -41,7 +45,7 @@ public class OutboundShipmentItemController {
         outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context));
   }
 
-  /** 출고 품목 추가 */
+  @ApiDocs(OutboundShipmentItemDocs.AddOutboundShipmentItem.class)
   @PostMapping
   public ResponseEntity<ApiBody<OutboundShipmentItemResponse>> addOutboundShipmentItem(
       @PathVariable Long shipmentId,
@@ -51,7 +55,7 @@ public class OutboundShipmentItemController {
         outboundShipmentItemService.addOutboundShipmentItem(shipmentId, request, context));
   }
 
-  /** 출고 품목 수정 */
+  @ApiDocs(OutboundShipmentItemDocs.UpdateOutboundShipmentItem.class)
   @PatchMapping("/{itemId}")
   public ResponseEntity<ApiBody<OutboundShipmentItemResponse>> updateOutboundShipmentItem(
       @PathVariable Long shipmentId,
@@ -63,7 +67,7 @@ public class OutboundShipmentItemController {
             shipmentId, itemId, request, context));
   }
 
-  /** 출고 품목 삭제 */
+  @ApiDocs(OutboundShipmentItemDocs.DeleteOutboundShipmentItem.class)
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteOutboundShipmentItem(
       @PathVariable Long shipmentId, @PathVariable Long itemId, @Context RequestContext context) {

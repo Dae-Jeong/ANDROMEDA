@@ -1,7 +1,10 @@
 package me.daejeong.andromeda.api.controller.user;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.user.PermissionDocs;
 import me.daejeong.andromeda.api.dto.response.user.PermissionResponse;
 import me.daejeong.andromeda.api.service.user.PermissionService;
 import me.daejeong.andromeda.api.support.Context;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/permissions")
 @RequiredArgsConstructor
+@Tag(name = "권한", description = "전체 권한 목록 조회")
 public class PermissionController {
 
   private final PermissionService permissionService;
@@ -31,6 +35,7 @@ public class PermissionController {
    * @param context 요청 컨텍스트
    * @return 전체 권한 목록 (도메인별 그룹화)
    */
+  @ApiDocs(PermissionDocs.GetPermissions.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PermissionResponse>>> getPermissions(
       @Context RequestContext context) {

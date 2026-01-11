@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.user;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.user.DepartmentDocs;
 import me.daejeong.andromeda.api.dto.request.user.CreateDepartmentRequest;
 import me.daejeong.andromeda.api.dto.request.user.UpdateDepartmentRequest;
 import me.daejeong.andromeda.api.dto.response.user.DepartmentResponse;
@@ -33,6 +36,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/departments")
 @RequiredArgsConstructor
+@Tag(name = "부서", description = "부서 CRUD, 계층 구조 조회, 부서별 사용자 조회")
 public class DepartmentController {
 
   private final DepartmentService departmentService;
@@ -45,6 +49,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 부서 목록
    */
+  @ApiDocs(DepartmentDocs.GetDepartments.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<DepartmentResponse>>> getDepartments(
       @ModelAttribute DepartmentSearchCriteria criteria,
@@ -60,6 +65,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 부서 상세 정보
    */
+  @ApiDocs(DepartmentDocs.GetDepartment.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<DepartmentResponse>> getDepartment(
       @PathVariable Long id, @Context RequestContext context) {
@@ -73,6 +79,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 생성된 부서 정보
    */
+  @ApiDocs(DepartmentDocs.CreateDepartment.class)
   @PostMapping
   public ResponseEntity<ApiBody<DepartmentResponse>> createDepartment(
       @RequestBody @Valid CreateDepartmentRequest request, @Context RequestContext context) {
@@ -87,6 +94,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 수정된 부서 정보
    */
+  @ApiDocs(DepartmentDocs.UpdateDepartment.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<DepartmentResponse>> updateDepartment(
       @PathVariable Long id,
@@ -102,6 +110,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 성공 응답
    */
+  @ApiDocs(DepartmentDocs.DeleteDepartment.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteDepartment(
       @PathVariable Long id, @Context RequestContext context) {
@@ -116,6 +125,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 하위 부서 목록
    */
+  @ApiDocs(DepartmentDocs.GetChildDepartments.class)
   @GetMapping("/{id}/children")
   public ResponseEntity<ApiBody<List<DepartmentResponse>>> getChildDepartments(
       @PathVariable Long id, @Context RequestContext context) {
@@ -130,6 +140,7 @@ public class DepartmentController {
    * @param context 요청 컨텍스트
    * @return 부서 소속 사용자 목록
    */
+  @ApiDocs(DepartmentDocs.GetDepartmentUsers.class)
   @GetMapping("/{id}/users")
   public ResponseEntity<ApiBody<List<UserResponse>>> getDepartmentUsers(
       @PathVariable Long id,

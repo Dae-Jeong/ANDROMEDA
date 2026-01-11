@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.product;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.product.UnitDocs;
 import me.daejeong.andromeda.api.dto.request.product.CreateUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.UnitResponse;
@@ -31,32 +34,33 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/units")
 @RequiredArgsConstructor
+@Tag(name = "단위", description = "측정 단위 CRUD")
 public class UnitController {
 
   private final UnitService unitService;
 
-  /** 단위 목록 조회 */
+  @ApiDocs(UnitDocs.GetUnits.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<UnitResponse>>> getUnits(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
     return ApiResponse.ok(unitService.getUnits(page, context));
   }
 
-  /** 단위 상세 조회 */
+  @ApiDocs(UnitDocs.GetUnit.class)
   @GetMapping("/{unitCode}")
   public ResponseEntity<ApiBody<UnitResponse>> getUnit(
       @PathVariable String unitCode, @Context RequestContext context) {
     return ApiResponse.ok(unitService.getUnit(unitCode, context));
   }
 
-  /** 단위 생성 */
+  @ApiDocs(UnitDocs.CreateUnit.class)
   @PostMapping
   public ResponseEntity<ApiBody<UnitResponse>> createUnit(
       @RequestBody @Valid CreateUnitRequest request, @Context RequestContext context) {
     return ApiResponse.created(unitService.createUnit(request, context));
   }
 
-  /** 단위 수정 (부분 수정) */
+  @ApiDocs(UnitDocs.UpdateUnit.class)
   @PatchMapping("/{unitCode}")
   public ResponseEntity<ApiBody<UnitResponse>> updateUnit(
       @PathVariable String unitCode,
@@ -65,7 +69,7 @@ public class UnitController {
     return ApiResponse.ok(unitService.updateUnit(unitCode, request, context));
   }
 
-  /** 단위 삭제 */
+  @ApiDocs(UnitDocs.DeleteUnit.class)
   @DeleteMapping("/{unitCode}")
   public ResponseEntity<Void> deleteUnit(
       @PathVariable String unitCode, @Context RequestContext context) {

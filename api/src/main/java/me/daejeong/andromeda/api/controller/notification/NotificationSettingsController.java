@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.notification;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.notification.NotificationSettingsDocs;
 import me.daejeong.andromeda.api.dto.request.notification.CreateNotificationTemplateRequest;
 import me.daejeong.andromeda.api.dto.request.notification.UpdateNotificationSettingsRequest;
 import me.daejeong.andromeda.api.dto.request.notification.UpdateNotificationTemplateRequest;
@@ -38,6 +40,7 @@ public class NotificationSettingsController {
   private final NotificationSettingsService notificationSettingsService;
 
   /** 알림 설정 조회 */
+  @ApiDocs(NotificationSettingsDocs.GetNotificationSettings.class)
   @GetMapping
   public ResponseEntity<ApiBody<NotificationSettingsResponse>> getNotificationSettings(
       @Context RequestContext context) {
@@ -45,6 +48,7 @@ public class NotificationSettingsController {
   }
 
   /** 알림 설정 전체 교체 */
+  @ApiDocs(NotificationSettingsDocs.UpdateNotificationSettings.class)
   @PutMapping
   public ResponseEntity<ApiBody<NotificationSettingsResponse>> updateNotificationSettings(
       @RequestBody @Valid UpdateNotificationSettingsRequest request,
@@ -53,6 +57,7 @@ public class NotificationSettingsController {
   }
 
   /** 알림 타입 목록 조회 */
+  @ApiDocs(NotificationSettingsDocs.GetNotificationTypes.class)
   @GetMapping("/types")
   public ResponseEntity<ApiBody<List<NotificationTypeResponse>>> getNotificationTypes(
       @Context RequestContext context) {
@@ -60,6 +65,7 @@ public class NotificationSettingsController {
   }
 
   /** 알림 템플릿 목록 조회 */
+  @ApiDocs(NotificationSettingsDocs.GetNotificationTemplates.class)
   @GetMapping("/templates")
   public ResponseEntity<ApiBody<List<NotificationTemplateResponse>>> getNotificationTemplates(
       @Context RequestContext context) {
@@ -67,6 +73,7 @@ public class NotificationSettingsController {
   }
 
   /** 알림 템플릿 생성 */
+  @ApiDocs(NotificationSettingsDocs.CreateNotificationTemplate.class)
   @PostMapping("/templates")
   public ResponseEntity<ApiBody<NotificationTemplateResponse>> createNotificationTemplate(
       @RequestBody @Valid CreateNotificationTemplateRequest request,
@@ -76,6 +83,7 @@ public class NotificationSettingsController {
   }
 
   /** 알림 템플릿 수정 */
+  @ApiDocs(NotificationSettingsDocs.UpdateNotificationTemplate.class)
   @PatchMapping("/templates/{templateId}")
   public ResponseEntity<ApiBody<NotificationTemplateResponse>> updateNotificationTemplate(
       @PathVariable Long templateId,
@@ -86,6 +94,7 @@ public class NotificationSettingsController {
   }
 
   /** 알림 템플릿 삭제 */
+  @ApiDocs(NotificationSettingsDocs.DeleteNotificationTemplate.class)
   @DeleteMapping("/templates/{templateId}")
   public ResponseEntity<Void> deleteNotificationTemplate(
       @PathVariable Long templateId, @Context RequestContext context) {

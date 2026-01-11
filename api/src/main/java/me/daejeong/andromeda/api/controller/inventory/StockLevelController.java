@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.inventory;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inventory.StockLevelDocs;
 import me.daejeong.andromeda.api.dto.request.inventory.CreateStockLevelRequest;
 import me.daejeong.andromeda.api.dto.request.inventory.UpdateStockLevelRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.StockLevelHistoryResponse;
@@ -38,6 +40,7 @@ public class StockLevelController {
   private final StockLevelService stockLevelService;
 
   /** 재고 수준 목록 조회 */
+  @ApiDocs(StockLevelDocs.GetStockLevels.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<StockLevelResponse>>> getStockLevels(
       @ModelAttribute StockLevelSearchCriteria criteria,
@@ -47,6 +50,7 @@ public class StockLevelController {
   }
 
   /** 재고 수준 상세 조회 */
+  @ApiDocs(StockLevelDocs.GetStockLevel.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<StockLevelResponse>> getStockLevel(
       @PathVariable Long id, @Context RequestContext context) {
@@ -54,6 +58,7 @@ public class StockLevelController {
   }
 
   /** 재고 수준 생성 */
+  @ApiDocs(StockLevelDocs.CreateStockLevel.class)
   @PostMapping
   public ResponseEntity<ApiBody<StockLevelResponse>> createStockLevel(
       @RequestBody @Valid CreateStockLevelRequest request, @Context RequestContext context) {
@@ -61,6 +66,7 @@ public class StockLevelController {
   }
 
   /** 재고 수준 수정 (부분 수정, history 생성) */
+  @ApiDocs(StockLevelDocs.UpdateStockLevel.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<StockLevelResponse>> updateStockLevel(
       @PathVariable Long id,
@@ -70,6 +76,7 @@ public class StockLevelController {
   }
 
   /** 재고 수준 삭제 */
+  @ApiDocs(StockLevelDocs.DeleteStockLevel.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteStockLevel(
       @PathVariable Long id, @Context RequestContext context) {
@@ -78,6 +85,7 @@ public class StockLevelController {
   }
 
   /** 재고 수준 변경 이력 조회 */
+  @ApiDocs(StockLevelDocs.GetStockLevelHistory.class)
   @GetMapping("/{id}/history")
   public ResponseEntity<ApiBody<List<StockLevelHistoryResponse>>> getStockLevelHistory(
       @PathVariable Long id,
@@ -87,6 +95,7 @@ public class StockLevelController {
   }
 
   /** 발주 필요 재고 수준 목록 */
+  @ApiDocs(StockLevelDocs.GetReorderNeededStockLevels.class)
   @GetMapping("/reorder-needed")
   public ResponseEntity<ApiBody<List<StockLevelResponse>>> getReorderNeededStockLevels(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {

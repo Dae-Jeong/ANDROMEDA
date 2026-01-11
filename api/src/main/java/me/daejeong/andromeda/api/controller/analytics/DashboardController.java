@@ -1,6 +1,8 @@
 package me.daejeong.andromeda.api.controller.analytics;
 
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.analytics.DashboardDocs;
 import me.daejeong.andromeda.api.dto.response.analytics.DashboardAlertsResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.DashboardKpiResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.RecentActivityResponse;
@@ -27,12 +29,14 @@ public class DashboardController {
   private final DashboardService dashboardService;
 
   /** 대시보드 KPI 조회 */
+  @ApiDocs(DashboardDocs.GetKpi.class)
   @GetMapping("/kpi")
   public ResponseEntity<ApiBody<DashboardKpiResponse>> getKpi(@Context RequestContext context) {
     return ApiResponse.ok(dashboardService.getKpi(context));
   }
 
   /** 대시보드 알림 조회 */
+  @ApiDocs(DashboardDocs.GetAlerts.class)
   @GetMapping("/alerts")
   public ResponseEntity<ApiBody<DashboardAlertsResponse>> getAlerts(
       @Context RequestContext context) {
@@ -40,8 +44,9 @@ public class DashboardController {
   }
 
   /** 최근 활동 조회 */
-  @GetMapping("/recent-activity")
-  public ResponseEntity<ApiBody<RecentActivityResponse>> getRecentActivity(
+  @ApiDocs(DashboardDocs.GetRecentActivities.class)
+  @GetMapping("/recent-activities")
+  public ResponseEntity<ApiBody<RecentActivityResponse>> getRecentActivities(
       @Context RequestContext context) {
     return ApiResponse.ok(dashboardService.getRecentActivity(context));
   }

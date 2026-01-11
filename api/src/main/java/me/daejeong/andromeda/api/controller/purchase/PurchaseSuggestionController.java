@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.purchase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.purchase.PurchaseSuggestionDocs;
 import me.daejeong.andromeda.api.dto.request.purchase.ApprovePurchaseSuggestionRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.BulkApprovePurchaseSuggestionRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.GeneratePurchaseSuggestionRequest;
@@ -37,6 +39,7 @@ public class PurchaseSuggestionController {
   private final PurchaseSuggestionService purchaseSuggestionService;
 
   /** 발주 제안 목록 조회 */
+  @ApiDocs(PurchaseSuggestionDocs.GetPurchaseSuggestions.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PurchaseSuggestionResponse>>> getPurchaseSuggestions(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
@@ -44,6 +47,7 @@ public class PurchaseSuggestionController {
   }
 
   /** 발주 제안 상세 조회 */
+  @ApiDocs(PurchaseSuggestionDocs.GetPurchaseSuggestion.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PurchaseSuggestionResponse>> getPurchaseSuggestion(
       @PathVariable Long id, @Context RequestContext context) {
@@ -51,6 +55,7 @@ public class PurchaseSuggestionController {
   }
 
   /** 발주 제안 수동 생성 */
+  @ApiDocs(PurchaseSuggestionDocs.GeneratePurchaseSuggestions.class)
   @PostMapping("/generate")
   public ResponseEntity<ApiBody<List<PurchaseSuggestionResponse>>> generatePurchaseSuggestions(
       @RequestBody @Valid GeneratePurchaseSuggestionRequest request,
@@ -60,6 +65,7 @@ public class PurchaseSuggestionController {
   }
 
   /** 발주 제안 승인 (발주서 생성) */
+  @ApiDocs(PurchaseSuggestionDocs.ApprovePurchaseSuggestion.class)
   @PostMapping("/{id}/approve")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> approvePurchaseSuggestion(
       @PathVariable Long id,
@@ -70,6 +76,7 @@ public class PurchaseSuggestionController {
   }
 
   /** 발주 제안 반려 */
+  @ApiDocs(PurchaseSuggestionDocs.RejectPurchaseSuggestion.class)
   @PostMapping("/{id}/reject")
   public ResponseEntity<ApiBody<PurchaseSuggestionResponse>> rejectPurchaseSuggestion(
       @PathVariable Long id,
@@ -79,6 +86,7 @@ public class PurchaseSuggestionController {
   }
 
   /** 발주 제안 일괄 승인 */
+  @ApiDocs(PurchaseSuggestionDocs.BulkApprovePurchaseSuggestions.class)
   @PostMapping("/bulk-approve")
   public ResponseEntity<ApiBody<List<PurchaseOrderResponse>>> bulkApprovePurchaseSuggestions(
       @RequestBody @Valid BulkApprovePurchaseSuggestionRequest request,

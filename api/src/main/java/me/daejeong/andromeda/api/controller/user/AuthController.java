@@ -1,7 +1,10 @@
 package me.daejeong.andromeda.api.controller.user;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.user.AuthDocs;
 import me.daejeong.andromeda.api.dto.request.user.LoginRequest;
 import me.daejeong.andromeda.api.dto.request.user.RefreshTokenRequest;
 import me.daejeong.andromeda.api.dto.response.user.LoginResponse;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
+@Tag(name = "인증", description = "로그인, 로그아웃, 토큰 갱신, 현재 사용자 조회")
 public class AuthController {
 
   private final AuthService authService;
@@ -41,6 +45,7 @@ public class AuthController {
    * @param request 로그인 요청 (loginId, password, forceLogout)
    * @return 로그인 응답 (accessToken, refreshToken, expiresIn, user)
    */
+  @ApiDocs(AuthDocs.Login.class)
   @PostMapping("/login")
   public ResponseEntity<ApiBody<LoginResponse>> login(@RequestBody @Valid LoginRequest request) {
     return ApiResponse.ok(authService.login(request));
@@ -54,6 +59,7 @@ public class AuthController {
    * @param context 요청 컨텍스트
    * @return 성공 응답
    */
+  @ApiDocs(AuthDocs.Logout.class)
   @PostMapping("/logout")
   public ResponseEntity<Void> logout(@Context RequestContext context) {
     authService.logout(context);
@@ -68,6 +74,7 @@ public class AuthController {
    * @param request Refresh Token 요청
    * @return 새로운 Access Token
    */
+  @ApiDocs(AuthDocs.Refresh.class)
   @PostMapping("/refresh")
   public ResponseEntity<ApiBody<TokenResponse>> refresh(
       @RequestBody @Valid RefreshTokenRequest request) {
@@ -82,6 +89,7 @@ public class AuthController {
    * @param context 요청 컨텍스트
    * @return 현재 로그인 사용자 정보
    */
+  @ApiDocs(AuthDocs.GetMe.class)
   @GetMapping("/me")
   public ResponseEntity<ApiBody<UserResponse>> me(@Context RequestContext context) {
     return ApiResponse.ok(authService.getCurrentUser(context));

@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.inbound;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inbound.InboundReceiptItemDocs;
 import me.daejeong.andromeda.api.dto.request.inbound.CreateInboundReceiptItemRequest;
 import me.daejeong.andromeda.api.dto.request.inbound.InspectInboundReceiptItemRequest;
 import me.daejeong.andromeda.api.dto.request.inbound.UpdateInboundReceiptItemRequest;
@@ -35,6 +37,7 @@ public class InboundReceiptItemController {
   private final InboundReceiptItemService inboundReceiptItemService;
 
   /** 입고 품목 목록 조회 */
+  @ApiDocs(InboundReceiptItemDocs.GetInboundReceiptItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<InboundReceiptItemResponse>>> getInboundReceiptItems(
       @PathVariable Long receiptId, @Context RequestContext context) {
@@ -42,6 +45,7 @@ public class InboundReceiptItemController {
   }
 
   /** 입고 품목 추가 */
+  @ApiDocs(InboundReceiptItemDocs.AddInboundReceiptItem.class)
   @PostMapping
   public ResponseEntity<ApiBody<InboundReceiptItemResponse>> addInboundReceiptItem(
       @PathVariable Long receiptId,
@@ -52,6 +56,7 @@ public class InboundReceiptItemController {
   }
 
   /** 입고 품목 수정 */
+  @ApiDocs(InboundReceiptItemDocs.UpdateInboundReceiptItem.class)
   @PatchMapping("/{itemId}")
   public ResponseEntity<ApiBody<InboundReceiptItemResponse>> updateInboundReceiptItem(
       @PathVariable Long receiptId,
@@ -63,6 +68,7 @@ public class InboundReceiptItemController {
   }
 
   /** 입고 품목 삭제 */
+  @ApiDocs(InboundReceiptItemDocs.DeleteInboundReceiptItem.class)
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteInboundReceiptItem(
       @PathVariable Long receiptId, @PathVariable Long itemId, @Context RequestContext context) {
@@ -71,6 +77,7 @@ public class InboundReceiptItemController {
   }
 
   /** 입고 품목별 검수 (액션) */
+  @ApiDocs(InboundReceiptItemDocs.InspectInboundReceiptItem.class)
   @PostMapping("/{itemId}/inspect")
   public ResponseEntity<ApiBody<InboundReceiptItemResponse>> inspectInboundReceiptItem(
       @PathVariable Long receiptId,

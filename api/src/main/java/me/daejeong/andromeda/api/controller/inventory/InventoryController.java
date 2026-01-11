@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.inventory;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inventory.InventoryDocs;
 import me.daejeong.andromeda.api.dto.request.inventory.AdjustInventoryRequest;
 import me.daejeong.andromeda.api.dto.request.inventory.MoveInventoryRequest;
 import me.daejeong.andromeda.api.dto.request.inventory.ReleaseReserveRequest;
@@ -38,6 +40,7 @@ public class InventoryController {
   private final InventoryService inventoryService;
 
   /** 재고 목록 조회 */
+  @ApiDocs(InventoryDocs.GetInventory.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<InventoryResponse>>> getInventory(
       @ModelAttribute InventorySearchCriteria criteria,
@@ -47,6 +50,7 @@ public class InventoryController {
   }
 
   /** 재고 상세 조회 */
+  @ApiDocs(InventoryDocs.GetInventoryById.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<InventoryResponse>> getInventoryById(
       @PathVariable Long id, @Context RequestContext context) {
@@ -54,6 +58,7 @@ public class InventoryController {
   }
 
   /** 재고 조정 (수량 보정) */
+  @ApiDocs(InventoryDocs.AdjustInventory.class)
   @PostMapping("/adjust")
   public ResponseEntity<ApiBody<InventoryTransactionResponse>> adjustInventory(
       @RequestBody @Valid AdjustInventoryRequest request, @Context RequestContext context) {
@@ -61,6 +66,7 @@ public class InventoryController {
   }
 
   /** 재고 이동 (로케이션 간 이동) */
+  @ApiDocs(InventoryDocs.MoveInventory.class)
   @PostMapping("/move")
   public ResponseEntity<ApiBody<InventoryTransactionResponse>> moveInventory(
       @RequestBody @Valid MoveInventoryRequest request, @Context RequestContext context) {
@@ -68,6 +74,7 @@ public class InventoryController {
   }
 
   /** 재고 예약 (피킹 전) */
+  @ApiDocs(InventoryDocs.ReserveInventory.class)
   @PostMapping("/reserve")
   public ResponseEntity<ApiBody<InventoryResponse>> reserveInventory(
       @RequestBody @Valid ReserveInventoryRequest request, @Context RequestContext context) {
@@ -75,6 +82,7 @@ public class InventoryController {
   }
 
   /** 재고 예약 해제 */
+  @ApiDocs(InventoryDocs.ReleaseReserve.class)
   @PostMapping("/release-reserve")
   public ResponseEntity<ApiBody<InventoryResponse>> releaseReserve(
       @RequestBody @Valid ReleaseReserveRequest request, @Context RequestContext context) {
@@ -82,6 +90,7 @@ public class InventoryController {
   }
 
   /** 가용 재고 조회 (available_quantity > 0) */
+  @ApiDocs(InventoryDocs.GetAvailableInventory.class)
   @GetMapping("/available")
   public ResponseEntity<ApiBody<List<InventoryResponse>>> getAvailableInventory(
       @ModelAttribute InventorySearchCriteria criteria,
@@ -91,6 +100,7 @@ public class InventoryController {
   }
 
   /** 재고 부족 목록 (available <= reorder_point) */
+  @ApiDocs(InventoryDocs.GetLowStockInventory.class)
   @GetMapping("/low-stock")
   public ResponseEntity<ApiBody<List<InventoryResponse>>> getLowStockInventory(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {

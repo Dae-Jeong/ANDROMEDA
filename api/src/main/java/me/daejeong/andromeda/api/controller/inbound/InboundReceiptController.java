@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.inbound;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.inbound.InboundReceiptDocs;
 import me.daejeong.andromeda.api.dto.request.inbound.CompleteInboundReceiptRequest;
 import me.daejeong.andromeda.api.dto.request.inbound.CreateInboundReceiptRequest;
 import me.daejeong.andromeda.api.dto.request.inbound.InspectInboundReceiptRequest;
@@ -39,6 +41,7 @@ public class InboundReceiptController {
   private final InboundReceiptService inboundReceiptService;
 
   /** 입고 목록 조회 */
+  @ApiDocs(InboundReceiptDocs.GetInboundReceipts.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<InboundReceiptResponse>>> getInboundReceipts(
       @ModelAttribute InboundReceiptSearchCriteria criteria,
@@ -48,6 +51,7 @@ public class InboundReceiptController {
   }
 
   /** 입고 상세 조회 */
+  @ApiDocs(InboundReceiptDocs.GetInboundReceipt.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<InboundReceiptResponse>> getInboundReceipt(
       @PathVariable Long id, @Context RequestContext context) {
@@ -55,6 +59,7 @@ public class InboundReceiptController {
   }
 
   /** 입고 생성 */
+  @ApiDocs(InboundReceiptDocs.CreateInboundReceipt.class)
   @PostMapping
   public ResponseEntity<ApiBody<InboundReceiptResponse>> createInboundReceipt(
       @RequestBody @Valid CreateInboundReceiptRequest request, @Context RequestContext context) {
@@ -62,6 +67,7 @@ public class InboundReceiptController {
   }
 
   /** 입고 수정 (PENDING 상태만) */
+  @ApiDocs(InboundReceiptDocs.UpdateInboundReceipt.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<InboundReceiptResponse>> updateInboundReceipt(
       @PathVariable Long id,
@@ -71,6 +77,7 @@ public class InboundReceiptController {
   }
 
   /** 입고 삭제 (PENDING 상태만) */
+  @ApiDocs(InboundReceiptDocs.DeleteInboundReceipt.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteInboundReceipt(
       @PathVariable Long id, @Context RequestContext context) {
@@ -79,6 +86,7 @@ public class InboundReceiptController {
   }
 
   /** 입고 검수 (액션) - LOT 생성 */
+  @ApiDocs(InboundReceiptDocs.InspectInboundReceipt.class)
   @PostMapping("/{id}/inspect")
   public ResponseEntity<ApiBody<InboundReceiptResponse>> inspectInboundReceipt(
       @PathVariable Long id,
@@ -88,6 +96,7 @@ public class InboundReceiptController {
   }
 
   /** 입고 확정 (액션) - 재고 반영 */
+  @ApiDocs(InboundReceiptDocs.CompleteInboundReceipt.class)
   @PostMapping("/{id}/complete")
   public ResponseEntity<ApiBody<InboundReceiptResponse>> completeInboundReceipt(
       @PathVariable Long id,
@@ -97,6 +106,7 @@ public class InboundReceiptController {
   }
 
   /** 검수 대기 입고 목록 조회 (PENDING 상태) */
+  @ApiDocs(InboundReceiptDocs.GetPendingInspection.class)
   @GetMapping("/pending-inspection")
   public ResponseEntity<ApiBody<List<InboundReceiptResponse>>> getPendingInspection(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {

@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.sales;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.sales.SalesOrderItemDocs;
 import me.daejeong.andromeda.api.dto.request.sales.CreateSalesOrderItemRequest;
 import me.daejeong.andromeda.api.dto.request.sales.ReallocateSalesOrderItemRequest;
 import me.daejeong.andromeda.api.dto.request.sales.UpdateSalesOrderItemRequest;
@@ -31,18 +34,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/sales-orders/{soId}/items")
 @RequiredArgsConstructor
+@Tag(name = "주문 품목", description = "주문별 품목 CRUD, LOT 할당 조회/재할당")
 public class SalesOrderItemController {
 
   private final SalesOrderItemService salesOrderItemService;
 
-  /** 주문 품목 목록 조회 */
+  @ApiDocs(SalesOrderItemDocs.GetSalesOrderItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<SalesOrderItemResponse>>> getSalesOrderItems(
       @PathVariable Long soId, @Context RequestContext context) {
     return ApiResponse.ok(salesOrderItemService.getSalesOrderItems(soId, context));
   }
 
-  /** 주문 품목 추가 */
+  @ApiDocs(SalesOrderItemDocs.AddSalesOrderItem.class)
   @PostMapping
   public ResponseEntity<ApiBody<SalesOrderItemResponse>> addSalesOrderItem(
       @PathVariable Long soId,
@@ -51,7 +55,7 @@ public class SalesOrderItemController {
     return ApiResponse.created(salesOrderItemService.addSalesOrderItem(soId, request, context));
   }
 
-  /** 주문 품목 수정 */
+  @ApiDocs(SalesOrderItemDocs.UpdateSalesOrderItem.class)
   @PatchMapping("/{itemId}")
   public ResponseEntity<ApiBody<SalesOrderItemResponse>> updateSalesOrderItem(
       @PathVariable Long soId,
@@ -62,7 +66,7 @@ public class SalesOrderItemController {
         salesOrderItemService.updateSalesOrderItem(soId, itemId, request, context));
   }
 
-  /** 주문 품목 삭제 */
+  @ApiDocs(SalesOrderItemDocs.DeleteSalesOrderItem.class)
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteSalesOrderItem(
       @PathVariable Long soId, @PathVariable Long itemId, @Context RequestContext context) {
@@ -70,7 +74,7 @@ public class SalesOrderItemController {
     return ApiResponse.noContent();
   }
 
-  /** 주문 품목별 LOT 할당 조회 */
+  @ApiDocs(SalesOrderItemDocs.GetSalesOrderItemAllocations.class)
   @GetMapping("/{itemId}/allocations")
   public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> getSalesOrderItemAllocations(
       @PathVariable Long soId, @PathVariable Long itemId, @Context RequestContext context) {
@@ -78,7 +82,7 @@ public class SalesOrderItemController {
         salesOrderItemService.getSalesOrderItemAllocations(soId, itemId, context));
   }
 
-  /** 주문 품목 재할당 (수동 LOT 지정) */
+  @ApiDocs(SalesOrderItemDocs.ReallocateSalesOrderItem.class)
   @PostMapping("/{itemId}/reallocate")
   public ResponseEntity<ApiBody<SalesOrderItemResponse>> reallocateSalesOrderItem(
       @PathVariable Long soId,

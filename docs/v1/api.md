@@ -631,7 +631,7 @@ if (can(user.role.permissions, 'purchaseOrder', 'UPDATE')) {
 | POST | `/api/v1/sales-orders/{soId}/confirm` | 판매 주문 확정 (→ CONFIRMED, FIFO LOT 할당, 재고 예약, 액션) | SO_CONFIRM |
 | POST | `/api/v1/sales-orders/{soId}/cancel` | 판매 주문 취소 (→ CANCELLED, 예약 해제, 액션) | SO_CANCEL |
 | GET | `/api/v1/sales-orders/{soId}/outbound-shipments` | 판매 주문별 출고 내역 조회 | SO_READ |
-| GET | `/api/v1/sales-orders/stock-check` | 재고 확인 (주문 가능 여부) | SO_READ |
+| GET | `/api/v1/sales-orders/{soId}/stock-check` | 주문별 재고 확인 (주문 가능 여부) | SO_READ |
 
 #### 6.2 Sales Order Items
 
@@ -788,7 +788,7 @@ if (can(user.role.permissions, 'purchaseOrder', 'UPDATE')) {
 | GET | `/api/v1/analytics/sales/by-product` | 제품별 매출 분석 | ANALYTICS_READ |
 | GET | `/api/v1/analytics/sales/by-customer` | 고객별 매출 분석 | ANALYTICS_READ |
 | GET | `/api/v1/analytics/sales/by-category` | 카테고리별 매출 분석 | ANALYTICS_READ |
-| GET | `/api/v1/analytics/sales/trends` | 매출 추이 (시계열 데이터) | ANALYTICS_READ |
+| GET | `/api/v1/analytics/sales/trend` | 매출 추이 (시계열 데이터) | ANALYTICS_READ |
 | GET | `/api/v1/analytics/sales/revenue-recognition` | 수익 인식 보고서 (입고 완료 기준) | ANALYTICS_READ |
 
 #### 7.2 Inventory Analytics
@@ -814,7 +814,7 @@ if (can(user.role.permissions, 'purchaseOrder', 'UPDATE')) {
 | Method | Endpoint | 설명 | 권한 |
 |--------|----------|------|------|
 | GET | `/api/v1/dashboard/kpi` | 주요 KPI 조회 (매출, 재고, 발주) | ANALYTICS_READ |
-| GET | `/api/v1/dashboard/recent-activities` | 최근 활동 조회 (주문, 입고, 출고) | ANALYTICS_READ |
+| GET | `/api/v1/dashboard/recent-activities` | 최근 활동 목록 조회 (주문, 입고, 출고) | ANALYTICS_READ |
 | GET | `/api/v1/dashboard/alerts` | 알림 목록 조회 (재고 부족, 승인 대기 등) | ANALYTICS_READ |
 
 ---
@@ -831,7 +831,7 @@ if (can(user.role.permissions, 'purchaseOrder', 'UPDATE')) {
 |--------|----------|------|------|
 | GET | `/api/v1/notifications` | 알림 목록 조회 (cursor, filter: read/unread) | Authenticated |
 | GET | `/api/v1/notifications/{notificationId}` | 알림 상세 조회 | Authenticated |
-| PATCH | `/api/v1/notifications/{notificationId}/read` | 알림 읽음 처리 (부분 수정) | Authenticated |
+| POST | `/api/v1/notifications/{notificationId}/read` | 알림 읽음 처리 (액션) | Authenticated |
 | POST | `/api/v1/notifications/read-all` | 전체 알림 읽음 처리 (액션) | Authenticated |
 | DELETE | `/api/v1/notifications/{notificationId}` | 알림 삭제 | Authenticated |
 | GET | `/api/v1/notifications/unread-count` | 읽지 않은 알림 개수 | Authenticated |
@@ -849,11 +849,11 @@ if (can(user.role.permissions, 'purchaseOrder', 'UPDATE')) {
 
 | Method | Endpoint | 설명 | 권한 |
 |--------|----------|------|------|
-| GET | `/api/v1/notification-templates` | 알림 템플릿 목록 조회 | ADMIN |
-| GET | `/api/v1/notification-templates/{templateId}` | 알림 템플릿 상세 조회 | ADMIN |
-| POST | `/api/v1/notification-templates` | 알림 템플릿 생성 | ADMIN |
-| PATCH | `/api/v1/notification-templates/{templateId}` | 알림 템플릿 수정 (부분 수정) | ADMIN |
-| DELETE | `/api/v1/notification-templates/{templateId}` | 알림 템플릿 삭제 | ADMIN |
+| GET | `/api/v1/notification-settings/templates` | 알림 템플릿 목록 조회 | ADMIN |
+| GET | `/api/v1/notification-settings/templates/{templateId}` | 알림 템플릿 상세 조회 | ADMIN |
+| POST | `/api/v1/notification-settings/templates` | 알림 템플릿 생성 | ADMIN |
+| PATCH | `/api/v1/notification-settings/templates/{templateId}` | 알림 템플릿 수정 (부분 수정) | ADMIN |
+| DELETE | `/api/v1/notification-settings/templates/{templateId}` | 알림 템플릿 삭제 | ADMIN |
 
 ---
 

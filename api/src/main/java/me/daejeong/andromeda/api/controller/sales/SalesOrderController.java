@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.sales;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.sales.SalesOrderDocs;
 import me.daejeong.andromeda.api.dto.request.sales.CancelSalesOrderRequest;
 import me.daejeong.andromeda.api.dto.request.sales.ConfirmSalesOrderRequest;
 import me.daejeong.andromeda.api.dto.request.sales.CreateSalesOrderRequest;
@@ -36,11 +39,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/sales-orders")
 @RequiredArgsConstructor
+@Tag(name = "주문", description = "주문 CRUD, 확정/취소, 재고 확인, 출고 조회")
 public class SalesOrderController {
 
   private final SalesOrderService salesOrderService;
 
-  /** 주문 목록 조회 */
+  @ApiDocs(SalesOrderDocs.GetSalesOrders.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<SalesOrderResponse>>> getSalesOrders(
       @ModelAttribute SalesOrderSearchCriteria criteria,
@@ -49,21 +53,21 @@ public class SalesOrderController {
     return ApiResponse.ok(salesOrderService.getSalesOrders(criteria, page, context));
   }
 
-  /** 주문 상세 조회 */
+  @ApiDocs(SalesOrderDocs.GetSalesOrder.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<SalesOrderResponse>> getSalesOrder(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(salesOrderService.getSalesOrder(id, context));
   }
 
-  /** 주문 생성 */
+  @ApiDocs(SalesOrderDocs.CreateSalesOrder.class)
   @PostMapping
   public ResponseEntity<ApiBody<SalesOrderResponse>> createSalesOrder(
       @RequestBody @Valid CreateSalesOrderRequest request, @Context RequestContext context) {
     return ApiResponse.created(salesOrderService.createSalesOrder(request, context));
   }
 
-  /** 주문 수정 (PENDING 상태만) */
+  @ApiDocs(SalesOrderDocs.UpdateSalesOrder.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<SalesOrderResponse>> updateSalesOrder(
       @PathVariable Long id,
@@ -72,7 +76,7 @@ public class SalesOrderController {
     return ApiResponse.ok(salesOrderService.updateSalesOrder(id, request, context));
   }
 
-  /** 주문 삭제 (PENDING 상태만) */
+  @ApiDocs(SalesOrderDocs.DeleteSalesOrder.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteSalesOrder(
       @PathVariable Long id, @Context RequestContext context) {
@@ -80,7 +84,7 @@ public class SalesOrderController {
     return ApiResponse.noContent();
   }
 
-  /** 주문 확정 (액션) - FIFO 재고 할당 */
+  @ApiDocs(SalesOrderDocs.ConfirmSalesOrder.class)
   @PostMapping("/{id}/confirm")
   public ResponseEntity<ApiBody<SalesOrderResponse>> confirmSalesOrder(
       @PathVariable Long id,
@@ -89,7 +93,7 @@ public class SalesOrderController {
     return ApiResponse.ok(salesOrderService.confirmSalesOrder(id, request, context));
   }
 
-  /** 주문 취소 (액션) - 예약 해제 */
+  @ApiDocs(SalesOrderDocs.CancelSalesOrder.class)
   @PostMapping("/{id}/cancel")
   public ResponseEntity<ApiBody<SalesOrderResponse>> cancelSalesOrder(
       @PathVariable Long id,
@@ -98,14 +102,14 @@ public class SalesOrderController {
     return ApiResponse.ok(salesOrderService.cancelSalesOrder(id, request, context));
   }
 
-  /** 주문 재고 확인 */
+  @ApiDocs(SalesOrderDocs.CheckStock.class)
   @GetMapping("/{id}/stock-check")
   public ResponseEntity<ApiBody<StockCheckResponse>> checkStock(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(salesOrderService.checkStock(id, context));
   }
 
-  /** 주문별 출고 목록 조회 */
+  @ApiDocs(SalesOrderDocs.GetOutboundShipments.class)
   @GetMapping("/{id}/outbound-shipments")
   public ResponseEntity<ApiBody<List<OutboundShipmentResponse>>> getOutboundShipments(
       @PathVariable Long id,

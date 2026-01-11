@@ -3,6 +3,8 @@ package me.daejeong.andromeda.api.controller.partner;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.partner.CustomerDocs;
 import me.daejeong.andromeda.api.dto.request.partner.CreateCustomerRequest;
 import me.daejeong.andromeda.api.dto.request.partner.UpdateCustomerRequest;
 import me.daejeong.andromeda.api.dto.response.partner.CustomerHistoryResponse;
@@ -39,6 +41,7 @@ public class CustomerController {
   private final CustomerService customerService;
 
   /** 고객 목록 조회 */
+  @ApiDocs(CustomerDocs.GetCustomers.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<CustomerResponse>>> getCustomers(
       @ModelAttribute CustomerSearchCriteria criteria,
@@ -48,6 +51,7 @@ public class CustomerController {
   }
 
   /** 고객 상세 조회 */
+  @ApiDocs(CustomerDocs.GetCustomer.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<CustomerResponse>> getCustomer(
       @PathVariable Long id, @Context RequestContext context) {
@@ -55,6 +59,7 @@ public class CustomerController {
   }
 
   /** 고객 생성 */
+  @ApiDocs(CustomerDocs.CreateCustomer.class)
   @PostMapping
   public ResponseEntity<ApiBody<CustomerResponse>> createCustomer(
       @RequestBody @Valid CreateCustomerRequest request, @Context RequestContext context) {
@@ -62,6 +67,7 @@ public class CustomerController {
   }
 
   /** 고객 수정 (부분 수정, history 생성) */
+  @ApiDocs(CustomerDocs.UpdateCustomer.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<CustomerResponse>> updateCustomer(
       @PathVariable Long id,
@@ -71,6 +77,7 @@ public class CustomerController {
   }
 
   /** 고객 삭제 (soft delete) */
+  @ApiDocs(CustomerDocs.DeleteCustomer.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteCustomer(
       @PathVariable Long id, @Context RequestContext context) {
@@ -79,6 +86,7 @@ public class CustomerController {
   }
 
   /** 고객 변경 이력 조회 */
+  @ApiDocs(CustomerDocs.GetCustomerHistory.class)
   @GetMapping("/{id}/history")
   public ResponseEntity<ApiBody<List<CustomerHistoryResponse>>> getCustomerHistory(
       @PathVariable Long id,
@@ -88,6 +96,7 @@ public class CustomerController {
   }
 
   /** 고객별 판매 요약 */
+  @ApiDocs(CustomerDocs.GetSalesSummary.class)
   @GetMapping("/{id}/sales-summary")
   public ResponseEntity<ApiBody<CustomerSalesSummaryResponse>> getSalesSummary(
       @PathVariable Long id, @Context RequestContext context) {

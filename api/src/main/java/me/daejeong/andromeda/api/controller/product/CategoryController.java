@@ -1,8 +1,11 @@
 package me.daejeong.andromeda.api.controller.product;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.docs.ApiDocs;
+import me.daejeong.andromeda.api.docs.product.CategoryDocs;
 import me.daejeong.andromeda.api.dto.request.product.CreateCategoryRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateCategoryRequest;
 import me.daejeong.andromeda.api.dto.response.product.CategoryResponse;
@@ -33,11 +36,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/categories")
 @RequiredArgsConstructor
+@Tag(name = "카테고리", description = "카테고리 CRUD, 계층 구조 조회, 카테고리별 제품 조회")
 public class CategoryController {
 
   private final CategoryService categoryService;
 
-  /** 카테고리 목록 조회 (계층 구조) */
+  @ApiDocs(CategoryDocs.GetCategories.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<CategoryResponse>>> getCategories(
       @ModelAttribute CategorySearchCriteria criteria,
@@ -46,21 +50,21 @@ public class CategoryController {
     return ApiResponse.ok(categoryService.getCategories(criteria, page, context));
   }
 
-  /** 카테고리 상세 조회 */
+  @ApiDocs(CategoryDocs.GetCategory.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<CategoryResponse>> getCategory(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(categoryService.getCategory(id, context));
   }
 
-  /** 카테고리 생성 */
+  @ApiDocs(CategoryDocs.CreateCategory.class)
   @PostMapping
   public ResponseEntity<ApiBody<CategoryResponse>> createCategory(
       @RequestBody @Valid CreateCategoryRequest request, @Context RequestContext context) {
     return ApiResponse.created(categoryService.createCategory(request, context));
   }
 
-  /** 카테고리 수정 (부분 수정) */
+  @ApiDocs(CategoryDocs.UpdateCategory.class)
   @PatchMapping("/{id}")
   public ResponseEntity<ApiBody<CategoryResponse>> updateCategory(
       @PathVariable Long id,
@@ -69,7 +73,7 @@ public class CategoryController {
     return ApiResponse.ok(categoryService.updateCategory(id, request, context));
   }
 
-  /** 카테고리 삭제 */
+  @ApiDocs(CategoryDocs.DeleteCategory.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteCategory(
       @PathVariable Long id, @Context RequestContext context) {
@@ -77,14 +81,14 @@ public class CategoryController {
     return ApiResponse.noContent();
   }
 
-  /** 하위 카테고리 조회 */
+  @ApiDocs(CategoryDocs.GetChildCategories.class)
   @GetMapping("/{id}/children")
   public ResponseEntity<ApiBody<List<CategoryResponse>>> getChildCategories(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(categoryService.getChildCategories(id, context));
   }
 
-  /** 카테고리별 제품 조회 */
+  @ApiDocs(CategoryDocs.GetCategoryProducts.class)
   @GetMapping("/{id}/products")
   public ResponseEntity<ApiBody<List<ProductResponse>>> getCategoryProducts(
       @PathVariable Long id,
