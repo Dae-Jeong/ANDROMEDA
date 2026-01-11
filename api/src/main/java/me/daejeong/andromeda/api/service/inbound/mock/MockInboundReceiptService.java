@@ -222,4 +222,10 @@ public class MockInboundReceiptService implements InboundReceiptService {
     receipts.put(id, updated);
     return updated;
   }
+
+  @Override
+  public List<InboundReceiptResponse> getPendingInspection(
+      CursorPageRequest page, RequestContext context) {
+    return receipts.values().stream().filter(r -> "PENDING".equals(r.status())).toList();
+  }
 }

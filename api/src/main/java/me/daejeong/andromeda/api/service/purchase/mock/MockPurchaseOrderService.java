@@ -254,4 +254,11 @@ public class MockPurchaseOrderService implements PurchaseOrderService {
     orders.put(id, updated);
     return updated;
   }
+
+  @Override
+  public List<me.daejeong.andromeda.api.dto.response.inbound.InboundReceiptResponse>
+      getInboundReceipts(Long purchaseOrderId, CursorPageRequest page, RequestContext context) {
+    // Mock: 빈 목록 반환 (실제 구현에서는 InboundReceiptService를 통해 조회)
+    return List.of();
+  }
 }

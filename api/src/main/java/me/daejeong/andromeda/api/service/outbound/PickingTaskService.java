@@ -36,4 +36,7 @@ public interface PickingTaskService {
 
   /** 피킹 작업 로트 목록 조회 */
   List<PickingTaskLotResponse> getPickingTaskLots(Long id, RequestContext context);
+
+  /** 내 피킹 작업 목록 조회 (현재 사용자에게 할당된 작업) */
+  List<PickingTaskResponse> getMyPickingTasks(CursorPageRequest page, RequestContext context);
 }

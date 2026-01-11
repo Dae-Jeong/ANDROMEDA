@@ -82,4 +82,11 @@ public class PackingTaskController {
       @Context RequestContext context) {
     return ApiResponse.ok(packingTaskService.completePackingTask(id, request, context));
   }
+
+  /** 내 패킹 작업 목록 조회 (현재 사용자에게 할당된 작업) */
+  @GetMapping("/my-tasks")
+  public ResponseEntity<ApiBody<List<PackingTaskResponse>>> getMyPackingTasks(
+      @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
+    return ApiResponse.ok(packingTaskService.getMyPackingTasks(page, context));
+  }
 }

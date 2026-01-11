@@ -280,4 +280,11 @@ public class MockSalesOrderService implements SalesOrderService {
         .items(List.of())
         .build();
   }
+
+  @Override
+  public List<me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentResponse>
+      getOutboundShipments(Long salesOrderId, CursorPageRequest page, RequestContext context) {
+    // Mock: 빈 목록 반환 (실제 구현에서는 OutboundShipmentService를 통해 조회)
+    return List.of();
+  }
 }

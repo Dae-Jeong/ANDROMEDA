@@ -8,6 +8,7 @@ import me.daejeong.andromeda.api.dto.request.purchase.CancelPurchaseOrderRequest
 import me.daejeong.andromeda.api.dto.request.purchase.CreatePurchaseOrderRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.RejectPurchaseOrderRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.UpdatePurchaseOrderRequest;
+import me.daejeong.andromeda.api.dto.response.inbound.InboundReceiptResponse;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderResponse;
 import me.daejeong.andromeda.api.dto.search.PurchaseOrderSearchCriteria;
 import me.daejeong.andromeda.api.service.purchase.PurchaseOrderService;
@@ -104,5 +105,14 @@ public class PurchaseOrderController {
       @RequestBody @Valid CancelPurchaseOrderRequest request,
       @Context RequestContext context) {
     return ApiResponse.ok(purchaseOrderService.cancelPurchaseOrder(id, request, context));
+  }
+
+  /** 발주서별 입고 목록 조회 */
+  @GetMapping("/{id}/inbound-receipts")
+  public ResponseEntity<ApiBody<List<InboundReceiptResponse>>> getInboundReceipts(
+      @PathVariable Long id,
+      @ModelAttribute CursorPageRequest page,
+      @Context RequestContext context) {
+    return ApiResponse.ok(purchaseOrderService.getInboundReceipts(id, page, context));
   }
 }

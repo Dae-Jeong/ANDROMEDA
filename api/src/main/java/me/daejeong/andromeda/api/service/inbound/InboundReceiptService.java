@@ -38,4 +38,7 @@ public interface InboundReceiptService {
   /** 입고 완료 */
   InboundReceiptResponse completeInboundReceipt(
       Long id, CompleteInboundReceiptRequest request, RequestContext context);
+
+  /** 검수 대기 입고 목록 조회 (PENDING 상태) */
+  List<InboundReceiptResponse> getPendingInspection(CursorPageRequest page, RequestContext context);
 }

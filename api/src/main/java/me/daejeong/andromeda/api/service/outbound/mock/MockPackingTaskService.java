@@ -176,4 +176,10 @@ public class MockPackingTaskService implements PackingTaskService {
     tasks.put(id, updated);
     return updated;
   }
+
+  @Override
+  public List<PackingTaskResponse> getMyPackingTasks(
+      CursorPageRequest page, RequestContext context) {
+    return tasks.values().stream().filter(t -> context.userId().equals(t.packerId())).toList();
+  }
 }

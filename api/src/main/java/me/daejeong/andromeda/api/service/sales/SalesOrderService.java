@@ -41,4 +41,8 @@ public interface SalesOrderService {
 
   /** 재고 확인 */
   StockCheckResponse checkStock(Long id, RequestContext context);
+
+  /** 주문별 출고 목록 조회 */
+  List<me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentResponse>
+      getOutboundShipments(Long salesOrderId, CursorPageRequest page, RequestContext context);
 }

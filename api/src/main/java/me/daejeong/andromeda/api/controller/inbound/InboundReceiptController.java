@@ -95,4 +95,11 @@ public class InboundReceiptController {
       @Context RequestContext context) {
     return ApiResponse.ok(inboundReceiptService.completeInboundReceipt(id, request, context));
   }
+
+  /** 검수 대기 입고 목록 조회 (PENDING 상태) */
+  @GetMapping("/pending-inspection")
+  public ResponseEntity<ApiBody<List<InboundReceiptResponse>>> getPendingInspection(
+      @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
+    return ApiResponse.ok(inboundReceiptService.getPendingInspection(page, context));
+  }
 }

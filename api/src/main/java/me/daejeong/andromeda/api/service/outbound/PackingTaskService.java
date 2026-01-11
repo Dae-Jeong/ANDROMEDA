@@ -32,4 +32,7 @@ public interface PackingTaskService {
   /** 패킹 작업 완료 */
   PackingTaskResponse completePackingTask(
       Long id, CompletePackingTaskRequest request, RequestContext context);
+
+  /** 내 패킹 작업 목록 조회 (현재 사용자에게 할당된 작업) */
+  List<PackingTaskResponse> getMyPackingTasks(CursorPageRequest page, RequestContext context);
 }

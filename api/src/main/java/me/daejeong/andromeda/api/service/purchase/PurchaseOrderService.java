@@ -43,4 +43,8 @@ public interface PurchaseOrderService {
   /** 구매 주문 취소 */
   PurchaseOrderResponse cancelPurchaseOrder(
       Long id, CancelPurchaseOrderRequest request, RequestContext context);
+
+  /** 발주서별 입고 목록 조회 */
+  List<me.daejeong.andromeda.api.dto.response.inbound.InboundReceiptResponse> getInboundReceipts(
+      Long purchaseOrderId, CursorPageRequest page, RequestContext context);
 }

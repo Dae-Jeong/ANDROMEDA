@@ -7,6 +7,7 @@ import me.daejeong.andromeda.api.dto.request.sales.CancelSalesOrderRequest;
 import me.daejeong.andromeda.api.dto.request.sales.ConfirmSalesOrderRequest;
 import me.daejeong.andromeda.api.dto.request.sales.CreateSalesOrderRequest;
 import me.daejeong.andromeda.api.dto.request.sales.UpdateSalesOrderRequest;
+import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentResponse;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderResponse;
 import me.daejeong.andromeda.api.dto.response.sales.StockCheckResponse;
 import me.daejeong.andromeda.api.dto.search.SalesOrderSearchCriteria;
@@ -102,5 +103,14 @@ public class SalesOrderController {
   public ResponseEntity<ApiBody<StockCheckResponse>> checkStock(
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(salesOrderService.checkStock(id, context));
+  }
+
+  /** 주문별 출고 목록 조회 */
+  @GetMapping("/{id}/outbound-shipments")
+  public ResponseEntity<ApiBody<List<OutboundShipmentResponse>>> getOutboundShipments(
+      @PathVariable Long id,
+      @ModelAttribute CursorPageRequest page,
+      @Context RequestContext context) {
+    return ApiResponse.ok(salesOrderService.getOutboundShipments(id, page, context));
   }
 }

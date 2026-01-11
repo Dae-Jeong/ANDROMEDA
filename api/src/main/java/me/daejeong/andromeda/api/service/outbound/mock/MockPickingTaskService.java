@@ -206,4 +206,10 @@ public class MockPickingTaskService implements PickingTaskService {
                         .build()))
             .build());
   }
+
+  @Override
+  public List<PickingTaskResponse> getMyPickingTasks(
+      CursorPageRequest page, RequestContext context) {
+    return tasks.values().stream().filter(t -> context.userId().equals(t.pickerId())).toList();
+  }
 }

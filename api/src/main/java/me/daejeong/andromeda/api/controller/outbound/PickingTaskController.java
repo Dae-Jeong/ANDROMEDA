@@ -90,4 +90,11 @@ public class PickingTaskController {
       @PathVariable Long id, @Context RequestContext context) {
     return ApiResponse.ok(pickingTaskService.getPickingTaskLots(id, context));
   }
+
+  /** 내 피킹 작업 목록 조회 (현재 사용자에게 할당된 작업) */
+  @GetMapping("/my-tasks")
+  public ResponseEntity<ApiBody<List<PickingTaskResponse>>> getMyPickingTasks(
+      @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
+    return ApiResponse.ok(pickingTaskService.getMyPickingTasks(page, context));
+  }
 }
