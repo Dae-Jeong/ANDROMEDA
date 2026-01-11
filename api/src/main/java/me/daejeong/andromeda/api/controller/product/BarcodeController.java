@@ -1,0 +1,31 @@
+package me.daejeong.andromeda.api.controller.product;
+
+import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.dto.response.product.ProductResponse;
+import me.daejeong.andromeda.api.support.Context;
+import me.daejeong.andromeda.api.support.RequestContext;
+import me.daejeong.andromeda.common.response.ApiResponse;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 바코드 조회 API
+ *
+ * <p>바코드로 제품 조회 기능을 제공합니다.
+ */
+@RestController
+@RequestMapping("/api/v1/barcodes")
+@RequiredArgsConstructor
+public class BarcodeController {
+
+  // private final BarcodeService barcodeService;
+
+  /** 바코드로 제품 조회 */
+  @GetMapping("/{barcode}/product")
+  public ApiResponse<ProductResponse> getProductByBarcode(
+      @PathVariable String barcode, @Context RequestContext context) {
+    throw new UnsupportedOperationException("BarcodeService 구현 필요");
+  }
+}

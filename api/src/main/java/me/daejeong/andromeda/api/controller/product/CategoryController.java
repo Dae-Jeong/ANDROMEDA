@@ -1,0 +1,90 @@
+package me.daejeong.andromeda.api.controller.product;
+
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.dto.request.product.CreateCategoryRequest;
+import me.daejeong.andromeda.api.dto.request.product.UpdateCategoryRequest;
+import me.daejeong.andromeda.api.dto.response.product.CategoryResponse;
+import me.daejeong.andromeda.api.dto.response.product.ProductResponse;
+import me.daejeong.andromeda.api.dto.search.CategorySearchCriteria;
+import me.daejeong.andromeda.api.support.Context;
+import me.daejeong.andromeda.api.support.CursorPageRequest;
+import me.daejeong.andromeda.api.support.RequestContext;
+import me.daejeong.andromeda.common.response.ApiResponse;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 카테고리 관리 API
+ *
+ * <p>카테고리 CRUD, 계층 구조 조회, 카테고리별 제품 조회 기능을 제공합니다.
+ */
+@RestController
+@RequestMapping("/api/v1/categories")
+@RequiredArgsConstructor
+public class CategoryController {
+
+  // private final CategoryService categoryService;
+
+  /** 카테고리 목록 조회 (계층 구조) */
+  @GetMapping
+  public ApiResponse<List<CategoryResponse>> getCategories(
+      @ModelAttribute CategorySearchCriteria criteria,
+      @ModelAttribute CursorPageRequest page,
+      @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+
+  /** 카테고리 상세 조회 */
+  @GetMapping("/{id}")
+  public ApiResponse<CategoryResponse> getCategory(
+      @PathVariable Long id, @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+
+  /** 카테고리 생성 */
+  @PostMapping
+  public ApiResponse<CategoryResponse> createCategory(
+      @RequestBody @Valid CreateCategoryRequest request, @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+
+  /** 카테고리 수정 (부분 수정) */
+  @PatchMapping("/{id}")
+  public ApiResponse<CategoryResponse> updateCategory(
+      @PathVariable Long id,
+      @RequestBody @Valid UpdateCategoryRequest request,
+      @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+
+  /** 카테고리 삭제 */
+  @DeleteMapping("/{id}")
+  public ApiResponse<Void> deleteCategory(@PathVariable Long id, @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+
+  /** 하위 카테고리 조회 */
+  @GetMapping("/{id}/children")
+  public ApiResponse<List<CategoryResponse>> getChildCategories(
+      @PathVariable Long id, @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+
+  /** 카테고리별 제품 조회 */
+  @GetMapping("/{id}/products")
+  public ApiResponse<List<ProductResponse>> getCategoryProducts(
+      @PathVariable Long id,
+      @ModelAttribute CursorPageRequest page,
+      @Context RequestContext context) {
+    throw new UnsupportedOperationException("CategoryService 구현 필요");
+  }
+}
