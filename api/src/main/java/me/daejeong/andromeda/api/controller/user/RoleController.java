@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.request.user.UpdateRolePermissionsRequest;
 import me.daejeong.andromeda.api.dto.request.user.UpdateRoleRequest;
 import me.daejeong.andromeda.api.dto.response.user.RoleResponse;
 import me.daejeong.andromeda.api.dto.search.RoleSearchCriteria;
+import me.daejeong.andromeda.api.service.user.RoleService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -34,7 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class RoleController {
 
-  // private final RoleService roleService;
+  private final RoleService roleService;
 
   /**
    * 역할 목록 조회
@@ -45,12 +48,11 @@ public class RoleController {
    * @return 역할 목록
    */
   @GetMapping
-  public ApiResponse<List<RoleResponse>> getRoles(
+  public ResponseEntity<ApiBody<List<RoleResponse>>> getRoles(
       @ModelAttribute RoleSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+    return ApiResponse.ok(roleService.getRoles(criteria, page, context));
   }
 
   /**
@@ -61,9 +63,9 @@ public class RoleController {
    * @return 역할 상세 정보
    */
   @GetMapping("/{id}")
-  public ApiResponse<RoleResponse> getRole(@PathVariable Long id, @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+  public ResponseEntity<ApiBody<RoleResponse>> getRole(
+      @PathVariable Long id, @Context RequestContext context) {
+    return ApiResponse.ok(roleService.getRole(id, context));
   }
 
   /**
@@ -74,10 +76,9 @@ public class RoleController {
    * @return 생성된 역할 정보
    */
   @PostMapping
-  public ApiResponse<RoleResponse> createRole(
+  public ResponseEntity<ApiBody<RoleResponse>> createRole(
       @RequestBody @Valid CreateRoleRequest request, @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+    return ApiResponse.created(roleService.createRole(request, context));
   }
 
   /**
@@ -89,12 +90,11 @@ public class RoleController {
    * @return 수정된 역할 정보
    */
   @PatchMapping("/{id}")
-  public ApiResponse<RoleResponse> updateRole(
+  public ResponseEntity<ApiBody<RoleResponse>> updateRole(
       @PathVariable Long id,
       @RequestBody @Valid UpdateRoleRequest request,
       @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+    return ApiResponse.ok(roleService.updateRole(id, request, context));
   }
 
   /**
@@ -105,9 +105,9 @@ public class RoleController {
    * @return 성공 응답
    */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteRole(@PathVariable Long id, @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+  public ResponseEntity<Void> deleteRole(@PathVariable Long id, @Context RequestContext context) {
+    roleService.deleteRole(id, context);
+    return ApiResponse.noContent();
   }
 
   /**
@@ -118,10 +118,9 @@ public class RoleController {
    * @return 계층적 권한 구조
    */
   @GetMapping("/{id}/permissions")
-  public ApiResponse<Map<String, List<String>>> getRolePermissions(
+  public ResponseEntity<ApiBody<Map<String, List<String>>>> getRolePermissions(
       @PathVariable Long id, @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+    return ApiResponse.ok(roleService.getRolePermissions(id, context));
   }
 
   /**
@@ -133,11 +132,10 @@ public class RoleController {
    * @return 업데이트된 역할 정보
    */
   @PutMapping("/{id}/permissions")
-  public ApiResponse<RoleResponse> updateRolePermissions(
+  public ResponseEntity<ApiBody<RoleResponse>> updateRolePermissions(
       @PathVariable Long id,
       @RequestBody @Valid UpdateRolePermissionsRequest request,
       @Context RequestContext context) {
-    // TODO: RoleService 구현 후 연결
-    throw new UnsupportedOperationException("RoleService 구현 필요");
+    return ApiResponse.ok(roleService.updateRolePermissions(id, request, context));
   }
 }

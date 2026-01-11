@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.response.inventory.InventoryTransactionResp
 import me.daejeong.andromeda.api.dto.response.inventory.LotInventoryResponse;
 import me.daejeong.andromeda.api.dto.response.inventory.LotResponse;
 import me.daejeong.andromeda.api.dto.search.LotSearchCriteria;
+import me.daejeong.andromeda.api.service.inventory.LotService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -33,65 +36,67 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class LotController {
 
-  // private final LotService lotService;
+  private final LotService lotService;
 
   /** LOT 목록 조회 */
   @GetMapping
-  public ApiResponse<List<LotResponse>> getLots(
+  public ResponseEntity<ApiBody<List<LotResponse>>> getLots(
       @ModelAttribute LotSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+    return ApiResponse.ok(lotService.getLots(criteria, page, context));
   }
 
   /** LOT 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<LotResponse> getLot(@PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+  public ResponseEntity<ApiBody<LotResponse>> getLot(
+      @PathVariable Long id, @Context RequestContext context) {
+    return ApiResponse.ok(lotService.getLot(id, context));
   }
 
   /** LOT 생성 (입고 검수 시) */
   @PostMapping
-  public ApiResponse<LotResponse> createLot(
+  public ResponseEntity<ApiBody<LotResponse>> createLot(
       @RequestBody @Valid CreateLotRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+    return ApiResponse.created(lotService.createLot(request, context));
   }
 
   /** LOT 수정 (부분 수정) */
   @PatchMapping("/{id}")
-  public ApiResponse<LotResponse> updateLot(
+  public ResponseEntity<ApiBody<LotResponse>> updateLot(
       @PathVariable Long id,
       @RequestBody @Valid UpdateLotRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+    return ApiResponse.ok(lotService.updateLot(id, request, context));
   }
 
   /** LOT 삭제 */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteLot(@PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+  public ResponseEntity<Void> deleteLot(@PathVariable Long id, @Context RequestContext context) {
+    lotService.deleteLot(id, context);
+    return ApiResponse.noContent();
   }
 
   /** LOT별 재고 조회 (전체 로케이션) */
   @GetMapping("/{id}/inventory")
-  public ApiResponse<LotInventoryResponse> getLotInventory(
+  public ResponseEntity<ApiBody<LotInventoryResponse>> getLotInventory(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+    return ApiResponse.ok(lotService.getLotInventory(id, context));
   }
 
   /** LOT별 거래 이력 조회 */
   @GetMapping("/{id}/transactions")
-  public ApiResponse<List<InventoryTransactionResponse>> getLotTransactions(
+  public ResponseEntity<ApiBody<List<InventoryTransactionResponse>>> getLotTransactions(
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+    return ApiResponse.ok(lotService.getLotTransactions(id, page, context));
   }
 
   /** 유통기한 임박 LOT 목록 */
   @GetMapping("/expiring-soon")
-  public ApiResponse<List<LotResponse>> getExpiringSoonLots(
+  public ResponseEntity<ApiBody<List<LotResponse>>> getExpiringSoonLots(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LotService 구현 필요");
+    return ApiResponse.ok(lotService.getExpiringSoonLots(page, context));
   }
 }

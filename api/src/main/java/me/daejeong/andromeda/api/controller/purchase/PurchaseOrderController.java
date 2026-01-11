@@ -10,10 +10,13 @@ import me.daejeong.andromeda.api.dto.request.purchase.RejectPurchaseOrderRequest
 import me.daejeong.andromeda.api.dto.request.purchase.UpdatePurchaseOrderRequest;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderResponse;
 import me.daejeong.andromeda.api.dto.search.PurchaseOrderSearchCriteria;
+import me.daejeong.andromeda.api.service.purchase.PurchaseOrderService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -34,71 +37,72 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PurchaseOrderController {
 
-  // private final PurchaseOrderService purchaseOrderService;
+  private final PurchaseOrderService purchaseOrderService;
 
   /** 발주서 목록 조회 */
   @GetMapping
-  public ApiResponse<List<PurchaseOrderResponse>> getPurchaseOrders(
+  public ResponseEntity<ApiBody<List<PurchaseOrderResponse>>> getPurchaseOrders(
       @ModelAttribute PurchaseOrderSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.ok(purchaseOrderService.getPurchaseOrders(criteria, page, context));
   }
 
   /** 발주서 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<PurchaseOrderResponse> getPurchaseOrder(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> getPurchaseOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.ok(purchaseOrderService.getPurchaseOrder(id, context));
   }
 
   /** 발주서 생성 */
   @PostMapping
-  public ApiResponse<PurchaseOrderResponse> createPurchaseOrder(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> createPurchaseOrder(
       @RequestBody @Valid CreatePurchaseOrderRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.created(purchaseOrderService.createPurchaseOrder(request, context));
   }
 
   /** 발주서 수정 (PENDING 상태만) */
   @PatchMapping("/{id}")
-  public ApiResponse<PurchaseOrderResponse> updatePurchaseOrder(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> updatePurchaseOrder(
       @PathVariable Long id,
       @RequestBody @Valid UpdatePurchaseOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.ok(purchaseOrderService.updatePurchaseOrder(id, request, context));
   }
 
   /** 발주서 삭제 (PENDING 상태만) */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deletePurchaseOrder(
+  public ResponseEntity<Void> deletePurchaseOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    purchaseOrderService.deletePurchaseOrder(id, context);
+    return ApiResponse.noContent();
   }
 
   /** 발주서 승인 (액션) */
   @PostMapping("/{id}/approve")
-  public ApiResponse<PurchaseOrderResponse> approvePurchaseOrder(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> approvePurchaseOrder(
       @PathVariable Long id,
       @RequestBody @Valid ApprovePurchaseOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.ok(purchaseOrderService.approvePurchaseOrder(id, request, context));
   }
 
   /** 발주서 반려 (액션) */
   @PostMapping("/{id}/reject")
-  public ApiResponse<PurchaseOrderResponse> rejectPurchaseOrder(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> rejectPurchaseOrder(
       @PathVariable Long id,
       @RequestBody @Valid RejectPurchaseOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.ok(purchaseOrderService.rejectPurchaseOrder(id, request, context));
   }
 
   /** 발주서 취소 (액션) */
   @PostMapping("/{id}/cancel")
-  public ApiResponse<PurchaseOrderResponse> cancelPurchaseOrder(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> cancelPurchaseOrder(
       @PathVariable Long id,
       @RequestBody @Valid CancelPurchaseOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseOrderService 구현 필요");
+    return ApiResponse.ok(purchaseOrderService.cancelPurchaseOrder(id, request, context));
   }
 }

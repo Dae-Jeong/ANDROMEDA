@@ -8,10 +8,13 @@ import me.daejeong.andromeda.api.dto.request.outbound.CompletePackingTaskRequest
 import me.daejeong.andromeda.api.dto.request.outbound.CreatePackingTaskRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.PackingTaskResponse;
 import me.daejeong.andromeda.api.dto.search.PackingTaskSearchCriteria;
+import me.daejeong.andromeda.api.service.outbound.PackingTaskService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,53 +33,53 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PackingTaskController {
 
-  // private final PackingTaskService packingTaskService;
+  private final PackingTaskService packingTaskService;
 
   /** 패킹 작업 목록 조회 */
   @GetMapping
-  public ApiResponse<List<PackingTaskResponse>> getPackingTasks(
+  public ResponseEntity<ApiBody<List<PackingTaskResponse>>> getPackingTasks(
       @ModelAttribute PackingTaskSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PackingTaskService 구현 필요");
+    return ApiResponse.ok(packingTaskService.getPackingTasks(criteria, page, context));
   }
 
   /** 패킹 작업 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<PackingTaskResponse> getPackingTask(
+  public ResponseEntity<ApiBody<PackingTaskResponse>> getPackingTask(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PackingTaskService 구현 필요");
+    return ApiResponse.ok(packingTaskService.getPackingTask(id, context));
   }
 
   /** 패킹 작업 생성 */
   @PostMapping
-  public ApiResponse<PackingTaskResponse> createPackingTask(
+  public ResponseEntity<ApiBody<PackingTaskResponse>> createPackingTask(
       @RequestBody @Valid CreatePackingTaskRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PackingTaskService 구현 필요");
+    return ApiResponse.created(packingTaskService.createPackingTask(request, context));
   }
 
   /** 패커 할당 (액션) */
   @PostMapping("/{id}/assign")
-  public ApiResponse<PackingTaskResponse> assignPackingTask(
+  public ResponseEntity<ApiBody<PackingTaskResponse>> assignPackingTask(
       @PathVariable Long id,
       @RequestBody @Valid AssignPackingTaskRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PackingTaskService 구현 필요");
+    return ApiResponse.ok(packingTaskService.assignPackingTask(id, request, context));
   }
 
   /** 패킹 시작 (액션) */
   @PostMapping("/{id}/start")
-  public ApiResponse<PackingTaskResponse> startPackingTask(
+  public ResponseEntity<ApiBody<PackingTaskResponse>> startPackingTask(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PackingTaskService 구현 필요");
+    return ApiResponse.ok(packingTaskService.startPackingTask(id, context));
   }
 
   /** 패킹 완료 (액션) */
   @PostMapping("/{id}/complete")
-  public ApiResponse<PackingTaskResponse> completePackingTask(
+  public ResponseEntity<ApiBody<PackingTaskResponse>> completePackingTask(
       @PathVariable Long id,
       @RequestBody @Valid CompletePackingTaskRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PackingTaskService 구현 필요");
+    return ApiResponse.ok(packingTaskService.completePackingTask(id, request, context));
   }
 }

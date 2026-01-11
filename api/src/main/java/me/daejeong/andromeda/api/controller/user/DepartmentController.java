@@ -8,10 +8,13 @@ import me.daejeong.andromeda.api.dto.request.user.UpdateDepartmentRequest;
 import me.daejeong.andromeda.api.dto.response.user.DepartmentResponse;
 import me.daejeong.andromeda.api.dto.response.user.UserResponse;
 import me.daejeong.andromeda.api.dto.search.DepartmentSearchCriteria;
+import me.daejeong.andromeda.api.service.user.DepartmentService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -32,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class DepartmentController {
 
-  // private final DepartmentService departmentService;
+  private final DepartmentService departmentService;
 
   /**
    * 부서 목록 조회 (계층 구조)
@@ -43,12 +46,11 @@ public class DepartmentController {
    * @return 부서 목록
    */
   @GetMapping
-  public ApiResponse<List<DepartmentResponse>> getDepartments(
+  public ResponseEntity<ApiBody<List<DepartmentResponse>>> getDepartments(
       @ModelAttribute DepartmentSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    return ApiResponse.ok(departmentService.getDepartments(criteria, page, context));
   }
 
   /**
@@ -59,10 +61,9 @@ public class DepartmentController {
    * @return 부서 상세 정보
    */
   @GetMapping("/{id}")
-  public ApiResponse<DepartmentResponse> getDepartment(
+  public ResponseEntity<ApiBody<DepartmentResponse>> getDepartment(
       @PathVariable Long id, @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    return ApiResponse.ok(departmentService.getDepartment(id, context));
   }
 
   /**
@@ -73,10 +74,9 @@ public class DepartmentController {
    * @return 생성된 부서 정보
    */
   @PostMapping
-  public ApiResponse<DepartmentResponse> createDepartment(
+  public ResponseEntity<ApiBody<DepartmentResponse>> createDepartment(
       @RequestBody @Valid CreateDepartmentRequest request, @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    return ApiResponse.created(departmentService.createDepartment(request, context));
   }
 
   /**
@@ -88,12 +88,11 @@ public class DepartmentController {
    * @return 수정된 부서 정보
    */
   @PatchMapping("/{id}")
-  public ApiResponse<DepartmentResponse> updateDepartment(
+  public ResponseEntity<ApiBody<DepartmentResponse>> updateDepartment(
       @PathVariable Long id,
       @RequestBody @Valid UpdateDepartmentRequest request,
       @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    return ApiResponse.ok(departmentService.updateDepartment(id, request, context));
   }
 
   /**
@@ -104,10 +103,10 @@ public class DepartmentController {
    * @return 성공 응답
    */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteDepartment(
+  public ResponseEntity<Void> deleteDepartment(
       @PathVariable Long id, @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    departmentService.deleteDepartment(id, context);
+    return ApiResponse.noContent();
   }
 
   /**
@@ -118,10 +117,9 @@ public class DepartmentController {
    * @return 하위 부서 목록
    */
   @GetMapping("/{id}/children")
-  public ApiResponse<List<DepartmentResponse>> getChildDepartments(
+  public ResponseEntity<ApiBody<List<DepartmentResponse>>> getChildDepartments(
       @PathVariable Long id, @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    return ApiResponse.ok(departmentService.getChildDepartments(id, context));
   }
 
   /**
@@ -133,11 +131,10 @@ public class DepartmentController {
    * @return 부서 소속 사용자 목록
    */
   @GetMapping("/{id}/users")
-  public ApiResponse<List<UserResponse>> getDepartmentUsers(
+  public ResponseEntity<ApiBody<List<UserResponse>>> getDepartmentUsers(
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    // TODO: DepartmentService 구현 후 연결
-    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+    return ApiResponse.ok(departmentService.getDepartmentUsers(id, page, context));
   }
 }

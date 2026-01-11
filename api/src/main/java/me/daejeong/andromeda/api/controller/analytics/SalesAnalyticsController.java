@@ -8,10 +8,13 @@ import me.daejeong.andromeda.api.dto.response.analytics.SalesByCustomerResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesByProductResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesSummaryResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesTrendResponse;
+import me.daejeong.andromeda.api.service.analytics.SalesAnalyticsService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,60 +30,61 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class SalesAnalyticsController {
 
-  // private final SalesAnalyticsService salesAnalyticsService;
+  private final SalesAnalyticsService salesAnalyticsService;
 
   /** 매출 요약 */
   @GetMapping("/summary")
-  public ApiResponse<SalesSummaryResponse> getSalesSummary(
+  public ResponseEntity<ApiBody<SalesSummaryResponse>> getSalesSummary(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesAnalyticsService 구현 필요");
+    return ApiResponse.ok(salesAnalyticsService.getSalesSummary(startDate, endDate, context));
   }
 
   /** 고객별 매출 */
   @GetMapping("/by-customer")
-  public ApiResponse<SalesByCustomerResponse> getSalesByCustomer(
+  public ResponseEntity<ApiBody<SalesByCustomerResponse>> getSalesByCustomer(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesAnalyticsService 구현 필요");
+    return ApiResponse.ok(salesAnalyticsService.getSalesByCustomer(startDate, endDate, context));
   }
 
   /** 제품별 매출 */
   @GetMapping("/by-product")
-  public ApiResponse<SalesByProductResponse> getSalesByProduct(
+  public ResponseEntity<ApiBody<SalesByProductResponse>> getSalesByProduct(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesAnalyticsService 구현 필요");
+    return ApiResponse.ok(salesAnalyticsService.getSalesByProduct(startDate, endDate, context));
   }
 
   /** 카테고리별 매출 */
   @GetMapping("/by-category")
-  public ApiResponse<SalesByCategoryResponse> getSalesByCategory(
+  public ResponseEntity<ApiBody<SalesByCategoryResponse>> getSalesByCategory(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesAnalyticsService 구현 필요");
+    return ApiResponse.ok(salesAnalyticsService.getSalesByCategory(startDate, endDate, context));
   }
 
   /** 매출 추이 */
   @GetMapping("/trend")
-  public ApiResponse<SalesTrendResponse> getSalesTrend(
+  public ResponseEntity<ApiBody<SalesTrendResponse>> getSalesTrend(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @RequestParam(defaultValue = "DAILY") String granularity,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesAnalyticsService 구현 필요");
+    return ApiResponse.ok(
+        salesAnalyticsService.getSalesTrend(startDate, endDate, granularity, context));
   }
 
   /** 수익 인식 분석 */
   @GetMapping("/revenue-recognition")
-  public ApiResponse<RevenueRecognitionResponse> getRevenueRecognition(
+  public ResponseEntity<ApiBody<RevenueRecognitionResponse>> getRevenueRecognition(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesAnalyticsService 구현 필요");
+    return ApiResponse.ok(salesAnalyticsService.getRevenueRecognition(startDate, endDate, context));
   }
 }

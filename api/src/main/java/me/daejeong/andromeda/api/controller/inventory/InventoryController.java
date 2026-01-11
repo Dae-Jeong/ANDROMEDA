@@ -10,10 +10,13 @@ import me.daejeong.andromeda.api.dto.request.inventory.ReserveInventoryRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.InventoryResponse;
 import me.daejeong.andromeda.api.dto.response.inventory.InventoryTransactionResponse;
 import me.daejeong.andromeda.api.dto.search.InventorySearchCriteria;
+import me.daejeong.andromeda.api.service.inventory.InventoryService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,65 +35,65 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class InventoryController {
 
-  // private final InventoryService inventoryService;
+  private final InventoryService inventoryService;
 
   /** 재고 목록 조회 */
   @GetMapping
-  public ApiResponse<List<InventoryResponse>> getInventory(
+  public ResponseEntity<ApiBody<List<InventoryResponse>>> getInventory(
       @ModelAttribute InventorySearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.ok(inventoryService.getInventory(criteria, page, context));
   }
 
   /** 재고 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<InventoryResponse> getInventoryById(
+  public ResponseEntity<ApiBody<InventoryResponse>> getInventoryById(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.ok(inventoryService.getInventoryById(id, context));
   }
 
   /** 재고 조정 (수량 보정) */
   @PostMapping("/adjust")
-  public ApiResponse<InventoryTransactionResponse> adjustInventory(
+  public ResponseEntity<ApiBody<InventoryTransactionResponse>> adjustInventory(
       @RequestBody @Valid AdjustInventoryRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.created(inventoryService.adjustInventory(request, context));
   }
 
   /** 재고 이동 (로케이션 간 이동) */
   @PostMapping("/move")
-  public ApiResponse<InventoryTransactionResponse> moveInventory(
+  public ResponseEntity<ApiBody<InventoryTransactionResponse>> moveInventory(
       @RequestBody @Valid MoveInventoryRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.created(inventoryService.moveInventory(request, context));
   }
 
   /** 재고 예약 (피킹 전) */
   @PostMapping("/reserve")
-  public ApiResponse<InventoryResponse> reserveInventory(
+  public ResponseEntity<ApiBody<InventoryResponse>> reserveInventory(
       @RequestBody @Valid ReserveInventoryRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.ok(inventoryService.reserveInventory(request, context));
   }
 
   /** 재고 예약 해제 */
   @PostMapping("/release-reserve")
-  public ApiResponse<InventoryResponse> releaseReserve(
+  public ResponseEntity<ApiBody<InventoryResponse>> releaseReserve(
       @RequestBody @Valid ReleaseReserveRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.ok(inventoryService.releaseReserve(request, context));
   }
 
   /** 가용 재고 조회 (available_quantity > 0) */
   @GetMapping("/available")
-  public ApiResponse<List<InventoryResponse>> getAvailableInventory(
+  public ResponseEntity<ApiBody<List<InventoryResponse>>> getAvailableInventory(
       @ModelAttribute InventorySearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.ok(inventoryService.getAvailableInventory(criteria, page, context));
   }
 
   /** 재고 부족 목록 (available <= reorder_point) */
   @GetMapping("/low-stock")
-  public ApiResponse<List<InventoryResponse>> getLowStockInventory(
+  public ResponseEntity<ApiBody<List<InventoryResponse>>> getLowStockInventory(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InventoryService 구현 필요");
+    return ApiResponse.ok(inventoryService.getLowStockInventory(page, context));
   }
 }

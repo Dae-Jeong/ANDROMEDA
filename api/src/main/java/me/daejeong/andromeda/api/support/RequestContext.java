@@ -1,5 +1,6 @@
 package me.daejeong.andromeda.api.support;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import java.util.Set;
 
 /**
@@ -7,6 +8,7 @@ import java.util.Set;
  *
  * <p>ArgumentResolver를 통해 Controller 파라미터로 자동 주입됩니다.
  */
+@Hidden
 public record RequestContext(
     Long userId, String username, Long warehouseId, Set<String> permissions) {
 

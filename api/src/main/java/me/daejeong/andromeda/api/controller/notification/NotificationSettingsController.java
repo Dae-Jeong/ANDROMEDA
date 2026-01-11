@@ -9,9 +9,12 @@ import me.daejeong.andromeda.api.dto.request.notification.UpdateNotificationTemp
 import me.daejeong.andromeda.api.dto.response.notification.NotificationSettingsResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationTemplateResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationTypeResponse;
+import me.daejeong.andromeda.api.service.notification.NotificationSettingsService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -32,58 +35,61 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class NotificationSettingsController {
 
-  // private final NotificationSettingsService notificationSettingsService;
+  private final NotificationSettingsService notificationSettingsService;
 
   /** 알림 설정 조회 */
   @GetMapping
-  public ApiResponse<NotificationSettingsResponse> getNotificationSettings(
+  public ResponseEntity<ApiBody<NotificationSettingsResponse>> getNotificationSettings(
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    return ApiResponse.ok(notificationSettingsService.getNotificationSettings(context));
   }
 
   /** 알림 설정 전체 교체 */
   @PutMapping
-  public ApiResponse<NotificationSettingsResponse> updateNotificationSettings(
+  public ResponseEntity<ApiBody<NotificationSettingsResponse>> updateNotificationSettings(
       @RequestBody @Valid UpdateNotificationSettingsRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    return ApiResponse.ok(notificationSettingsService.updateNotificationSettings(request, context));
   }
 
   /** 알림 타입 목록 조회 */
   @GetMapping("/types")
-  public ApiResponse<List<NotificationTypeResponse>> getNotificationTypes(
+  public ResponseEntity<ApiBody<List<NotificationTypeResponse>>> getNotificationTypes(
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    return ApiResponse.ok(notificationSettingsService.getNotificationTypes(context));
   }
 
   /** 알림 템플릿 목록 조회 */
   @GetMapping("/templates")
-  public ApiResponse<List<NotificationTemplateResponse>> getNotificationTemplates(
+  public ResponseEntity<ApiBody<List<NotificationTemplateResponse>>> getNotificationTemplates(
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    return ApiResponse.ok(notificationSettingsService.getNotificationTemplates(context));
   }
 
   /** 알림 템플릿 생성 */
   @PostMapping("/templates")
-  public ApiResponse<NotificationTemplateResponse> createNotificationTemplate(
+  public ResponseEntity<ApiBody<NotificationTemplateResponse>> createNotificationTemplate(
       @RequestBody @Valid CreateNotificationTemplateRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    return ApiResponse.created(
+        notificationSettingsService.createNotificationTemplate(request, context));
   }
 
   /** 알림 템플릿 수정 */
   @PatchMapping("/templates/{templateId}")
-  public ApiResponse<NotificationTemplateResponse> updateNotificationTemplate(
+  public ResponseEntity<ApiBody<NotificationTemplateResponse>> updateNotificationTemplate(
       @PathVariable Long templateId,
       @RequestBody @Valid UpdateNotificationTemplateRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    return ApiResponse.ok(
+        notificationSettingsService.updateNotificationTemplate(templateId, request, context));
   }
 
   /** 알림 템플릿 삭제 */
   @DeleteMapping("/templates/{templateId}")
-  public ApiResponse<Void> deleteNotificationTemplate(
+  public ResponseEntity<Void> deleteNotificationTemplate(
       @PathVariable Long templateId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationSettingsService 구현 필요");
+    notificationSettingsService.deleteNotificationTemplate(templateId, context);
+    return ApiResponse.noContent();
   }
 }

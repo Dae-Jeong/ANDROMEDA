@@ -6,9 +6,12 @@ import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.api.dto.request.outbound.CreateOutboundShipmentItemRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.UpdateOutboundShipmentItemRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentItemResponse;
+import me.daejeong.andromeda.api.service.outbound.OutboundShipmentItemService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -28,38 +31,43 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class OutboundShipmentItemController {
 
-  // private final OutboundShipmentItemService outboundShipmentItemService;
+  private final OutboundShipmentItemService outboundShipmentItemService;
 
   /** 출고 품목 목록 조회 */
   @GetMapping
-  public ApiResponse<List<OutboundShipmentItemResponse>> getOutboundShipmentItems(
+  public ResponseEntity<ApiBody<List<OutboundShipmentItemResponse>>> getOutboundShipmentItems(
       @PathVariable Long shipmentId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentItemService 구현 필요");
+    return ApiResponse.ok(
+        outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context));
   }
 
   /** 출고 품목 추가 */
   @PostMapping
-  public ApiResponse<OutboundShipmentItemResponse> addOutboundShipmentItem(
+  public ResponseEntity<ApiBody<OutboundShipmentItemResponse>> addOutboundShipmentItem(
       @PathVariable Long shipmentId,
       @RequestBody @Valid CreateOutboundShipmentItemRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentItemService 구현 필요");
+    return ApiResponse.created(
+        outboundShipmentItemService.addOutboundShipmentItem(shipmentId, request, context));
   }
 
   /** 출고 품목 수정 */
   @PatchMapping("/{itemId}")
-  public ApiResponse<OutboundShipmentItemResponse> updateOutboundShipmentItem(
+  public ResponseEntity<ApiBody<OutboundShipmentItemResponse>> updateOutboundShipmentItem(
       @PathVariable Long shipmentId,
       @PathVariable Long itemId,
       @RequestBody @Valid UpdateOutboundShipmentItemRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentItemService 구현 필요");
+    return ApiResponse.ok(
+        outboundShipmentItemService.updateOutboundShipmentItem(
+            shipmentId, itemId, request, context));
   }
 
   /** 출고 품목 삭제 */
   @DeleteMapping("/{itemId}")
-  public ApiResponse<Void> deleteOutboundShipmentItem(
+  public ResponseEntity<Void> deleteOutboundShipmentItem(
       @PathVariable Long shipmentId, @PathVariable Long itemId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentItemService 구현 필요");
+    outboundShipmentItemService.deleteOutboundShipmentItem(shipmentId, itemId, context);
+    return ApiResponse.noContent();
   }
 }

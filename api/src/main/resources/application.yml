@@ -8,6 +8,17 @@ spring:
         format_sql: true
     open-in-view: false
 
-  # Profile 기본값 (로컬 개발용)
+  # Profile 기본값 (Mock 모드)
   profiles:
-    active: local
+    active: mock
+
+# SpringDoc OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json

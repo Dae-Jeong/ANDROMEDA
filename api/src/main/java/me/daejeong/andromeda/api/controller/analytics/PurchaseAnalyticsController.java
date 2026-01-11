@@ -5,10 +5,13 @@ import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.api.dto.response.analytics.LeadTimeAnalysisResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.PurchaseBySupplierResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.PurchaseSummaryResponse;
+import me.daejeong.andromeda.api.service.analytics.PurchaseAnalyticsService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,32 +27,34 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PurchaseAnalyticsController {
 
-  // private final PurchaseAnalyticsService purchaseAnalyticsService;
+  private final PurchaseAnalyticsService purchaseAnalyticsService;
 
   /** 구매 요약 */
   @GetMapping("/summary")
-  public ApiResponse<PurchaseSummaryResponse> getPurchaseSummary(
+  public ResponseEntity<ApiBody<PurchaseSummaryResponse>> getPurchaseSummary(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseAnalyticsService 구현 필요");
+    return ApiResponse.ok(purchaseAnalyticsService.getPurchaseSummary(startDate, endDate, context));
   }
 
   /** 공급업체별 구매 */
   @GetMapping("/by-supplier")
-  public ApiResponse<PurchaseBySupplierResponse> getPurchaseBySupplier(
+  public ResponseEntity<ApiBody<PurchaseBySupplierResponse>> getPurchaseBySupplier(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseAnalyticsService 구현 필요");
+    return ApiResponse.ok(
+        purchaseAnalyticsService.getPurchaseBySupplier(startDate, endDate, context));
   }
 
   /** 리드타임 분석 */
   @GetMapping("/lead-time")
-  public ApiResponse<LeadTimeAnalysisResponse> getLeadTimeAnalysis(
+  public ResponseEntity<ApiBody<LeadTimeAnalysisResponse>> getLeadTimeAnalysis(
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseAnalyticsService 구현 필요");
+    return ApiResponse.ok(
+        purchaseAnalyticsService.getLeadTimeAnalysis(startDate, endDate, context));
   }
 }

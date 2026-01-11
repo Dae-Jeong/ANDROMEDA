@@ -31,19 +31,16 @@ public class RequestContextArgumentResolver implements HandlerMethodArgumentReso
       NativeWebRequest webRequest,
       WebDataBinderFactory binderFactory) {
 
-    // TODO: SecurityContextHolder에서 인증 정보 추출
-    // Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-    // CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+    // Header에서 값 추출 (Mock 모드용)
+    String userIdHeader = webRequest.getHeader("X-User-Id");
+    String usernameHeader = webRequest.getHeader("X-Username");
+    String warehouseIdHeader = webRequest.getHeader("X-Warehouse-Id");
 
-    // TODO: X-Warehouse-Id 헤더에서 창고 ID 추출
-    // String warehouseIdHeader = webRequest.getHeader("X-Warehouse-Id");
-    // Long warehouseId = warehouseIdHeader != null ? Long.parseLong(warehouseIdHeader) : null;
-
-    // 임시 구현 - 실제 구현 시 위 TODO 참고
-    Long userId = 1L;
-    String username = "system";
-    Long warehouseId = 1L;
-    Set<String> permissions = Set.of("*");
+    // 기본값 설정 (Header가 없으면 기본값 사용)
+    Long userId = userIdHeader != null ? Long.parseLong(userIdHeader) : 1L;
+    String username = usernameHeader != null ? usernameHeader : "system";
+    Long warehouseId = warehouseIdHeader != null ? Long.parseLong(warehouseIdHeader) : 1L;
+    Set<String> permissions = Set.of("*"); // Mock에서는 모든 권한
 
     return new RequestContext(userId, username, warehouseId, permissions);
   }

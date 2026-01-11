@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.request.purchase.GeneratePurchaseSuggestion
 import me.daejeong.andromeda.api.dto.request.purchase.RejectPurchaseSuggestionRequest;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderResponse;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseSuggestionResponse;
+import me.daejeong.andromeda.api.service.purchase.PurchaseSuggestionService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,53 +34,56 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PurchaseSuggestionController {
 
-  // private final PurchaseSuggestionService purchaseSuggestionService;
+  private final PurchaseSuggestionService purchaseSuggestionService;
 
   /** 발주 제안 목록 조회 */
   @GetMapping
-  public ApiResponse<List<PurchaseSuggestionResponse>> getPurchaseSuggestions(
+  public ResponseEntity<ApiBody<List<PurchaseSuggestionResponse>>> getPurchaseSuggestions(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseSuggestionService 구현 필요");
+    return ApiResponse.ok(purchaseSuggestionService.getPurchaseSuggestions(page, context));
   }
 
   /** 발주 제안 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<PurchaseSuggestionResponse> getPurchaseSuggestion(
+  public ResponseEntity<ApiBody<PurchaseSuggestionResponse>> getPurchaseSuggestion(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseSuggestionService 구현 필요");
+    return ApiResponse.ok(purchaseSuggestionService.getPurchaseSuggestion(id, context));
   }
 
   /** 발주 제안 수동 생성 */
   @PostMapping("/generate")
-  public ApiResponse<List<PurchaseSuggestionResponse>> generatePurchaseSuggestions(
+  public ResponseEntity<ApiBody<List<PurchaseSuggestionResponse>>> generatePurchaseSuggestions(
       @RequestBody @Valid GeneratePurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseSuggestionService 구현 필요");
+    return ApiResponse.created(
+        purchaseSuggestionService.generatePurchaseSuggestions(request, context));
   }
 
   /** 발주 제안 승인 (발주서 생성) */
   @PostMapping("/{id}/approve")
-  public ApiResponse<PurchaseOrderResponse> approvePurchaseSuggestion(
+  public ResponseEntity<ApiBody<PurchaseOrderResponse>> approvePurchaseSuggestion(
       @PathVariable Long id,
       @RequestBody @Valid ApprovePurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseSuggestionService 구현 필요");
+    return ApiResponse.ok(
+        purchaseSuggestionService.approvePurchaseSuggestion(id, request, context));
   }
 
   /** 발주 제안 반려 */
   @PostMapping("/{id}/reject")
-  public ApiResponse<PurchaseSuggestionResponse> rejectPurchaseSuggestion(
+  public ResponseEntity<ApiBody<PurchaseSuggestionResponse>> rejectPurchaseSuggestion(
       @PathVariable Long id,
       @RequestBody @Valid RejectPurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseSuggestionService 구현 필요");
+    return ApiResponse.ok(purchaseSuggestionService.rejectPurchaseSuggestion(id, request, context));
   }
 
   /** 발주 제안 일괄 승인 */
   @PostMapping("/bulk-approve")
-  public ApiResponse<List<PurchaseOrderResponse>> bulkApprovePurchaseSuggestions(
+  public ResponseEntity<ApiBody<List<PurchaseOrderResponse>>> bulkApprovePurchaseSuggestions(
       @RequestBody @Valid BulkApprovePurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PurchaseSuggestionService 구현 필요");
+    return ApiResponse.ok(
+        purchaseSuggestionService.bulkApprovePurchaseSuggestions(request, context));
   }
 }

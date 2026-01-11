@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.request.outbound.ShipOutboundRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentResponse;
 import me.daejeong.andromeda.api.dto.response.outbound.ShipmentTrackingResponse;
 import me.daejeong.andromeda.api.dto.search.OutboundShipmentSearchCriteria;
+import me.daejeong.andromeda.api.service.outbound.OutboundShipmentService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -32,60 +35,61 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class OutboundShipmentController {
 
-  // private final OutboundShipmentService outboundShipmentService;
+  private final OutboundShipmentService outboundShipmentService;
 
   /** 출고 배송 목록 조회 */
   @GetMapping
-  public ApiResponse<List<OutboundShipmentResponse>> getOutboundShipments(
+  public ResponseEntity<ApiBody<List<OutboundShipmentResponse>>> getOutboundShipments(
       @ModelAttribute OutboundShipmentSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    return ApiResponse.ok(outboundShipmentService.getOutboundShipments(criteria, page, context));
   }
 
   /** 출고 배송 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<OutboundShipmentResponse> getOutboundShipment(
+  public ResponseEntity<ApiBody<OutboundShipmentResponse>> getOutboundShipment(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    return ApiResponse.ok(outboundShipmentService.getOutboundShipment(id, context));
   }
 
   /** 출고 배송 생성 */
   @PostMapping
-  public ApiResponse<OutboundShipmentResponse> createOutboundShipment(
+  public ResponseEntity<ApiBody<OutboundShipmentResponse>> createOutboundShipment(
       @RequestBody @Valid CreateOutboundShipmentRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    return ApiResponse.created(outboundShipmentService.createOutboundShipment(request, context));
   }
 
   /** 출고 배송 삭제 (PENDING 상태만) */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteOutboundShipment(
+  public ResponseEntity<Void> deleteOutboundShipment(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    outboundShipmentService.deleteOutboundShipment(id, context);
+    return ApiResponse.noContent();
   }
 
   /** 배송 시작 (액션) - 재고 차감 */
   @PostMapping("/{id}/ship")
-  public ApiResponse<OutboundShipmentResponse> shipOutbound(
+  public ResponseEntity<ApiBody<OutboundShipmentResponse>> shipOutbound(
       @PathVariable Long id,
       @RequestBody @Valid ShipOutboundRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    return ApiResponse.ok(outboundShipmentService.shipOutbound(id, request, context));
   }
 
   /** 배송 완료 (액션) */
   @PostMapping("/{id}/complete")
-  public ApiResponse<OutboundShipmentResponse> completeOutbound(
+  public ResponseEntity<ApiBody<OutboundShipmentResponse>> completeOutbound(
       @PathVariable Long id,
       @RequestBody @Valid CompleteOutboundRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    return ApiResponse.ok(outboundShipmentService.completeOutbound(id, request, context));
   }
 
   /** 배송 추적 조회 */
   @GetMapping("/{id}/tracking")
-  public ApiResponse<ShipmentTrackingResponse> getShipmentTracking(
+  public ResponseEntity<ApiBody<ShipmentTrackingResponse>> getShipmentTracking(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("OutboundShipmentService 구현 필요");
+    return ApiResponse.ok(outboundShipmentService.getShipmentTracking(id, context));
   }
 }

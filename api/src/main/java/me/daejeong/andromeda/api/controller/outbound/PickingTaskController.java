@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.request.outbound.CreatePickingTaskRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.PickingTaskLotResponse;
 import me.daejeong.andromeda.api.dto.response.outbound.PickingTaskResponse;
 import me.daejeong.andromeda.api.dto.search.PickingTaskSearchCriteria;
+import me.daejeong.andromeda.api.service.outbound.PickingTaskService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,60 +34,60 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PickingTaskController {
 
-  // private final PickingTaskService pickingTaskService;
+  private final PickingTaskService pickingTaskService;
 
   /** 피킹 작업 목록 조회 */
   @GetMapping
-  public ApiResponse<List<PickingTaskResponse>> getPickingTasks(
+  public ResponseEntity<ApiBody<List<PickingTaskResponse>>> getPickingTasks(
       @ModelAttribute PickingTaskSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.ok(pickingTaskService.getPickingTasks(criteria, page, context));
   }
 
   /** 피킹 작업 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<PickingTaskResponse> getPickingTask(
+  public ResponseEntity<ApiBody<PickingTaskResponse>> getPickingTask(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.ok(pickingTaskService.getPickingTask(id, context));
   }
 
   /** 피킹 작업 생성 */
   @PostMapping
-  public ApiResponse<PickingTaskResponse> createPickingTask(
+  public ResponseEntity<ApiBody<PickingTaskResponse>> createPickingTask(
       @RequestBody @Valid CreatePickingTaskRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.created(pickingTaskService.createPickingTask(request, context));
   }
 
   /** 피커 할당 (액션) */
   @PostMapping("/{id}/assign")
-  public ApiResponse<PickingTaskResponse> assignPickingTask(
+  public ResponseEntity<ApiBody<PickingTaskResponse>> assignPickingTask(
       @PathVariable Long id,
       @RequestBody @Valid AssignPickingTaskRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.ok(pickingTaskService.assignPickingTask(id, request, context));
   }
 
   /** 피킹 시작 (액션) */
   @PostMapping("/{id}/start")
-  public ApiResponse<PickingTaskResponse> startPickingTask(
+  public ResponseEntity<ApiBody<PickingTaskResponse>> startPickingTask(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.ok(pickingTaskService.startPickingTask(id, context));
   }
 
   /** 피킹 완료 (액션) */
   @PostMapping("/{id}/complete")
-  public ApiResponse<PickingTaskResponse> completePickingTask(
+  public ResponseEntity<ApiBody<PickingTaskResponse>> completePickingTask(
       @PathVariable Long id,
       @RequestBody @Valid CompletePickingTaskRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.ok(pickingTaskService.completePickingTask(id, request, context));
   }
 
   /** 피킹 작업별 LOT 목록 조회 */
   @GetMapping("/{id}/lots")
-  public ApiResponse<List<PickingTaskLotResponse>> getPickingTaskLots(
+  public ResponseEntity<ApiBody<List<PickingTaskLotResponse>>> getPickingTaskLots(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("PickingTaskService 구현 필요");
+    return ApiResponse.ok(pickingTaskService.getPickingTaskLots(id, context));
   }
 }

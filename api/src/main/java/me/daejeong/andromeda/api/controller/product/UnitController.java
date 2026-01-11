@@ -6,10 +6,13 @@ import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.api.dto.request.product.CreateUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.UnitResponse;
+import me.daejeong.andromeda.api.service.product.UnitService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -30,42 +33,43 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class UnitController {
 
-  // private final UnitService unitService;
+  private final UnitService unitService;
 
   /** 단위 목록 조회 */
   @GetMapping
-  public ApiResponse<List<UnitResponse>> getUnits(
+  public ResponseEntity<ApiBody<List<UnitResponse>>> getUnits(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    throw new UnsupportedOperationException("UnitService 구현 필요");
+    return ApiResponse.ok(unitService.getUnits(page, context));
   }
 
   /** 단위 상세 조회 */
   @GetMapping("/{unitCode}")
-  public ApiResponse<UnitResponse> getUnit(
+  public ResponseEntity<ApiBody<UnitResponse>> getUnit(
       @PathVariable String unitCode, @Context RequestContext context) {
-    throw new UnsupportedOperationException("UnitService 구현 필요");
+    return ApiResponse.ok(unitService.getUnit(unitCode, context));
   }
 
   /** 단위 생성 */
   @PostMapping
-  public ApiResponse<UnitResponse> createUnit(
+  public ResponseEntity<ApiBody<UnitResponse>> createUnit(
       @RequestBody @Valid CreateUnitRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("UnitService 구현 필요");
+    return ApiResponse.created(unitService.createUnit(request, context));
   }
 
   /** 단위 수정 (부분 수정) */
   @PatchMapping("/{unitCode}")
-  public ApiResponse<UnitResponse> updateUnit(
+  public ResponseEntity<ApiBody<UnitResponse>> updateUnit(
       @PathVariable String unitCode,
       @RequestBody @Valid UpdateUnitRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("UnitService 구현 필요");
+    return ApiResponse.ok(unitService.updateUnit(unitCode, request, context));
   }
 
   /** 단위 삭제 */
   @DeleteMapping("/{unitCode}")
-  public ApiResponse<Void> deleteUnit(
+  public ResponseEntity<Void> deleteUnit(
       @PathVariable String unitCode, @Context RequestContext context) {
-    throw new UnsupportedOperationException("UnitService 구현 필요");
+    unitService.deleteUnit(unitCode, context);
+    return ApiResponse.noContent();
   }
 }

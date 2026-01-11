@@ -3,9 +3,12 @@ package me.daejeong.andromeda.api.controller.user;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.api.dto.response.user.PermissionResponse;
+import me.daejeong.andromeda.api.service.user.PermissionService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PermissionController {
 
-  // private final PermissionService permissionService;
+  private final PermissionService permissionService;
 
   /**
    * 전체 권한 목록 조회
@@ -29,8 +32,8 @@ public class PermissionController {
    * @return 전체 권한 목록 (도메인별 그룹화)
    */
   @GetMapping
-  public ApiResponse<List<PermissionResponse>> getPermissions(@Context RequestContext context) {
-    // TODO: PermissionService 구현 후 연결
-    throw new UnsupportedOperationException("PermissionService 구현 필요");
+  public ResponseEntity<ApiBody<List<PermissionResponse>>> getPermissions(
+      @Context RequestContext context) {
+    return ApiResponse.ok(permissionService.getPermissions(context));
   }
 }

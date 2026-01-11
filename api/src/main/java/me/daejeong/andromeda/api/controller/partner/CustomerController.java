@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.response.partner.CustomerHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.partner.CustomerResponse;
 import me.daejeong.andromeda.api.dto.response.partner.CustomerSalesSummaryResponse;
 import me.daejeong.andromeda.api.dto.search.CustomerSearchCriteria;
+import me.daejeong.andromeda.api.service.partner.CustomerService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -33,59 +36,61 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class CustomerController {
 
-  // private final CustomerService customerService;
+  private final CustomerService customerService;
 
   /** 고객 목록 조회 */
   @GetMapping
-  public ApiResponse<List<CustomerResponse>> getCustomers(
+  public ResponseEntity<ApiBody<List<CustomerResponse>>> getCustomers(
       @ModelAttribute CustomerSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+    return ApiResponse.ok(customerService.getCustomers(criteria, page, context));
   }
 
   /** 고객 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<CustomerResponse> getCustomer(
+  public ResponseEntity<ApiBody<CustomerResponse>> getCustomer(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+    return ApiResponse.ok(customerService.getCustomer(id, context));
   }
 
   /** 고객 생성 */
   @PostMapping
-  public ApiResponse<CustomerResponse> createCustomer(
+  public ResponseEntity<ApiBody<CustomerResponse>> createCustomer(
       @RequestBody @Valid CreateCustomerRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+    return ApiResponse.created(customerService.createCustomer(request, context));
   }
 
   /** 고객 수정 (부분 수정, history 생성) */
   @PatchMapping("/{id}")
-  public ApiResponse<CustomerResponse> updateCustomer(
+  public ResponseEntity<ApiBody<CustomerResponse>> updateCustomer(
       @PathVariable Long id,
       @RequestBody @Valid UpdateCustomerRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+    return ApiResponse.ok(customerService.updateCustomer(id, request, context));
   }
 
   /** 고객 삭제 (soft delete) */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteCustomer(@PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+  public ResponseEntity<Void> deleteCustomer(
+      @PathVariable Long id, @Context RequestContext context) {
+    customerService.deleteCustomer(id, context);
+    return ApiResponse.noContent();
   }
 
   /** 고객 변경 이력 조회 */
   @GetMapping("/{id}/history")
-  public ApiResponse<List<CustomerHistoryResponse>> getCustomerHistory(
+  public ResponseEntity<ApiBody<List<CustomerHistoryResponse>>> getCustomerHistory(
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+    return ApiResponse.ok(customerService.getCustomerHistory(id, page, context));
   }
 
   /** 고객별 판매 요약 */
   @GetMapping("/{id}/sales-summary")
-  public ApiResponse<CustomerSalesSummaryResponse> getSalesSummary(
+  public ResponseEntity<ApiBody<CustomerSalesSummaryResponse>> getSalesSummary(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("CustomerService 구현 필요");
+    return ApiResponse.ok(customerService.getSalesSummary(id, context));
   }
 }

@@ -3,6 +3,7 @@ spring-boot = "4.0.1"
 spotless = "8.1.0"
 jjwt = "0.12.3"
 logstash-logback = "8.0"
+springdoc = "2.8.4"
 
 [libraries]
 # BOM
@@ -34,6 +35,9 @@ jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind" }
 
 # Logging
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-logback" }
+
+# API Documentation
+springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 
 # Lombok
 lombok = { module = "org.projectlombok:lombok" }

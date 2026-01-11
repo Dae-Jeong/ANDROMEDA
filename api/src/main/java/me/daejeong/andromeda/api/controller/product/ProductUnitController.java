@@ -7,10 +7,13 @@ import me.daejeong.andromeda.api.dto.request.product.CreateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitResponse;
+import me.daejeong.andromeda.api.service.product.ProductUnitService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -31,49 +34,51 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class ProductUnitController {
 
-  // private final ProductUnitService productUnitService;
+  private final ProductUnitService productUnitService;
 
   /** 제품별 사용 가능 단위 조회 */
   @GetMapping
-  public ApiResponse<List<ProductUnitResponse>> getProductUnits(
+  public ResponseEntity<ApiBody<List<ProductUnitResponse>>> getProductUnits(
       @PathVariable Long productId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("ProductUnitService 구현 필요");
+    return ApiResponse.ok(productUnitService.getProductUnits(productId, context));
   }
 
   /** 제품 단위 추가 */
   @PostMapping
-  public ApiResponse<ProductUnitResponse> addProductUnit(
+  public ResponseEntity<ApiBody<ProductUnitResponse>> addProductUnit(
       @PathVariable Long productId,
       @RequestBody @Valid CreateProductUnitRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("ProductUnitService 구현 필요");
+    return ApiResponse.created(productUnitService.addProductUnit(productId, request, context));
   }
 
   /** 단위 변환 비율 수정 (부분 수정, history 생성) */
   @PatchMapping("/{unitCode}")
-  public ApiResponse<ProductUnitResponse> updateProductUnit(
+  public ResponseEntity<ApiBody<ProductUnitResponse>> updateProductUnit(
       @PathVariable Long productId,
       @PathVariable String unitCode,
       @RequestBody @Valid UpdateProductUnitRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("ProductUnitService 구현 필요");
+    return ApiResponse.ok(
+        productUnitService.updateProductUnit(productId, unitCode, request, context));
   }
 
   /** 제품 단위 삭제 */
   @DeleteMapping("/{unitCode}")
-  public ApiResponse<Void> deleteProductUnit(
+  public ResponseEntity<Void> deleteProductUnit(
       @PathVariable Long productId,
       @PathVariable String unitCode,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("ProductUnitService 구현 필요");
+    productUnitService.deleteProductUnit(productId, unitCode, context);
+    return ApiResponse.noContent();
   }
 
   /** 단위 변환 이력 조회 */
   @GetMapping("/history")
-  public ApiResponse<List<ProductUnitHistoryResponse>> getUnitHistory(
+  public ResponseEntity<ApiBody<List<ProductUnitHistoryResponse>>> getUnitHistory(
       @PathVariable Long productId,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("ProductUnitService 구현 필요");
+    return ApiResponse.ok(productUnitService.getUnitHistory(productId, page, context));
   }
 }

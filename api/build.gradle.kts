@@ -11,6 +11,9 @@ dependencies {
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.validation)
 
+    // API Documentation
+    implementation(libs.springdoc.openapi.starter.webmvc.ui)
+
     // JWT
     implementation(libs.jjwt.api)
     runtimeOnly(libs.jjwt.impl)

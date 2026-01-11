@@ -7,9 +7,12 @@ import me.daejeong.andromeda.api.dto.request.user.RefreshTokenRequest;
 import me.daejeong.andromeda.api.dto.response.user.LoginResponse;
 import me.daejeong.andromeda.api.dto.response.user.TokenResponse;
 import me.daejeong.andromeda.api.dto.response.user.UserResponse;
+import me.daejeong.andromeda.api.service.user.AuthService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class AuthController {
 
-  // private final AuthService authService;
+  private final AuthService authService;
 
   /**
    * 로그인
@@ -39,10 +42,8 @@ public class AuthController {
    * @return 로그인 응답 (accessToken, refreshToken, expiresIn, user)
    */
   @PostMapping("/login")
-  public ApiResponse<LoginResponse> login(@RequestBody @Valid LoginRequest request) {
-    // TODO: AuthService 구현 후 연결
-    // return ApiResponse.of(authService.login(request));
-    throw new UnsupportedOperationException("AuthService 구현 필요");
+  public ResponseEntity<ApiBody<LoginResponse>> login(@RequestBody @Valid LoginRequest request) {
+    return ApiResponse.ok(authService.login(request));
   }
 
   /**
@@ -54,11 +55,9 @@ public class AuthController {
    * @return 성공 응답
    */
   @PostMapping("/logout")
-  public ApiResponse<Void> logout(@Context RequestContext context) {
-    // TODO: AuthService 구현 후 연결
-    // authService.logout(context);
-    // return ApiResponse.ok();
-    throw new UnsupportedOperationException("AuthService 구현 필요");
+  public ResponseEntity<Void> logout(@Context RequestContext context) {
+    authService.logout(context);
+    return ApiResponse.noContent();
   }
 
   /**
@@ -70,10 +69,9 @@ public class AuthController {
    * @return 새로운 Access Token
    */
   @PostMapping("/refresh")
-  public ApiResponse<TokenResponse> refresh(@RequestBody @Valid RefreshTokenRequest request) {
-    // TODO: AuthService 구현 후 연결
-    // return ApiResponse.of(authService.refresh(request));
-    throw new UnsupportedOperationException("AuthService 구현 필요");
+  public ResponseEntity<ApiBody<TokenResponse>> refresh(
+      @RequestBody @Valid RefreshTokenRequest request) {
+    return ApiResponse.ok(authService.refresh(request));
   }
 
   /**
@@ -85,9 +83,7 @@ public class AuthController {
    * @return 현재 로그인 사용자 정보
    */
   @GetMapping("/me")
-  public ApiResponse<UserResponse> me(@Context RequestContext context) {
-    // TODO: AuthService 구현 후 연결
-    // return ApiResponse.of(authService.getCurrentUser(context));
-    throw new UnsupportedOperationException("AuthService 구현 필요");
+  public ResponseEntity<ApiBody<UserResponse>> me(@Context RequestContext context) {
+    return ApiResponse.ok(authService.getCurrentUser(context));
   }
 }

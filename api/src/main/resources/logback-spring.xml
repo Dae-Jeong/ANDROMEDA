@@ -48,8 +48,8 @@
         </encoder>
     </appender>
 
-    <!-- ===== Profile: local ===== -->
-    <springProfile name="local">
+    <!-- ===== Profile: local, mock ===== -->
+    <springProfile name="local | mock">
         <root level="INFO">
             <appender-ref ref="CONSOLE"/>
         </root>

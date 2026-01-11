@@ -10,10 +10,13 @@ import me.daejeong.andromeda.api.dto.request.sales.UpdateSalesOrderRequest;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderResponse;
 import me.daejeong.andromeda.api.dto.response.sales.StockCheckResponse;
 import me.daejeong.andromeda.api.dto.search.SalesOrderSearchCriteria;
+import me.daejeong.andromeda.api.service.sales.SalesOrderService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -34,69 +37,70 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class SalesOrderController {
 
-  // private final SalesOrderService salesOrderService;
+  private final SalesOrderService salesOrderService;
 
   /** 주문 목록 조회 */
   @GetMapping
-  public ApiResponse<List<SalesOrderResponse>> getSalesOrders(
+  public ResponseEntity<ApiBody<List<SalesOrderResponse>>> getSalesOrders(
       @ModelAttribute SalesOrderSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.ok(salesOrderService.getSalesOrders(criteria, page, context));
   }
 
   /** 주문 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<SalesOrderResponse> getSalesOrder(
+  public ResponseEntity<ApiBody<SalesOrderResponse>> getSalesOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.ok(salesOrderService.getSalesOrder(id, context));
   }
 
   /** 주문 생성 */
   @PostMapping
-  public ApiResponse<SalesOrderResponse> createSalesOrder(
+  public ResponseEntity<ApiBody<SalesOrderResponse>> createSalesOrder(
       @RequestBody @Valid CreateSalesOrderRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.created(salesOrderService.createSalesOrder(request, context));
   }
 
   /** 주문 수정 (PENDING 상태만) */
   @PatchMapping("/{id}")
-  public ApiResponse<SalesOrderResponse> updateSalesOrder(
+  public ResponseEntity<ApiBody<SalesOrderResponse>> updateSalesOrder(
       @PathVariable Long id,
       @RequestBody @Valid UpdateSalesOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.ok(salesOrderService.updateSalesOrder(id, request, context));
   }
 
   /** 주문 삭제 (PENDING 상태만) */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteSalesOrder(
+  public ResponseEntity<Void> deleteSalesOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    salesOrderService.deleteSalesOrder(id, context);
+    return ApiResponse.noContent();
   }
 
   /** 주문 확정 (액션) - FIFO 재고 할당 */
   @PostMapping("/{id}/confirm")
-  public ApiResponse<SalesOrderResponse> confirmSalesOrder(
+  public ResponseEntity<ApiBody<SalesOrderResponse>> confirmSalesOrder(
       @PathVariable Long id,
       @RequestBody @Valid ConfirmSalesOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.ok(salesOrderService.confirmSalesOrder(id, request, context));
   }
 
   /** 주문 취소 (액션) - 예약 해제 */
   @PostMapping("/{id}/cancel")
-  public ApiResponse<SalesOrderResponse> cancelSalesOrder(
+  public ResponseEntity<ApiBody<SalesOrderResponse>> cancelSalesOrder(
       @PathVariable Long id,
       @RequestBody @Valid CancelSalesOrderRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.ok(salesOrderService.cancelSalesOrder(id, request, context));
   }
 
   /** 주문 재고 확인 */
   @GetMapping("/{id}/stock-check")
-  public ApiResponse<StockCheckResponse> checkStock(
+  public ResponseEntity<ApiBody<StockCheckResponse>> checkStock(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderService 구현 필요");
+    return ApiResponse.ok(salesOrderService.checkStock(id, context));
   }
 }

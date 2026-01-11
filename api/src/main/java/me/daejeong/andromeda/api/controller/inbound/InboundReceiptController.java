@@ -9,10 +9,13 @@ import me.daejeong.andromeda.api.dto.request.inbound.InspectInboundReceiptReques
 import me.daejeong.andromeda.api.dto.request.inbound.UpdateInboundReceiptRequest;
 import me.daejeong.andromeda.api.dto.response.inbound.InboundReceiptResponse;
 import me.daejeong.andromeda.api.dto.search.InboundReceiptSearchCriteria;
+import me.daejeong.andromeda.api.service.inbound.InboundReceiptService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -33,62 +36,63 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class InboundReceiptController {
 
-  // private final InboundReceiptService inboundReceiptService;
+  private final InboundReceiptService inboundReceiptService;
 
   /** 입고 목록 조회 */
   @GetMapping
-  public ApiResponse<List<InboundReceiptResponse>> getInboundReceipts(
+  public ResponseEntity<ApiBody<List<InboundReceiptResponse>>> getInboundReceipts(
       @ModelAttribute InboundReceiptSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    return ApiResponse.ok(inboundReceiptService.getInboundReceipts(criteria, page, context));
   }
 
   /** 입고 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<InboundReceiptResponse> getInboundReceipt(
+  public ResponseEntity<ApiBody<InboundReceiptResponse>> getInboundReceipt(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    return ApiResponse.ok(inboundReceiptService.getInboundReceipt(id, context));
   }
 
   /** 입고 생성 */
   @PostMapping
-  public ApiResponse<InboundReceiptResponse> createInboundReceipt(
+  public ResponseEntity<ApiBody<InboundReceiptResponse>> createInboundReceipt(
       @RequestBody @Valid CreateInboundReceiptRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    return ApiResponse.created(inboundReceiptService.createInboundReceipt(request, context));
   }
 
   /** 입고 수정 (PENDING 상태만) */
   @PatchMapping("/{id}")
-  public ApiResponse<InboundReceiptResponse> updateInboundReceipt(
+  public ResponseEntity<ApiBody<InboundReceiptResponse>> updateInboundReceipt(
       @PathVariable Long id,
       @RequestBody @Valid UpdateInboundReceiptRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    return ApiResponse.ok(inboundReceiptService.updateInboundReceipt(id, request, context));
   }
 
   /** 입고 삭제 (PENDING 상태만) */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteInboundReceipt(
+  public ResponseEntity<Void> deleteInboundReceipt(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    inboundReceiptService.deleteInboundReceipt(id, context);
+    return ApiResponse.noContent();
   }
 
   /** 입고 검수 (액션) - LOT 생성 */
   @PostMapping("/{id}/inspect")
-  public ApiResponse<InboundReceiptResponse> inspectInboundReceipt(
+  public ResponseEntity<ApiBody<InboundReceiptResponse>> inspectInboundReceipt(
       @PathVariable Long id,
       @RequestBody @Valid InspectInboundReceiptRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    return ApiResponse.ok(inboundReceiptService.inspectInboundReceipt(id, request, context));
   }
 
   /** 입고 확정 (액션) - 재고 반영 */
   @PostMapping("/{id}/complete")
-  public ApiResponse<InboundReceiptResponse> completeInboundReceipt(
+  public ResponseEntity<ApiBody<InboundReceiptResponse>> completeInboundReceipt(
       @PathVariable Long id,
       @RequestBody @Valid CompleteInboundReceiptRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("InboundReceiptService 구현 필요");
+    return ApiResponse.ok(inboundReceiptService.completeInboundReceipt(id, request, context));
   }
 }

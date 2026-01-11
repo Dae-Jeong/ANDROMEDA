@@ -8,9 +8,12 @@ import me.daejeong.andromeda.api.dto.request.sales.ReallocateSalesOrderItemReque
 import me.daejeong.andromeda.api.dto.request.sales.UpdateSalesOrderItemRequest;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderAllocationResponse;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderItemResponse;
+import me.daejeong.andromeda.api.service.sales.SalesOrderItemService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -30,55 +33,59 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class SalesOrderItemController {
 
-  // private final SalesOrderItemService salesOrderItemService;
+  private final SalesOrderItemService salesOrderItemService;
 
   /** 주문 품목 목록 조회 */
   @GetMapping
-  public ApiResponse<List<SalesOrderItemResponse>> getSalesOrderItems(
+  public ResponseEntity<ApiBody<List<SalesOrderItemResponse>>> getSalesOrderItems(
       @PathVariable Long soId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderItemService 구현 필요");
+    return ApiResponse.ok(salesOrderItemService.getSalesOrderItems(soId, context));
   }
 
   /** 주문 품목 추가 */
   @PostMapping
-  public ApiResponse<SalesOrderItemResponse> addSalesOrderItem(
+  public ResponseEntity<ApiBody<SalesOrderItemResponse>> addSalesOrderItem(
       @PathVariable Long soId,
       @RequestBody @Valid CreateSalesOrderItemRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderItemService 구현 필요");
+    return ApiResponse.created(salesOrderItemService.addSalesOrderItem(soId, request, context));
   }
 
   /** 주문 품목 수정 */
   @PatchMapping("/{itemId}")
-  public ApiResponse<SalesOrderItemResponse> updateSalesOrderItem(
+  public ResponseEntity<ApiBody<SalesOrderItemResponse>> updateSalesOrderItem(
       @PathVariable Long soId,
       @PathVariable Long itemId,
       @RequestBody @Valid UpdateSalesOrderItemRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderItemService 구현 필요");
+    return ApiResponse.ok(
+        salesOrderItemService.updateSalesOrderItem(soId, itemId, request, context));
   }
 
   /** 주문 품목 삭제 */
   @DeleteMapping("/{itemId}")
-  public ApiResponse<Void> deleteSalesOrderItem(
+  public ResponseEntity<Void> deleteSalesOrderItem(
       @PathVariable Long soId, @PathVariable Long itemId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderItemService 구현 필요");
+    salesOrderItemService.deleteSalesOrderItem(soId, itemId, context);
+    return ApiResponse.noContent();
   }
 
   /** 주문 품목별 LOT 할당 조회 */
   @GetMapping("/{itemId}/allocations")
-  public ApiResponse<List<SalesOrderAllocationResponse>> getSalesOrderItemAllocations(
+  public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> getSalesOrderItemAllocations(
       @PathVariable Long soId, @PathVariable Long itemId, @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderItemService 구현 필요");
+    return ApiResponse.ok(
+        salesOrderItemService.getSalesOrderItemAllocations(soId, itemId, context));
   }
 
   /** 주문 품목 재할당 (수동 LOT 지정) */
   @PostMapping("/{itemId}/reallocate")
-  public ApiResponse<SalesOrderItemResponse> reallocateSalesOrderItem(
+  public ResponseEntity<ApiBody<SalesOrderItemResponse>> reallocateSalesOrderItem(
       @PathVariable Long soId,
       @PathVariable Long itemId,
       @RequestBody @Valid ReallocateSalesOrderItemRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("SalesOrderItemService 구현 필요");
+    return ApiResponse.ok(
+        salesOrderItemService.reallocateSalesOrderItem(soId, itemId, request, context));
   }
 }

@@ -5,10 +5,13 @@ import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationCountResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationResponse;
 import me.daejeong.andromeda.api.dto.search.NotificationSearchCriteria;
+import me.daejeong.andromeda.api.service.notification.NotificationService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -27,47 +30,50 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class NotificationController {
 
-  // private final NotificationService notificationService;
+  private final NotificationService notificationService;
 
   /** 알림 목록 조회 */
   @GetMapping
-  public ApiResponse<List<NotificationResponse>> getNotifications(
+  public ResponseEntity<ApiBody<List<NotificationResponse>>> getNotifications(
       @ModelAttribute NotificationSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationService 구현 필요");
+    return ApiResponse.ok(notificationService.getNotifications(criteria, page, context));
   }
 
   /** 알림 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<NotificationResponse> getNotification(
+  public ResponseEntity<ApiBody<NotificationResponse>> getNotification(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationService 구현 필요");
+    return ApiResponse.ok(notificationService.getNotification(id, context));
   }
 
   /** 읽지 않은 알림 개수 조회 */
   @GetMapping("/unread-count")
-  public ApiResponse<NotificationCountResponse> getUnreadCount(@Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationService 구현 필요");
+  public ResponseEntity<ApiBody<NotificationCountResponse>> getUnreadCount(
+      @Context RequestContext context) {
+    return ApiResponse.ok(notificationService.getUnreadCount(context));
   }
 
   /** 알림 읽음 처리 */
   @PostMapping("/{id}/read")
-  public ApiResponse<NotificationResponse> markAsRead(
+  public ResponseEntity<ApiBody<NotificationResponse>> markAsRead(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationService 구현 필요");
+    return ApiResponse.ok(notificationService.markAsRead(id, context));
   }
 
   /** 전체 알림 읽음 처리 */
   @PostMapping("/read-all")
-  public ApiResponse<Void> markAllAsRead(@Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationService 구현 필요");
+  public ResponseEntity<Void> markAllAsRead(@Context RequestContext context) {
+    notificationService.markAllAsRead(context);
+    return ApiResponse.noContent();
   }
 
   /** 알림 삭제 */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteNotification(
+  public ResponseEntity<Void> deleteNotification(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("NotificationService 구현 필요");
+    notificationService.deleteNotification(id, context);
+    return ApiResponse.noContent();
   }
 }

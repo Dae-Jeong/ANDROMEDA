@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+spring:
+  # 데이터소스 비활성화 (Mock 모드에서는 DB 불필요)
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+
+logging:
+  level:
+    me.daejeong.andromeda: DEBUG
+    org.springframework.web: DEBUG

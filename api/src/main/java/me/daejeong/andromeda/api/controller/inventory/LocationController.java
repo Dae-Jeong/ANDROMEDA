@@ -8,10 +8,13 @@ import me.daejeong.andromeda.api.dto.request.inventory.UpdateLocationRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationInventoryResponse;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationResponse;
 import me.daejeong.andromeda.api.dto.search.LocationSearchCriteria;
+import me.daejeong.andromeda.api.service.inventory.LocationService;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
-import me.daejeong.andromeda.common.response.ApiResponse;
+import me.daejeong.andromeda.api.support.response.ApiResponse;
+import me.daejeong.andromeda.common.response.ApiBody;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -32,50 +35,52 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class LocationController {
 
-  // private final LocationService locationService;
+  private final LocationService locationService;
 
   /** 로케이션 목록 조회 (filter by warehouse) */
   @GetMapping
-  public ApiResponse<List<LocationResponse>> getLocations(
+  public ResponseEntity<ApiBody<List<LocationResponse>>> getLocations(
       @ModelAttribute LocationSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("LocationService 구현 필요");
+    return ApiResponse.ok(locationService.getLocations(criteria, page, context));
   }
 
   /** 로케이션 상세 조회 */
   @GetMapping("/{id}")
-  public ApiResponse<LocationResponse> getLocation(
+  public ResponseEntity<ApiBody<LocationResponse>> getLocation(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LocationService 구현 필요");
+    return ApiResponse.ok(locationService.getLocation(id, context));
   }
 
   /** 로케이션 생성 */
   @PostMapping
-  public ApiResponse<LocationResponse> createLocation(
+  public ResponseEntity<ApiBody<LocationResponse>> createLocation(
       @RequestBody @Valid CreateLocationRequest request, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LocationService 구현 필요");
+    return ApiResponse.created(locationService.createLocation(request, context));
   }
 
   /** 로케이션 수정 (부분 수정) */
   @PatchMapping("/{id}")
-  public ApiResponse<LocationResponse> updateLocation(
+  public ResponseEntity<ApiBody<LocationResponse>> updateLocation(
       @PathVariable Long id,
       @RequestBody @Valid UpdateLocationRequest request,
       @Context RequestContext context) {
-    throw new UnsupportedOperationException("LocationService 구현 필요");
+    return ApiResponse.ok(locationService.updateLocation(id, request, context));
   }
 
   /** 로케이션 삭제 */
   @DeleteMapping("/{id}")
-  public ApiResponse<Void> deleteLocation(@PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LocationService 구현 필요");
+  public ResponseEntity<Void> deleteLocation(
+      @PathVariable Long id, @Context RequestContext context) {
+    locationService.deleteLocation(id, context);
+    return ApiResponse.noContent();
   }
 
   /** 로케이션별 재고 조회 (FIFO 정렬) */
   @GetMapping("/{id}/inventory")
-  public ApiResponse<LocationInventoryResponse> getLocationInventory(
+  public ResponseEntity<ApiBody<LocationInventoryResponse>> getLocationInventory(
       @PathVariable Long id, @Context RequestContext context) {
-    throw new UnsupportedOperationException("LocationService 구현 필요");
+    return ApiResponse.ok(locationService.getLocationInventory(id, context));
   }
 }
