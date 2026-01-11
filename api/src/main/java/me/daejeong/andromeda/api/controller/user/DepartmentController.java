@@ -1,0 +1,143 @@
+package me.daejeong.andromeda.api.controller.user;
+
+import jakarta.validation.Valid;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.api.dto.request.user.CreateDepartmentRequest;
+import me.daejeong.andromeda.api.dto.request.user.UpdateDepartmentRequest;
+import me.daejeong.andromeda.api.dto.response.user.DepartmentResponse;
+import me.daejeong.andromeda.api.dto.response.user.UserResponse;
+import me.daejeong.andromeda.api.dto.search.DepartmentSearchCriteria;
+import me.daejeong.andromeda.api.support.Context;
+import me.daejeong.andromeda.api.support.CursorPageRequest;
+import me.daejeong.andromeda.api.support.RequestContext;
+import me.daejeong.andromeda.common.response.ApiResponse;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 부서 관리 API
+ *
+ * <p>부서 CRUD, 계층 구조 조회, 부서별 사용자 조회 기능을 제공합니다.
+ */
+@RestController
+@RequestMapping("/api/v1/departments")
+@RequiredArgsConstructor
+public class DepartmentController {
+
+  // private final DepartmentService departmentService;
+
+  /**
+   * 부서 목록 조회 (계층 구조)
+   *
+   * @param criteria 검색 조건 (code, name, parentId, rootOnly, active)
+   * @param page 페이지네이션
+   * @param context 요청 컨텍스트
+   * @return 부서 목록
+   */
+  @GetMapping
+  public ApiResponse<List<DepartmentResponse>> getDepartments(
+      @ModelAttribute DepartmentSearchCriteria criteria,
+      @ModelAttribute CursorPageRequest page,
+      @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+
+  /**
+   * 부서 상세 조회
+   *
+   * @param id 부서 ID
+   * @param context 요청 컨텍스트
+   * @return 부서 상세 정보
+   */
+  @GetMapping("/{id}")
+  public ApiResponse<DepartmentResponse> getDepartment(
+      @PathVariable Long id, @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+
+  /**
+   * 부서 생성
+   *
+   * @param request 부서 생성 요청
+   * @param context 요청 컨텍스트
+   * @return 생성된 부서 정보
+   */
+  @PostMapping
+  public ApiResponse<DepartmentResponse> createDepartment(
+      @RequestBody @Valid CreateDepartmentRequest request, @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+
+  /**
+   * 부서 수정 (부분 수정)
+   *
+   * @param id 부서 ID
+   * @param request 부서 수정 요청
+   * @param context 요청 컨텍스트
+   * @return 수정된 부서 정보
+   */
+  @PatchMapping("/{id}")
+  public ApiResponse<DepartmentResponse> updateDepartment(
+      @PathVariable Long id,
+      @RequestBody @Valid UpdateDepartmentRequest request,
+      @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+
+  /**
+   * 부서 삭제
+   *
+   * @param id 부서 ID
+   * @param context 요청 컨텍스트
+   * @return 성공 응답
+   */
+  @DeleteMapping("/{id}")
+  public ApiResponse<Void> deleteDepartment(
+      @PathVariable Long id, @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+
+  /**
+   * 하위 부서 조회
+   *
+   * @param id 상위 부서 ID
+   * @param context 요청 컨텍스트
+   * @return 하위 부서 목록
+   */
+  @GetMapping("/{id}/children")
+  public ApiResponse<List<DepartmentResponse>> getChildDepartments(
+      @PathVariable Long id, @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+
+  /**
+   * 부서 소속 사용자 조회
+   *
+   * @param id 부서 ID
+   * @param page 페이지네이션
+   * @param context 요청 컨텍스트
+   * @return 부서 소속 사용자 목록
+   */
+  @GetMapping("/{id}/users")
+  public ApiResponse<List<UserResponse>> getDepartmentUsers(
+      @PathVariable Long id,
+      @ModelAttribute CursorPageRequest page,
+      @Context RequestContext context) {
+    // TODO: DepartmentService 구현 후 연결
+    throw new UnsupportedOperationException("DepartmentService 구현 필요");
+  }
+}
