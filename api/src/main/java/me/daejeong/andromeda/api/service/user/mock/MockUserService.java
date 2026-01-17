@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import me.daejeong.andromeda.api.dto.request.user.AssignWarehousesRequest;
 import me.daejeong.andromeda.api.dto.request.user.ChangePasswordRequest;
 import me.daejeong.andromeda.api.dto.request.user.ChangeRoleRequest;
 import me.daejeong.andromeda.api.dto.request.user.CreateUserRequest;
@@ -297,5 +298,44 @@ public class MockUserService implements UserService {
             .userAgent("Mozilla/5.0")
             .createdAt(LocalDateTime.now().minusHours(1))
             .build());
+  }
+
+  @Override
+  public UserResponse assignWarehouses(
+      Long id, AssignWarehousesRequest request, RequestContext context) {
+    UserResponse existing = users.get(id);
+    if (existing == null) return null;
+
+    List<WarehouseResponse> warehouses =
+        request.warehouseIds().stream()
+            .map(
+                whId ->
+                    WarehouseResponse.builder()
+                        .id(whId)
+                        .code("WH" + String.format("%03d", whId))
+                        .name("창고 " + whId)
+                        .active(true)
+                        .build())
+            .toList();
+
+    UserResponse updated =
+        UserResponse.builder()
+            .id(id)
+            .loginId(existing.loginId())
+            .name(existing.name())
+            .email(existing.email())
+            .phone(existing.phone())
+            .department(existing.department())
+            .role(existing.role())
+            .warehouses(warehouses)
+            .active(existing.active())
+            .lastLoginAt(existing.lastLoginAt())
+            .createdAt(existing.createdAt())
+            .createdBy(existing.createdBy())
+            .updatedAt(LocalDateTime.now())
+            .updatedBy(context.userId())
+            .build();
+    users.put(id, updated);
+    return updated;
   }
 }

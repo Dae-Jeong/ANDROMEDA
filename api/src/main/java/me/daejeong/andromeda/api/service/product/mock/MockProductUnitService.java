@@ -11,6 +11,7 @@ import me.daejeong.andromeda.api.dto.request.product.CreateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitResponse;
+import me.daejeong.andromeda.api.dto.response.product.UnitConversionResponse;
 import me.daejeong.andromeda.api.service.product.ProductUnitService;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
@@ -156,6 +157,42 @@ public class MockProductUnitService implements ProductUnitService {
             .changedBy(1L)
             .changedByName("admin")
             .build());
+  }
+
+  @Override
+  public UnitConversionResponse convertUnit(
+      Long productId,
+      String fromUnitCode,
+      String toUnitCode,
+      BigDecimal quantity,
+      RequestContext context) {
+    List<ProductUnitResponse> units = productUnits.get(productId);
+    if (units == null) return null;
+
+    ProductUnitResponse fromUnit =
+        units.stream().filter(u -> u.unitCode().equals(fromUnitCode)).findFirst().orElse(null);
+    ProductUnitResponse toUnit =
+        units.stream().filter(u -> u.unitCode().equals(toUnitCode)).findFirst().orElse(null);
+
+    if (fromUnit == null || toUnit == null) return null;
+
+    // 변환: fromUnit -> 기본단위 -> toUnit
+    BigDecimal baseQuantity = quantity.multiply(fromUnit.conversionRate());
+    BigDecimal toQuantity =
+        baseQuantity.divide(toUnit.conversionRate(), 4, BigDecimal.ROUND_HALF_UP);
+    BigDecimal conversionRate =
+        fromUnit.conversionRate().divide(toUnit.conversionRate(), 4, BigDecimal.ROUND_HALF_UP);
+
+    return UnitConversionResponse.builder()
+        .productId(productId)
+        .fromUnitCode(fromUnitCode)
+        .fromUnitName(fromUnit.unitName())
+        .fromQuantity(quantity)
+        .toUnitCode(toUnitCode)
+        .toUnitName(toUnit.unitName())
+        .toQuantity(toQuantity)
+        .conversionRate(conversionRate)
+        .build();
   }
 
   private String getUnitName(String unitCode) {

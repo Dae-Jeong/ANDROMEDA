@@ -198,6 +198,12 @@ public class MockNotificationSettingsService implements NotificationSettingsServ
   }
 
   @Override
+  public NotificationTemplateResponse getNotificationTemplate(
+      Long templateId, RequestContext context) {
+    return templates.get(templateId);
+  }
+
+  @Override
   public NotificationTemplateResponse createNotificationTemplate(
       CreateNotificationTemplateRequest request, RequestContext context) {
     Long id = idGenerator.incrementAndGet();

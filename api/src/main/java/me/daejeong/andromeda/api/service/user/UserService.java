@@ -1,6 +1,7 @@
 package me.daejeong.andromeda.api.service.user;
 
 import java.util.List;
+import me.daejeong.andromeda.api.dto.request.user.AssignWarehousesRequest;
 import me.daejeong.andromeda.api.dto.request.user.ChangePasswordRequest;
 import me.daejeong.andromeda.api.dto.request.user.ChangeRoleRequest;
 import me.daejeong.andromeda.api.dto.request.user.CreateUserRequest;
@@ -38,4 +39,7 @@ public interface UserService {
 
   /** 감사 로그 조회 */
   List<AuditLogResponse> getAuditLogs(Long id, CursorPageRequest page, RequestContext context);
+
+  /** 사용자 접근 가능 창고 할당 */
+  UserResponse assignWarehouses(Long id, AssignWarehousesRequest request, RequestContext context);
 }

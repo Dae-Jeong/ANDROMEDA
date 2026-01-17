@@ -94,6 +94,9 @@ application-*.local.yml
 # Legacy files
 docs/legacy/
 
+# Plan for AI files
+plans/
+
 # Secrets
 **/secrets/
 *.pem

@@ -167,4 +167,62 @@ public class MockCategoryService implements CategoryService {
       Long id, CursorPageRequest page, RequestContext context) {
     return List.of();
   }
+
+  @Override
+  public List<CategoryResponse> getCategoryTree(RequestContext context) {
+    // 최상위 카테고리만 조회 후 children 구성
+    return categories.values().stream()
+        .filter(c -> c.parentCategoryId() == null)
+        .map(this::buildTreeNode)
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public CategoryResponse moveCategory(Long id, Long newParentId, RequestContext context) {
+    CategoryResponse existing = categories.get(id);
+    if (existing == null) return null;
+
+    CategoryResponse newParent = newParentId != null ? categories.get(newParentId) : null;
+
+    CategoryResponse updated =
+        CategoryResponse.builder()
+            .id(id)
+            .code(existing.code())
+            .name(existing.name())
+            .parentCategoryId(newParentId)
+            .parentCategoryName(newParent != null ? newParent.name() : null)
+            .description(existing.description())
+            .active(existing.active())
+            .createdAt(existing.createdAt())
+            .createdBy(existing.createdBy())
+            .updatedAt(LocalDateTime.now())
+            .updatedBy(context.userId())
+            .build();
+
+    categories.put(id, updated);
+    return updated;
+  }
+
+  private CategoryResponse buildTreeNode(CategoryResponse category) {
+    List<CategoryResponse> children =
+        categories.values().stream()
+            .filter(c -> category.id().equals(c.parentCategoryId()))
+            .map(this::buildTreeNode)
+            .collect(Collectors.toList());
+
+    return CategoryResponse.builder()
+        .id(category.id())
+        .code(category.code())
+        .name(category.name())
+        .parentCategoryId(category.parentCategoryId())
+        .parentCategoryName(category.parentCategoryName())
+        .description(category.description())
+        .active(category.active())
+        .children(children.isEmpty() ? null : children)
+        .createdAt(category.createdAt())
+        .createdBy(category.createdBy())
+        .updatedAt(category.updatedAt())
+        .updatedBy(category.updatedBy())
+        .build();
+  }
 }

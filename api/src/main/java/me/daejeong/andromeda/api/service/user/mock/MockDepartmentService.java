@@ -177,4 +177,38 @@ public class MockDepartmentService implements DepartmentService {
     // Mock: 빈 리스트 반환 (실제로는 User와 연계 필요)
     return List.of();
   }
+
+  @Override
+  public List<DepartmentResponse> getDepartmentTree(RequestContext context) {
+    // 최상위 부서만 조회 후 children 구성
+    List<DepartmentResponse> roots =
+        departments.values().stream()
+            .filter(d -> d.parentDepartmentId() == null)
+            .map(this::buildTreeNode)
+            .collect(Collectors.toList());
+    return roots;
+  }
+
+  private DepartmentResponse buildTreeNode(DepartmentResponse dept) {
+    List<DepartmentResponse> children =
+        departments.values().stream()
+            .filter(d -> dept.id().equals(d.parentDepartmentId()))
+            .map(this::buildTreeNode)
+            .collect(Collectors.toList());
+
+    return DepartmentResponse.builder()
+        .id(dept.id())
+        .code(dept.code())
+        .name(dept.name())
+        .parentDepartmentId(dept.parentDepartmentId())
+        .parentDepartmentName(dept.parentDepartmentName())
+        .description(dept.description())
+        .active(dept.active())
+        .children(children.isEmpty() ? null : children)
+        .createdAt(dept.createdAt())
+        .createdBy(dept.createdBy())
+        .updatedAt(dept.updatedAt())
+        .updatedBy(dept.updatedBy())
+        .build();
+  }
 }

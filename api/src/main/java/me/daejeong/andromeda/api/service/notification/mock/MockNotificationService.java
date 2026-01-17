@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import me.daejeong.andromeda.api.dto.request.notification.CreateNotificationRequest;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationCountResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationResponse;
 import me.daejeong.andromeda.api.dto.search.NotificationSearchCriteria;
@@ -160,5 +161,64 @@ public class MockNotificationService implements NotificationService {
   @Override
   public void deleteNotification(Long id, RequestContext context) {
     notifications.remove(id);
+  }
+
+  // ==================== 내부 호출용 메서드 ====================
+
+  @Override
+  public NotificationResponse createNotification(CreateNotificationRequest request) {
+    Long id = idGenerator.incrementAndGet();
+    NotificationResponse notification =
+        NotificationResponse.builder()
+            .id(id)
+            .type(request.type())
+            .title(request.title())
+            .message(request.message())
+            .priority(request.priority() != null ? request.priority() : "NORMAL")
+            .referenceType(request.referenceType())
+            .referenceId(request.referenceId())
+            .read(false)
+            .createdAt(LocalDateTime.now())
+            .build();
+    notifications.put(id, notification);
+    return notification;
+  }
+
+  @Override
+  public void sendLowStockNotification(Long productId, Long locationId, Long stockLevelId) {
+    // Mock: 재고 부족 알림 생성
+    Long id = idGenerator.incrementAndGet();
+    notifications.put(
+        id,
+        NotificationResponse.builder()
+            .id(id)
+            .type("LOW_STOCK")
+            .title("재고 부족 경고")
+            .message("상품 ID " + productId + "의 재고가 안전재고 수준 이하입니다")
+            .priority("HIGH")
+            .referenceType("STOCK_LEVEL")
+            .referenceId(stockLevelId)
+            .read(false)
+            .createdAt(LocalDateTime.now())
+            .build());
+  }
+
+  @Override
+  public void sendPurchaseOrderPendingNotification(Long purchaseOrderId) {
+    // Mock: 발주 승인 대기 알림 생성
+    Long id = idGenerator.incrementAndGet();
+    notifications.put(
+        id,
+        NotificationResponse.builder()
+            .id(id)
+            .type("PENDING_APPROVAL")
+            .title("발주 승인 대기")
+            .message("발주 ID " + purchaseOrderId + "가 승인 대기 중입니다")
+            .priority("MEDIUM")
+            .referenceType("PURCHASE_ORDER")
+            .referenceId(purchaseOrderId)
+            .read(false)
+            .createdAt(LocalDateTime.now())
+            .build());
   }
 }
