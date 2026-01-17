@@ -8,11 +8,12 @@ import me.daejeong.andromeda.api.docs.ApiDocs;
 import me.daejeong.andromeda.api.docs.sales.SalesOrderAllocationDocs;
 import me.daejeong.andromeda.api.dto.request.sales.ReallocateSalesOrderItemRequest;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderAllocationResponse;
-import me.daejeong.andromeda.api.service.sales.SalesOrderAllocationService;
+import me.daejeong.andromeda.api.mapper.sales.SalesMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.sales.SalesOrderAllocationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,20 +44,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class SalesOrderAllocationController {
 
   private final SalesOrderAllocationService salesOrderAllocationService;
+  private final SalesMapper salesMapper;
 
   @ApiDocs(SalesOrderAllocationDocs.GetAllocationsBySalesOrder.class)
   @GetMapping("/sales-orders/{soId}/allocations")
   public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> getAllocationsBySalesOrder(
       @PathVariable Long soId, @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderAllocationService.getAllocationsBySalesOrder(soId, context));
+    var result = salesOrderAllocationService.getAllocationsBySalesOrder(soId);
+    return ApiResponse.ok(salesMapper.toSalesOrderAllocationResponseList(result));
   }
 
   @ApiDocs(SalesOrderAllocationDocs.GetAllocationsBySalesOrderItem.class)
   @GetMapping("/sales-order-items/{itemId}/allocations")
   public ResponseEntity<ApiBody<List<SalesOrderAllocationResponse>>> getAllocationsBySalesOrderItem(
       @PathVariable Long itemId, @Context RequestContext context) {
-    return ApiResponse.ok(
-        salesOrderAllocationService.getAllocationsBySalesOrderItem(itemId, context));
+    var result = salesOrderAllocationService.getAllocationsBySalesOrderItem(itemId);
+    return ApiResponse.ok(salesMapper.toSalesOrderAllocationResponseList(result));
   }
 
   @ApiDocs(SalesOrderAllocationDocs.Reallocate.class)
@@ -65,6 +68,9 @@ public class SalesOrderAllocationController {
       @PathVariable Long itemId,
       @RequestBody @Valid ReallocateSalesOrderItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderAllocationService.reallocate(itemId, request, context));
+    var command = salesMapper.toCommand(request);
+    var serviceContext = salesMapper.toServiceContext(context);
+    var result = salesOrderAllocationService.reallocate(itemId, command, serviceContext);
+    return ApiResponse.ok(salesMapper.toSalesOrderAllocationResponseList(result));
   }
 }

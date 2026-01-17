@@ -11,12 +11,13 @@ import me.daejeong.andromeda.api.dto.request.user.UpdateDepartmentRequest;
 import me.daejeong.andromeda.api.dto.response.user.DepartmentResponse;
 import me.daejeong.andromeda.api.dto.response.user.UserResponse;
 import me.daejeong.andromeda.api.dto.search.DepartmentSearchCriteria;
-import me.daejeong.andromeda.api.service.user.DepartmentService;
+import me.daejeong.andromeda.api.mapper.user.UserMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.user.DepartmentService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class DepartmentController {
 
   private final DepartmentService departmentService;
+  private final UserMapper userMapper;
 
   /**
    * 부서 목록 조회 (계층 구조)
@@ -55,7 +57,11 @@ public class DepartmentController {
       @ModelAttribute DepartmentSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(departmentService.getDepartments(criteria, page, context));
+    var condition = userMapper.toCondition(criteria);
+    var pageRequest = userMapper.toPageRequest(page);
+    var serviceContext = userMapper.toServiceContext(context);
+    var departments = departmentService.getDepartments(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(userMapper.toDepartmentResponseList(departments));
   }
 
   /**
@@ -69,7 +75,9 @@ public class DepartmentController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<DepartmentResponse>> getDepartment(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(departmentService.getDepartment(id, context));
+    var serviceContext = userMapper.toServiceContext(context);
+    var department = departmentService.getDepartment(id, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(department));
   }
 
   /**
@@ -83,7 +91,10 @@ public class DepartmentController {
   @PostMapping
   public ResponseEntity<ApiBody<DepartmentResponse>> createDepartment(
       @RequestBody @Valid CreateDepartmentRequest request, @Context RequestContext context) {
-    return ApiResponse.created(departmentService.createDepartment(request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var department = departmentService.createDepartment(command, serviceContext);
+    return ApiResponse.created(userMapper.toResponse(department));
   }
 
   /**
@@ -100,7 +111,10 @@ public class DepartmentController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateDepartmentRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(departmentService.updateDepartment(id, request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var department = departmentService.updateDepartment(id, command, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(department));
   }
 
   /**
@@ -114,7 +128,8 @@ public class DepartmentController {
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteDepartment(
       @PathVariable Long id, @Context RequestContext context) {
-    departmentService.deleteDepartment(id, context);
+    var serviceContext = userMapper.toServiceContext(context);
+    departmentService.deleteDepartment(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -129,7 +144,9 @@ public class DepartmentController {
   @GetMapping("/{id}/children")
   public ResponseEntity<ApiBody<List<DepartmentResponse>>> getChildDepartments(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(departmentService.getChildDepartments(id, context));
+    var serviceContext = userMapper.toServiceContext(context);
+    var children = departmentService.getChildDepartments(id, serviceContext);
+    return ApiResponse.ok(userMapper.toDepartmentResponseList(children));
   }
 
   /**
@@ -146,6 +163,9 @@ public class DepartmentController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(departmentService.getDepartmentUsers(id, page, context));
+    var pageRequest = userMapper.toPageRequest(page);
+    var serviceContext = userMapper.toServiceContext(context);
+    var users = departmentService.getDepartmentUsers(id, pageRequest, serviceContext);
+    return ApiResponse.ok(userMapper.toUserResponseList(users));
   }
 }

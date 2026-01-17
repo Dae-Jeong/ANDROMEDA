@@ -10,11 +10,12 @@ import me.daejeong.andromeda.api.dto.request.user.RefreshTokenRequest;
 import me.daejeong.andromeda.api.dto.response.user.LoginResponse;
 import me.daejeong.andromeda.api.dto.response.user.TokenResponse;
 import me.daejeong.andromeda.api.dto.response.user.UserResponse;
-import me.daejeong.andromeda.api.service.user.AuthService;
+import me.daejeong.andromeda.api.mapper.user.UserMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.user.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,6 +37,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
   private final AuthService authService;
+  private final UserMapper userMapper;
 
   /**
    * 로그인
@@ -48,7 +50,9 @@ public class AuthController {
   @ApiDocs(AuthDocs.Login.class)
   @PostMapping("/login")
   public ResponseEntity<ApiBody<LoginResponse>> login(@RequestBody @Valid LoginRequest request) {
-    return ApiResponse.ok(authService.login(request));
+    var command = userMapper.toCommand(request);
+    var loginInfo = authService.login(command);
+    return ApiResponse.ok(userMapper.toResponse(loginInfo));
   }
 
   /**
@@ -62,7 +66,8 @@ public class AuthController {
   @ApiDocs(AuthDocs.Logout.class)
   @PostMapping("/logout")
   public ResponseEntity<Void> logout(@Context RequestContext context) {
-    authService.logout(context);
+    var serviceContext = userMapper.toServiceContext(context);
+    authService.logout(serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -78,7 +83,9 @@ public class AuthController {
   @PostMapping("/refresh")
   public ResponseEntity<ApiBody<TokenResponse>> refresh(
       @RequestBody @Valid RefreshTokenRequest request) {
-    return ApiResponse.ok(authService.refresh(request));
+    var command = userMapper.toCommand(request);
+    var tokenInfo = authService.refresh(command);
+    return ApiResponse.ok(userMapper.toResponse(tokenInfo));
   }
 
   /**
@@ -92,6 +99,8 @@ public class AuthController {
   @ApiDocs(AuthDocs.GetMe.class)
   @GetMapping("/me")
   public ResponseEntity<ApiBody<UserResponse>> me(@Context RequestContext context) {
-    return ApiResponse.ok(authService.getCurrentUser(context));
+    var serviceContext = userMapper.toServiceContext(context);
+    var userInfo = authService.getCurrentUser(serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(userInfo));
   }
 }

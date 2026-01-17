@@ -20,48 +20,102 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Purpose**: Domain logic, data access, business rules
 - `domain/`: JPA entities (DB table mapping)
 - `repository/`: Spring Data JPA repositories
-- `service/`: Business logic (Service layer)
-- `dto/`: Internal transfer DTOs (optional)
+- `service/`: Business logic interfaces and implementations
+- `service/dto/`: Service DTOs (Command/Info) - business layer data transfer
 
 ### api module
 **Purpose**: REST API exposure, request/response transformation
 - `controller/`: REST controllers (organized by domain)
 - `dto/request/`: API Request DTOs (client → server)
 - `dto/response/`: API Response DTOs (server → client)
+- `mock/`: Mock implementations (development phase only)
 
 ### batch module
 **Purpose**: Batch jobs, scheduling
 - `job/`: Batch jobs (purchase suggestions, inventory checks, etc.)
 - `scheduler/`: Schedulers
 
+### Data Flow
+```
+[Client] → Request DTO → [Controller] → Command DTO → [Service] → Entity → [Repository] → [DB]
+[Client] ← Response DTO ← [Controller] ← Info DTO ← [Service] ← Entity ← [Repository] ← [DB]
+```
+
+### DTO Layer Separation
+
+| Layer | DTO Type | Location | Purpose |
+|-------|----------|----------|---------|
+| API | Request/Response | `api/dto/` | Client contract (JSON serialization) |
+| Service | Command/Info | `common/service/dto/` | Business logic transfer (inter-module contract) |
+| Domain | Entity | `common/domain/` | DB mapping (persistence) |
+
 **Rationale**:
-- Separation of concerns (API handles HTTP layer, common handles business logic)
-- Reusability (common is shared by both api and batch modules)
-- DTO separation: API DTOs are client contracts, Domain Entities are DB structures - separation prevents internal changes from affecting external APIs
+- **Change isolation**: DB schema change → Entity only, API spec change → API DTO only
+- **Separation of concerns**: API handles HTTP layer, common handles business logic
+- **Reusability**: common is shared by both api and batch modules
+- **Service DTO role**: Buffer between Entity and API DTO, aggregates data by business unit
 
 ## Coding Conventions
 
 ### DTO Naming
+
+#### API DTO (api 모듈)
 - **Request**: `{Action}{Domain}Request`
   - Examples: `CreateUserRequest`, `UpdateProductRequest`, `LoginRequest`
 - **Response**: `{Domain}Response` or `{Domain}{Detail}Response`
   - Examples: `UserResponse`, `ProductDetailResponse`, `LoginResponse`
 
+#### Service DTO (common module)
+- **Command** (input): `{Action}{Domain}Command`
+  - Examples: `CreateProductCommand`, `UpdateUserCommand`
+- **Info** (output): `{Domain}Info` or `{Domain}{Detail}Info`
+  - Examples: `ProductInfo`, `ProductDetailInfo`, `UserInfo`
+
 ### Package Structure
 ```
-api/dto/request/{domain}/      # Request DTOs by domain
-api/dto/response/{domain}/     # Response DTOs by domain
-common/domain/{domain}/        # Entities by domain
-common/service/{domain}/       # Services by domain
+api/dto/request/{domain}/           # API Request DTOs
+api/dto/response/{domain}/          # API Response DTOs
+common/service/{domain}/            # Service interfaces & implementations
+common/service/dto/{domain}/        # Service DTOs (Command/Info)
+common/domain/{domain}/             # JPA Entities
+common/repository/{domain}/         # Spring Data JPA repositories
 ```
 
 **Example**:
 ```
-api/dto/request/user/CreateUserRequest.java
-api/dto/response/user/UserResponse.java
-common/domain/user/User.java
-common/service/user/UserService.java
+# API Layer
+api/dto/request/product/CreateProductRequest.java
+api/dto/response/product/ProductResponse.java
+
+# Service Layer
+common/service/product/ProductService.java
+common/service/dto/product/CreateProductCommand.java
+common/service/dto/product/ProductInfo.java
+
+# Domain Layer
+common/domain/product/Product.java
+common/repository/product/ProductRepository.java
 ```
+
+### Local Variable Type Inference (`var`)
+
+**Principle**: Use `var` when the type is obvious from context; avoid when it reduces readability.
+
+**Use `var`**:
+```java
+var outputStream = new ByteArrayOutputStream();  // Constructor reveals type
+var condition = productMapper.toCondition(criteria);  // Method name implies return type
+var result = productService.getProducts(condition, page);  // Small scope, near usage
+```
+
+**Avoid `var`**:
+```java
+var flags = 0;          // Ambiguous: int? byte? short? long?
+var list = new ArrayList<>();  // Infers List<Object>, not intended type
+var data = getData();   // Method name doesn't reveal type
+```
+
+**Reference**: [OpenJDK LVTI Style Guide](https://openjdk.org/projects/amber/guides/lvti-style-guide)
 
 ### Validation
 
@@ -199,10 +253,24 @@ public class UserImportDto {
 - API-First: Focus on business requirements → only necessary data goes into Schema
 
 **Process**:
-1. Implement Controller/DTO based on `api.md` policies
-2. Define Service interfaces only (return mock data)
-3. After all APIs complete → derive required Schema
-4. Finally implement `erd.md` + Entity + Repository
+```
+Phase 1: API Design (current)
+├── Implement Controller + API DTO (Request/Response)
+├── Define Service interfaces (api module, uses API DTO)
+└── Verify API behavior with Mock implementations (api/mock/)
+
+Phase 2: Business Logic Implementation (future)
+├── Define Service DTO (Command/Info) → common/service/dto/
+├── Move Service interfaces → common/service/ (uses Service DTO)
+├── Implement Entity + Repository → common/domain/, common/repository/
+├── Write Service implementations → common/service/
+└── Add API DTO ↔ Service DTO conversion logic in Controller
+```
+
+**Phase 1 → Phase 2 transition changes**:
+- Service interfaces: `api/service/` → `common/service/`
+- Service method signatures: API DTO → Service DTO (Command/Info)
+- Mock implementations: Delete or move to test
 
 **Prohibited**:
 - Do NOT design Entity/tables before API implementation

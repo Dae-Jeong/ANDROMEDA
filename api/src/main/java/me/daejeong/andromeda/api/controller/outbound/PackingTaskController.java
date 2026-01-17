@@ -11,12 +11,13 @@ import me.daejeong.andromeda.api.dto.request.outbound.CompletePackingTaskRequest
 import me.daejeong.andromeda.api.dto.request.outbound.CreatePackingTaskRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.PackingTaskResponse;
 import me.daejeong.andromeda.api.dto.search.PackingTaskSearchCriteria;
-import me.daejeong.andromeda.api.service.outbound.PackingTaskService;
+import me.daejeong.andromeda.api.mapper.outbound.OutboundMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.outbound.PackingTaskService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PackingTaskController {
 
   private final PackingTaskService packingTaskService;
+  private final OutboundMapper outboundMapper;
 
   @ApiDocs(PackingTaskDocs.GetPackingTasks.class)
   @GetMapping
@@ -45,21 +47,30 @@ public class PackingTaskController {
       @ModelAttribute PackingTaskSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(packingTaskService.getPackingTasks(criteria, page, context));
+    var condition = outboundMapper.toCondition(criteria);
+    var pageRequest = outboundMapper.toPageRequest(page);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.getPackingTasks(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(outboundMapper.toPackingTaskResponseList(result));
   }
 
   @ApiDocs(PackingTaskDocs.GetPackingTask.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PackingTaskResponse>> getPackingTask(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(packingTaskService.getPackingTask(id, context));
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.getPackingTask(id, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(PackingTaskDocs.CreatePackingTask.class)
   @PostMapping
   public ResponseEntity<ApiBody<PackingTaskResponse>> createPackingTask(
       @RequestBody @Valid CreatePackingTaskRequest request, @Context RequestContext context) {
-    return ApiResponse.created(packingTaskService.createPackingTask(request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.createPackingTask(command, serviceContext);
+    return ApiResponse.created(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(PackingTaskDocs.AssignPackingTask.class)
@@ -68,14 +79,19 @@ public class PackingTaskController {
       @PathVariable Long id,
       @RequestBody @Valid AssignPackingTaskRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(packingTaskService.assignPackingTask(id, request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.assignPackingTask(id, command, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(PackingTaskDocs.StartPackingTask.class)
   @PostMapping("/{id}/start")
   public ResponseEntity<ApiBody<PackingTaskResponse>> startPackingTask(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(packingTaskService.startPackingTask(id, context));
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.startPackingTask(id, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(PackingTaskDocs.CompletePackingTask.class)
@@ -84,13 +100,19 @@ public class PackingTaskController {
       @PathVariable Long id,
       @RequestBody @Valid CompletePackingTaskRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(packingTaskService.completePackingTask(id, request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.completePackingTask(id, command, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(PackingTaskDocs.GetMyPackingTasks.class)
   @GetMapping("/my-tasks")
   public ResponseEntity<ApiBody<List<PackingTaskResponse>>> getMyPackingTasks(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    return ApiResponse.ok(packingTaskService.getMyPackingTasks(page, context));
+    var pageRequest = outboundMapper.toPageRequest(page);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = packingTaskService.getMyPackingTasks(pageRequest, serviceContext);
+    return ApiResponse.ok(outboundMapper.toPackingTaskResponseList(result));
   }
 }

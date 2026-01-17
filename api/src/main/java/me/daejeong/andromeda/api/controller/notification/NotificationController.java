@@ -7,12 +7,13 @@ import me.daejeong.andromeda.api.docs.notification.NotificationDocs;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationCountResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationResponse;
 import me.daejeong.andromeda.api.dto.search.NotificationSearchCriteria;
-import me.daejeong.andromeda.api.service.notification.NotificationService;
+import me.daejeong.andromeda.api.mapper.notification.NotificationMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.notification.NotificationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class NotificationController {
 
   private final NotificationService notificationService;
+  private final NotificationMapper notificationMapper;
 
   /** 알림 목록 조회 */
   @ApiDocs(NotificationDocs.GetNotifications.class)
@@ -41,7 +43,11 @@ public class NotificationController {
       @ModelAttribute NotificationSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(notificationService.getNotifications(criteria, page, context));
+    var condition = notificationMapper.toCondition(criteria);
+    var pageRequest = notificationMapper.toPageRequest(page);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationService.getNotifications(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(notificationMapper.toNotificationResponseList(result));
   }
 
   /** 알림 상세 조회 */
@@ -49,7 +55,9 @@ public class NotificationController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<NotificationResponse>> getNotification(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(notificationService.getNotification(id, context));
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationService.getNotification(id, serviceContext);
+    return ApiResponse.ok(notificationMapper.toResponse(result));
   }
 
   /** 읽지 않은 알림 개수 조회 */
@@ -57,7 +65,9 @@ public class NotificationController {
   @GetMapping("/unread-count")
   public ResponseEntity<ApiBody<NotificationCountResponse>> getUnreadCount(
       @Context RequestContext context) {
-    return ApiResponse.ok(notificationService.getUnreadCount(context));
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationService.getUnreadCount(serviceContext);
+    return ApiResponse.ok(notificationMapper.toResponse(result));
   }
 
   /** 알림 읽음 처리 */
@@ -65,14 +75,17 @@ public class NotificationController {
   @PostMapping("/{id}/read")
   public ResponseEntity<ApiBody<NotificationResponse>> markAsRead(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(notificationService.markAsRead(id, context));
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationService.markAsRead(id, serviceContext);
+    return ApiResponse.ok(notificationMapper.toResponse(result));
   }
 
   /** 전체 알림 읽음 처리 */
   @ApiDocs(NotificationDocs.MarkAllAsRead.class)
   @PostMapping("/read-all")
   public ResponseEntity<Void> markAllAsRead(@Context RequestContext context) {
-    notificationService.markAllAsRead(context);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    notificationService.markAllAsRead(serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -81,7 +94,8 @@ public class NotificationController {
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteNotification(
       @PathVariable Long id, @Context RequestContext context) {
-    notificationService.deleteNotification(id, context);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    notificationService.deleteNotification(id, serviceContext);
     return ApiResponse.noContent();
   }
 }

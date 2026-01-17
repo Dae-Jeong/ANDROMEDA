@@ -14,12 +14,13 @@ import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentResponse;
 import me.daejeong.andromeda.api.dto.response.sales.SalesOrderResponse;
 import me.daejeong.andromeda.api.dto.response.sales.StockCheckResponse;
 import me.daejeong.andromeda.api.dto.search.SalesOrderSearchCriteria;
-import me.daejeong.andromeda.api.service.sales.SalesOrderService;
+import me.daejeong.andromeda.api.mapper.sales.SalesMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.sales.SalesOrderService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class SalesOrderController {
 
   private final SalesOrderService salesOrderService;
+  private final SalesMapper salesMapper;
 
   @ApiDocs(SalesOrderDocs.GetSalesOrders.class)
   @GetMapping
@@ -50,21 +52,28 @@ public class SalesOrderController {
       @ModelAttribute SalesOrderSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.getSalesOrders(criteria, page, context));
+    var condition = salesMapper.toCondition(criteria);
+    var pageRequest = salesMapper.toPageRequest(page);
+    var result = salesOrderService.getSalesOrders(condition, pageRequest);
+    return ApiResponse.ok(salesMapper.toSalesOrderResponseList(result));
   }
 
   @ApiDocs(SalesOrderDocs.GetSalesOrder.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<SalesOrderResponse>> getSalesOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.getSalesOrder(id, context));
+    var result = salesOrderService.getSalesOrder(id);
+    return ApiResponse.ok(salesMapper.toResponse(result));
   }
 
   @ApiDocs(SalesOrderDocs.CreateSalesOrder.class)
   @PostMapping
   public ResponseEntity<ApiBody<SalesOrderResponse>> createSalesOrder(
       @RequestBody @Valid CreateSalesOrderRequest request, @Context RequestContext context) {
-    return ApiResponse.created(salesOrderService.createSalesOrder(request, context));
+    var command = salesMapper.toCommand(request);
+    var serviceContext = salesMapper.toServiceContext(context);
+    var result = salesOrderService.createSalesOrder(command, serviceContext);
+    return ApiResponse.created(salesMapper.toResponse(result));
   }
 
   @ApiDocs(SalesOrderDocs.UpdateSalesOrder.class)
@@ -73,14 +82,18 @@ public class SalesOrderController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateSalesOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.updateSalesOrder(id, request, context));
+    var command = salesMapper.toCommand(request);
+    var serviceContext = salesMapper.toServiceContext(context);
+    var result = salesOrderService.updateSalesOrder(id, command, serviceContext);
+    return ApiResponse.ok(salesMapper.toResponse(result));
   }
 
   @ApiDocs(SalesOrderDocs.DeleteSalesOrder.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteSalesOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    salesOrderService.deleteSalesOrder(id, context);
+    var serviceContext = salesMapper.toServiceContext(context);
+    salesOrderService.deleteSalesOrder(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -90,7 +103,10 @@ public class SalesOrderController {
       @PathVariable Long id,
       @RequestBody @Valid ConfirmSalesOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.confirmSalesOrder(id, request, context));
+    var command = salesMapper.toCommand(request);
+    var serviceContext = salesMapper.toServiceContext(context);
+    var result = salesOrderService.confirmSalesOrder(id, command, serviceContext);
+    return ApiResponse.ok(salesMapper.toResponse(result));
   }
 
   @ApiDocs(SalesOrderDocs.CancelSalesOrder.class)
@@ -99,14 +115,18 @@ public class SalesOrderController {
       @PathVariable Long id,
       @RequestBody @Valid CancelSalesOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.cancelSalesOrder(id, request, context));
+    var command = salesMapper.toCommand(request);
+    var serviceContext = salesMapper.toServiceContext(context);
+    var result = salesOrderService.cancelSalesOrder(id, command, serviceContext);
+    return ApiResponse.ok(salesMapper.toResponse(result));
   }
 
   @ApiDocs(SalesOrderDocs.CheckStock.class)
   @GetMapping("/{id}/stock-check")
   public ResponseEntity<ApiBody<StockCheckResponse>> checkStock(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.checkStock(id, context));
+    var result = salesOrderService.checkStock(id);
+    return ApiResponse.ok(salesMapper.toResponse(result));
   }
 
   @ApiDocs(SalesOrderDocs.GetOutboundShipments.class)
@@ -115,6 +135,8 @@ public class SalesOrderController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesOrderService.getOutboundShipments(id, page, context));
+    var pageRequest = salesMapper.toPageRequest(page);
+    var result = salesOrderService.getOutboundShipments(id, pageRequest);
+    return ApiResponse.ok(salesMapper.toOutboundShipmentResponseList(result));
   }
 }

@@ -12,12 +12,13 @@ import me.daejeong.andromeda.api.dto.request.inventory.ReserveInventoryRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.InventoryResponse;
 import me.daejeong.andromeda.api.dto.response.inventory.InventoryTransactionResponse;
 import me.daejeong.andromeda.api.dto.search.InventorySearchCriteria;
-import me.daejeong.andromeda.api.service.inventory.InventoryService;
+import me.daejeong.andromeda.api.mapper.inventory.InventoryMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.inventory.InventoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class InventoryController {
 
   private final InventoryService inventoryService;
+  private final InventoryMapper inventoryMapper;
 
   /** 재고 목록 조회 */
   @ApiDocs(InventoryDocs.GetInventory.class)
@@ -46,7 +48,11 @@ public class InventoryController {
       @ModelAttribute InventorySearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(inventoryService.getInventory(criteria, page, context));
+    var condition = inventoryMapper.toCondition(criteria);
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.getInventory(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryResponseList(result));
   }
 
   /** 재고 상세 조회 */
@@ -54,7 +60,9 @@ public class InventoryController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<InventoryResponse>> getInventoryById(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(inventoryService.getInventoryById(id, context));
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.getInventoryById(id, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 재고 조정 (수량 보정) */
@@ -62,7 +70,10 @@ public class InventoryController {
   @PostMapping("/adjust")
   public ResponseEntity<ApiBody<InventoryTransactionResponse>> adjustInventory(
       @RequestBody @Valid AdjustInventoryRequest request, @Context RequestContext context) {
-    return ApiResponse.created(inventoryService.adjustInventory(request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.adjustInventory(command, serviceContext);
+    return ApiResponse.created(inventoryMapper.toResponse(result));
   }
 
   /** 재고 이동 (로케이션 간 이동) */
@@ -70,7 +81,10 @@ public class InventoryController {
   @PostMapping("/move")
   public ResponseEntity<ApiBody<InventoryTransactionResponse>> moveInventory(
       @RequestBody @Valid MoveInventoryRequest request, @Context RequestContext context) {
-    return ApiResponse.created(inventoryService.moveInventory(request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.moveInventory(command, serviceContext);
+    return ApiResponse.created(inventoryMapper.toResponse(result));
   }
 
   /** 재고 예약 (피킹 전) */
@@ -78,7 +92,10 @@ public class InventoryController {
   @PostMapping("/reserve")
   public ResponseEntity<ApiBody<InventoryResponse>> reserveInventory(
       @RequestBody @Valid ReserveInventoryRequest request, @Context RequestContext context) {
-    return ApiResponse.ok(inventoryService.reserveInventory(request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.reserveInventory(command, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 재고 예약 해제 */
@@ -86,7 +103,10 @@ public class InventoryController {
   @PostMapping("/release-reserve")
   public ResponseEntity<ApiBody<InventoryResponse>> releaseReserve(
       @RequestBody @Valid ReleaseReserveRequest request, @Context RequestContext context) {
-    return ApiResponse.ok(inventoryService.releaseReserve(request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.releaseReserve(command, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 가용 재고 조회 (available_quantity > 0) */
@@ -96,7 +116,11 @@ public class InventoryController {
       @ModelAttribute InventorySearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(inventoryService.getAvailableInventory(criteria, page, context));
+    var condition = inventoryMapper.toCondition(criteria);
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.getAvailableInventory(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryResponseList(result));
   }
 
   /** 재고 부족 목록 (available <= reorder_point) */
@@ -104,6 +128,9 @@ public class InventoryController {
   @GetMapping("/low-stock")
   public ResponseEntity<ApiBody<List<InventoryResponse>>> getLowStockInventory(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    return ApiResponse.ok(inventoryService.getLowStockInventory(page, context));
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryService.getLowStockInventory(pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryResponseList(result));
   }
 }

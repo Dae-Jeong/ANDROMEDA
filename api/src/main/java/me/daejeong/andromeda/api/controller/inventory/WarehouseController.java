@@ -10,12 +10,13 @@ import me.daejeong.andromeda.api.dto.request.inventory.UpdateWarehouseRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationResponse;
 import me.daejeong.andromeda.api.dto.response.inventory.WarehouseResponse;
 import me.daejeong.andromeda.api.dto.search.WarehouseSearchCriteria;
-import me.daejeong.andromeda.api.service.inventory.WarehouseService;
+import me.daejeong.andromeda.api.mapper.inventory.InventoryMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.inventory.WarehouseService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class WarehouseController {
 
   private final WarehouseService warehouseService;
+  private final InventoryMapper inventoryMapper;
 
   /** 창고 목록 조회 */
   @ApiDocs(WarehouseDocs.GetWarehouses.class)
@@ -46,7 +48,11 @@ public class WarehouseController {
       @ModelAttribute WarehouseSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(warehouseService.getWarehouses(criteria, page, context));
+    var condition = inventoryMapper.toCondition(criteria);
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = warehouseService.getWarehouses(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toWarehouseResponseList(result));
   }
 
   /** 창고 상세 조회 */
@@ -54,7 +60,9 @@ public class WarehouseController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<WarehouseResponse>> getWarehouse(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(warehouseService.getWarehouse(id, context));
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = warehouseService.getWarehouse(id, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 창고 생성 */
@@ -62,7 +70,10 @@ public class WarehouseController {
   @PostMapping
   public ResponseEntity<ApiBody<WarehouseResponse>> createWarehouse(
       @RequestBody @Valid CreateWarehouseRequest request, @Context RequestContext context) {
-    return ApiResponse.created(warehouseService.createWarehouse(request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = warehouseService.createWarehouse(command, serviceContext);
+    return ApiResponse.created(inventoryMapper.toResponse(result));
   }
 
   /** 창고 수정 (부분 수정) */
@@ -72,7 +83,10 @@ public class WarehouseController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateWarehouseRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(warehouseService.updateWarehouse(id, request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = warehouseService.updateWarehouse(id, command, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 창고 삭제 */
@@ -80,7 +94,8 @@ public class WarehouseController {
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteWarehouse(
       @PathVariable Long id, @Context RequestContext context) {
-    warehouseService.deleteWarehouse(id, context);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    warehouseService.deleteWarehouse(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -91,6 +106,9 @@ public class WarehouseController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(warehouseService.getWarehouseLocations(id, page, context));
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = warehouseService.getWarehouseLocations(id, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toLocationResponseList(result));
   }
 }

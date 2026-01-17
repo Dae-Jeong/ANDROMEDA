@@ -11,12 +11,13 @@ import me.daejeong.andromeda.api.dto.request.product.UpdateCategoryRequest;
 import me.daejeong.andromeda.api.dto.response.product.CategoryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductResponse;
 import me.daejeong.andromeda.api.dto.search.CategorySearchCriteria;
-import me.daejeong.andromeda.api.service.product.CategoryService;
+import me.daejeong.andromeda.api.mapper.product.ProductMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.product.CategoryService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CategoryController {
 
   private final CategoryService categoryService;
+  private final ProductMapper productMapper;
 
   @ApiDocs(CategoryDocs.GetCategories.class)
   @GetMapping
@@ -47,21 +49,28 @@ public class CategoryController {
       @ModelAttribute CategorySearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(categoryService.getCategories(criteria, page, context));
+    var condition = productMapper.toCondition(criteria);
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = categoryService.getCategories(condition, pageRequest);
+    return ApiResponse.ok(productMapper.toCategoryResponseList(result));
   }
 
   @ApiDocs(CategoryDocs.GetCategory.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<CategoryResponse>> getCategory(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(categoryService.getCategory(id, context));
+    var result = categoryService.getCategory(id);
+    return ApiResponse.ok(productMapper.toResponse(result));
   }
 
   @ApiDocs(CategoryDocs.CreateCategory.class)
   @PostMapping
   public ResponseEntity<ApiBody<CategoryResponse>> createCategory(
       @RequestBody @Valid CreateCategoryRequest request, @Context RequestContext context) {
-    return ApiResponse.created(categoryService.createCategory(request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = categoryService.createCategory(command, serviceContext);
+    return ApiResponse.created(productMapper.toResponse(result));
   }
 
   @ApiDocs(CategoryDocs.UpdateCategory.class)
@@ -70,14 +79,18 @@ public class CategoryController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateCategoryRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(categoryService.updateCategory(id, request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = categoryService.updateCategory(id, command, serviceContext);
+    return ApiResponse.ok(productMapper.toResponse(result));
   }
 
   @ApiDocs(CategoryDocs.DeleteCategory.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteCategory(
       @PathVariable Long id, @Context RequestContext context) {
-    categoryService.deleteCategory(id, context);
+    var serviceContext = productMapper.toServiceContext(context);
+    categoryService.deleteCategory(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -85,7 +98,8 @@ public class CategoryController {
   @GetMapping("/{id}/children")
   public ResponseEntity<ApiBody<List<CategoryResponse>>> getChildCategories(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(categoryService.getChildCategories(id, context));
+    var result = categoryService.getChildCategories(id);
+    return ApiResponse.ok(productMapper.toCategoryResponseList(result));
   }
 
   @ApiDocs(CategoryDocs.GetCategoryProducts.class)
@@ -94,6 +108,8 @@ public class CategoryController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(categoryService.getCategoryProducts(id, page, context));
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = categoryService.getCategoryProducts(id, pageRequest);
+    return ApiResponse.ok(productMapper.toResponseList(result));
   }
 }

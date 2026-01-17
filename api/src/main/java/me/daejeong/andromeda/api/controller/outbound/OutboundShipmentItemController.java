@@ -9,11 +9,12 @@ import me.daejeong.andromeda.api.docs.outbound.OutboundShipmentItemDocs;
 import me.daejeong.andromeda.api.dto.request.outbound.CreateOutboundShipmentItemRequest;
 import me.daejeong.andromeda.api.dto.request.outbound.UpdateOutboundShipmentItemRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentItemResponse;
-import me.daejeong.andromeda.api.service.outbound.OutboundShipmentItemService;
+import me.daejeong.andromeda.api.mapper.outbound.OutboundMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.outbound.OutboundShipmentItemService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,13 +37,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class OutboundShipmentItemController {
 
   private final OutboundShipmentItemService outboundShipmentItemService;
+  private final OutboundMapper outboundMapper;
 
   @ApiDocs(OutboundShipmentItemDocs.GetOutboundShipmentItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<OutboundShipmentItemResponse>>> getOutboundShipmentItems(
       @PathVariable Long shipmentId, @Context RequestContext context) {
-    return ApiResponse.ok(
-        outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context));
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = outboundShipmentItemService.getOutboundShipmentItems(shipmentId, serviceContext);
+    return ApiResponse.ok(outboundMapper.toOutboundShipmentItemResponseList(result));
   }
 
   @ApiDocs(OutboundShipmentItemDocs.AddOutboundShipmentItem.class)
@@ -51,8 +54,11 @@ public class OutboundShipmentItemController {
       @PathVariable Long shipmentId,
       @RequestBody @Valid CreateOutboundShipmentItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(
-        outboundShipmentItemService.addOutboundShipmentItem(shipmentId, request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result =
+        outboundShipmentItemService.addOutboundShipmentItem(shipmentId, command, serviceContext);
+    return ApiResponse.created(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(OutboundShipmentItemDocs.UpdateOutboundShipmentItem.class)
@@ -62,16 +68,20 @@ public class OutboundShipmentItemController {
       @PathVariable Long itemId,
       @RequestBody @Valid UpdateOutboundShipmentItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result =
         outboundShipmentItemService.updateOutboundShipmentItem(
-            shipmentId, itemId, request, context));
+            shipmentId, itemId, command, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(OutboundShipmentItemDocs.DeleteOutboundShipmentItem.class)
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteOutboundShipmentItem(
       @PathVariable Long shipmentId, @PathVariable Long itemId, @Context RequestContext context) {
-    outboundShipmentItemService.deleteOutboundShipmentItem(shipmentId, itemId, context);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    outboundShipmentItemService.deleteOutboundShipmentItem(shipmentId, itemId, serviceContext);
     return ApiResponse.noContent();
   }
 }

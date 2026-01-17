@@ -9,12 +9,13 @@ import me.daejeong.andromeda.api.docs.product.UnitDocs;
 import me.daejeong.andromeda.api.dto.request.product.CreateUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.UnitResponse;
-import me.daejeong.andromeda.api.service.product.UnitService;
+import me.daejeong.andromeda.api.mapper.product.ProductMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.product.UnitService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,26 +39,33 @@ import org.springframework.web.bind.annotation.RestController;
 public class UnitController {
 
   private final UnitService unitService;
+  private final ProductMapper productMapper;
 
   @ApiDocs(UnitDocs.GetUnits.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<UnitResponse>>> getUnits(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    return ApiResponse.ok(unitService.getUnits(page, context));
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = unitService.getUnits(pageRequest);
+    return ApiResponse.ok(productMapper.toUnitResponseList(result));
   }
 
   @ApiDocs(UnitDocs.GetUnit.class)
   @GetMapping("/{unitCode}")
   public ResponseEntity<ApiBody<UnitResponse>> getUnit(
       @PathVariable String unitCode, @Context RequestContext context) {
-    return ApiResponse.ok(unitService.getUnit(unitCode, context));
+    var result = unitService.getUnit(unitCode);
+    return ApiResponse.ok(productMapper.toResponse(result));
   }
 
   @ApiDocs(UnitDocs.CreateUnit.class)
   @PostMapping
   public ResponseEntity<ApiBody<UnitResponse>> createUnit(
       @RequestBody @Valid CreateUnitRequest request, @Context RequestContext context) {
-    return ApiResponse.created(unitService.createUnit(request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = unitService.createUnit(command, serviceContext);
+    return ApiResponse.created(productMapper.toResponse(result));
   }
 
   @ApiDocs(UnitDocs.UpdateUnit.class)
@@ -66,14 +74,18 @@ public class UnitController {
       @PathVariable String unitCode,
       @RequestBody @Valid UpdateUnitRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(unitService.updateUnit(unitCode, request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = unitService.updateUnit(unitCode, command, serviceContext);
+    return ApiResponse.ok(productMapper.toResponse(result));
   }
 
   @ApiDocs(UnitDocs.DeleteUnit.class)
   @DeleteMapping("/{unitCode}")
   public ResponseEntity<Void> deleteUnit(
       @PathVariable String unitCode, @Context RequestContext context) {
-    unitService.deleteUnit(unitCode, context);
+    var serviceContext = productMapper.toServiceContext(context);
+    unitService.deleteUnit(unitCode, serviceContext);
     return ApiResponse.noContent();
   }
 }

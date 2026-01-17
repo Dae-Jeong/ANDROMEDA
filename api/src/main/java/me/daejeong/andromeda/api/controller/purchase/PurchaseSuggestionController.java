@@ -11,12 +11,13 @@ import me.daejeong.andromeda.api.dto.request.purchase.GeneratePurchaseSuggestion
 import me.daejeong.andromeda.api.dto.request.purchase.RejectPurchaseSuggestionRequest;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderResponse;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseSuggestionResponse;
-import me.daejeong.andromeda.api.service.purchase.PurchaseSuggestionService;
+import me.daejeong.andromeda.api.mapper.purchase.PurchaseMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.purchase.PurchaseSuggestionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -37,13 +38,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class PurchaseSuggestionController {
 
   private final PurchaseSuggestionService purchaseSuggestionService;
+  private final PurchaseMapper purchaseMapper;
 
   /** 발주 제안 목록 조회 */
   @ApiDocs(PurchaseSuggestionDocs.GetPurchaseSuggestions.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PurchaseSuggestionResponse>>> getPurchaseSuggestions(
       @ModelAttribute CursorPageRequest page, @Context RequestContext context) {
-    return ApiResponse.ok(purchaseSuggestionService.getPurchaseSuggestions(page, context));
+    var pageRequest = purchaseMapper.toPageRequest(page);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseSuggestionService.getPurchaseSuggestions(pageRequest, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toPurchaseSuggestionResponseList(result));
   }
 
   /** 발주 제안 상세 조회 */
@@ -51,7 +56,9 @@ public class PurchaseSuggestionController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PurchaseSuggestionResponse>> getPurchaseSuggestion(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(purchaseSuggestionService.getPurchaseSuggestion(id, context));
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseSuggestionService.getPurchaseSuggestion(id, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주 제안 수동 생성 */
@@ -60,8 +67,10 @@ public class PurchaseSuggestionController {
   public ResponseEntity<ApiBody<List<PurchaseSuggestionResponse>>> generatePurchaseSuggestions(
       @RequestBody @Valid GeneratePurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(
-        purchaseSuggestionService.generatePurchaseSuggestions(request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseSuggestionService.generatePurchaseSuggestions(command, serviceContext);
+    return ApiResponse.created(purchaseMapper.toPurchaseSuggestionResponseList(result));
   }
 
   /** 발주 제안 승인 (발주서 생성) */
@@ -71,8 +80,10 @@ public class PurchaseSuggestionController {
       @PathVariable Long id,
       @RequestBody @Valid ApprovePurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        purchaseSuggestionService.approvePurchaseSuggestion(id, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseSuggestionService.approvePurchaseSuggestion(id, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주 제안 반려 */
@@ -82,7 +93,10 @@ public class PurchaseSuggestionController {
       @PathVariable Long id,
       @RequestBody @Valid RejectPurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseSuggestionService.rejectPurchaseSuggestion(id, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseSuggestionService.rejectPurchaseSuggestion(id, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주 제안 일괄 승인 */
@@ -91,7 +105,9 @@ public class PurchaseSuggestionController {
   public ResponseEntity<ApiBody<List<PurchaseOrderResponse>>> bulkApprovePurchaseSuggestions(
       @RequestBody @Valid BulkApprovePurchaseSuggestionRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        purchaseSuggestionService.bulkApprovePurchaseSuggestions(request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseSuggestionService.bulkApprovePurchaseSuggestions(command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toPurchaseOrderResponseList(result));
   }
 }

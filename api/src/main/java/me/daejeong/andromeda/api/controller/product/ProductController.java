@@ -13,12 +13,13 @@ import me.daejeong.andromeda.api.dto.response.product.ProductHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductInventorySummaryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductResponse;
 import me.daejeong.andromeda.api.dto.search.ProductSearchCriteria;
-import me.daejeong.andromeda.api.service.product.ProductService;
+import me.daejeong.andromeda.api.mapper.product.ProductMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.product.ProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,6 +44,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductController {
 
   private final ProductService productService;
+  private final ProductMapper productMapper;
 
   @ApiDocs(ProductDocs.GetProducts.class)
   @GetMapping
@@ -50,21 +52,28 @@ public class ProductController {
       @ModelAttribute ProductSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(productService.getProducts(criteria, page, context));
+    var condition = productMapper.toCondition(criteria);
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = productService.getProducts(condition, pageRequest);
+    return ApiResponse.ok(productMapper.toResponseList(result));
   }
 
   @ApiDocs(ProductDocs.GetProduct.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<ProductDetailResponse>> getProduct(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(productService.getProduct(id, context));
+    var result = productService.getProduct(id);
+    return ApiResponse.ok(productMapper.toDetailResponse(result));
   }
 
   @ApiDocs(ProductDocs.CreateProduct.class)
   @PostMapping
   public ResponseEntity<ApiBody<ProductDetailResponse>> createProduct(
       @RequestBody @Valid CreateProductRequest request, @Context RequestContext context) {
-    return ApiResponse.created(productService.createProduct(request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = productService.createProduct(command, serviceContext);
+    return ApiResponse.created(productMapper.toDetailResponse(result));
   }
 
   @ApiDocs(ProductDocs.UpdateProduct.class)
@@ -73,14 +82,18 @@ public class ProductController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateProductRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(productService.updateProduct(id, request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = productService.updateProduct(id, command, serviceContext);
+    return ApiResponse.ok(productMapper.toDetailResponse(result));
   }
 
   @ApiDocs(ProductDocs.DeleteProduct.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteProduct(
       @PathVariable Long id, @Context RequestContext context) {
-    productService.deleteProduct(id, context);
+    var serviceContext = productMapper.toServiceContext(context);
+    productService.deleteProduct(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -90,7 +103,9 @@ public class ProductController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(productService.getProductHistory(id, page, context));
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = productService.getProductHistory(id, pageRequest);
+    return ApiResponse.ok(productMapper.toHistoryResponseList(result));
   }
 
   @ApiDocs(ProductDocs.SearchProducts.class)
@@ -99,13 +114,16 @@ public class ProductController {
       @RequestParam String query,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(productService.searchProducts(query, page, context));
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = productService.searchProducts(query, pageRequest);
+    return ApiResponse.ok(productMapper.toResponseList(result));
   }
 
   @ApiDocs(ProductDocs.GetInventorySummary.class)
   @GetMapping("/{id}/inventory-summary")
   public ResponseEntity<ApiBody<ProductInventorySummaryResponse>> getInventorySummary(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(productService.getInventorySummary(id, context));
+    var result = productService.getInventorySummary(id);
+    return ApiResponse.ok(productMapper.toResponse(result));
   }
 }

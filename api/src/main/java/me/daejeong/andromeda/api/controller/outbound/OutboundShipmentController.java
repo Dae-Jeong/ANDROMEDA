@@ -12,12 +12,13 @@ import me.daejeong.andromeda.api.dto.request.outbound.ShipOutboundRequest;
 import me.daejeong.andromeda.api.dto.response.outbound.OutboundShipmentResponse;
 import me.daejeong.andromeda.api.dto.response.outbound.ShipmentTrackingResponse;
 import me.daejeong.andromeda.api.dto.search.OutboundShipmentSearchCriteria;
-import me.daejeong.andromeda.api.service.outbound.OutboundShipmentService;
+import me.daejeong.andromeda.api.mapper.outbound.OutboundMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.outbound.OutboundShipmentService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class OutboundShipmentController {
 
   private final OutboundShipmentService outboundShipmentService;
+  private final OutboundMapper outboundMapper;
 
   @ApiDocs(OutboundShipmentDocs.GetOutboundShipments.class)
   @GetMapping
@@ -47,28 +49,39 @@ public class OutboundShipmentController {
       @ModelAttribute OutboundShipmentSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(outboundShipmentService.getOutboundShipments(criteria, page, context));
+    var condition = outboundMapper.toCondition(criteria);
+    var pageRequest = outboundMapper.toPageRequest(page);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result =
+        outboundShipmentService.getOutboundShipments(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(outboundMapper.toOutboundShipmentResponseList(result));
   }
 
   @ApiDocs(OutboundShipmentDocs.GetOutboundShipment.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<OutboundShipmentResponse>> getOutboundShipment(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(outboundShipmentService.getOutboundShipment(id, context));
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = outboundShipmentService.getOutboundShipment(id, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(OutboundShipmentDocs.CreateOutboundShipment.class)
   @PostMapping
   public ResponseEntity<ApiBody<OutboundShipmentResponse>> createOutboundShipment(
       @RequestBody @Valid CreateOutboundShipmentRequest request, @Context RequestContext context) {
-    return ApiResponse.created(outboundShipmentService.createOutboundShipment(request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = outboundShipmentService.createOutboundShipment(command, serviceContext);
+    return ApiResponse.created(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(OutboundShipmentDocs.DeleteOutboundShipment.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteOutboundShipment(
       @PathVariable Long id, @Context RequestContext context) {
-    outboundShipmentService.deleteOutboundShipment(id, context);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    outboundShipmentService.deleteOutboundShipment(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -78,7 +91,10 @@ public class OutboundShipmentController {
       @PathVariable Long id,
       @RequestBody @Valid ShipOutboundRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(outboundShipmentService.shipOutbound(id, request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = outboundShipmentService.shipOutbound(id, command, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(OutboundShipmentDocs.CompleteOutbound.class)
@@ -87,13 +103,18 @@ public class OutboundShipmentController {
       @PathVariable Long id,
       @RequestBody @Valid CompleteOutboundRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(outboundShipmentService.completeOutbound(id, request, context));
+    var command = outboundMapper.toCommand(request);
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = outboundShipmentService.completeOutbound(id, command, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 
   @ApiDocs(OutboundShipmentDocs.GetShipmentTracking.class)
   @GetMapping("/{id}/tracking")
   public ResponseEntity<ApiBody<ShipmentTrackingResponse>> getShipmentTracking(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(outboundShipmentService.getShipmentTracking(id, context));
+    var serviceContext = outboundMapper.toServiceContext(context);
+    var result = outboundShipmentService.getShipmentTracking(id, serviceContext);
+    return ApiResponse.ok(outboundMapper.toResponse(result));
   }
 }

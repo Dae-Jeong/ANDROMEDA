@@ -10,12 +10,13 @@ import me.daejeong.andromeda.api.dto.request.inventory.UpdateLocationRequest;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationInventoryResponse;
 import me.daejeong.andromeda.api.dto.response.inventory.LocationResponse;
 import me.daejeong.andromeda.api.dto.search.LocationSearchCriteria;
-import me.daejeong.andromeda.api.service.inventory.LocationService;
+import me.daejeong.andromeda.api.mapper.inventory.InventoryMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.inventory.LocationService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class LocationController {
 
   private final LocationService locationService;
+  private final InventoryMapper inventoryMapper;
 
   /** 로케이션 목록 조회 (filter by warehouse) */
   @ApiDocs(LocationDocs.GetLocations.class)
@@ -46,7 +48,11 @@ public class LocationController {
       @ModelAttribute LocationSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(locationService.getLocations(criteria, page, context));
+    var condition = inventoryMapper.toCondition(criteria);
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = locationService.getLocations(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toLocationResponseList(result));
   }
 
   /** 로케이션 상세 조회 */
@@ -54,7 +60,9 @@ public class LocationController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<LocationResponse>> getLocation(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(locationService.getLocation(id, context));
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = locationService.getLocation(id, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 로케이션 생성 */
@@ -62,7 +70,10 @@ public class LocationController {
   @PostMapping
   public ResponseEntity<ApiBody<LocationResponse>> createLocation(
       @RequestBody @Valid CreateLocationRequest request, @Context RequestContext context) {
-    return ApiResponse.created(locationService.createLocation(request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = locationService.createLocation(command, serviceContext);
+    return ApiResponse.created(inventoryMapper.toResponse(result));
   }
 
   /** 로케이션 수정 (부분 수정) */
@@ -72,7 +83,10 @@ public class LocationController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateLocationRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(locationService.updateLocation(id, request, context));
+    var command = inventoryMapper.toCommand(request);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = locationService.updateLocation(id, command, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /** 로케이션 삭제 */
@@ -80,7 +94,8 @@ public class LocationController {
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteLocation(
       @PathVariable Long id, @Context RequestContext context) {
-    locationService.deleteLocation(id, context);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    locationService.deleteLocation(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -89,6 +104,8 @@ public class LocationController {
   @GetMapping("/{id}/inventory")
   public ResponseEntity<ApiBody<LocationInventoryResponse>> getLocationInventory(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(locationService.getLocationInventory(id, context));
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = locationService.getLocationInventory(id, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 }

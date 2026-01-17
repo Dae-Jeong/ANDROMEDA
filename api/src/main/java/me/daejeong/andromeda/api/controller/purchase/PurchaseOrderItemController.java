@@ -8,11 +8,12 @@ import me.daejeong.andromeda.api.docs.purchase.PurchaseOrderItemDocs;
 import me.daejeong.andromeda.api.dto.request.purchase.CreatePurchaseOrderItemRequest;
 import me.daejeong.andromeda.api.dto.request.purchase.UpdatePurchaseOrderItemRequest;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderItemResponse;
-import me.daejeong.andromeda.api.service.purchase.PurchaseOrderItemService;
+import me.daejeong.andromeda.api.mapper.purchase.PurchaseMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.purchase.PurchaseOrderItemService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,13 +35,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class PurchaseOrderItemController {
 
   private final PurchaseOrderItemService purchaseOrderItemService;
+  private final PurchaseMapper purchaseMapper;
 
   /** 발주서 품목 목록 조회 */
   @ApiDocs(PurchaseOrderItemDocs.GetPurchaseOrderItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<PurchaseOrderItemResponse>>> getPurchaseOrderItems(
       @PathVariable Long poId, @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderItemService.getPurchaseOrderItems(poId, context));
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderItemService.getPurchaseOrderItems(poId, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toPurchaseOrderItemResponseList(result));
   }
 
   /** 발주서 품목 추가 */
@@ -50,8 +54,10 @@ public class PurchaseOrderItemController {
       @PathVariable Long poId,
       @RequestBody @Valid CreatePurchaseOrderItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(
-        purchaseOrderItemService.addPurchaseOrderItem(poId, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderItemService.addPurchaseOrderItem(poId, command, serviceContext);
+    return ApiResponse.created(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 품목 수정 */
@@ -62,8 +68,11 @@ public class PurchaseOrderItemController {
       @PathVariable Long itemId,
       @RequestBody @Valid UpdatePurchaseOrderItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        purchaseOrderItemService.updatePurchaseOrderItem(poId, itemId, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result =
+        purchaseOrderItemService.updatePurchaseOrderItem(poId, itemId, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 품목 삭제 */
@@ -71,7 +80,8 @@ public class PurchaseOrderItemController {
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deletePurchaseOrderItem(
       @PathVariable Long poId, @PathVariable Long itemId, @Context RequestContext context) {
-    purchaseOrderItemService.deletePurchaseOrderItem(poId, itemId, context);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    purchaseOrderItemService.deletePurchaseOrderItem(poId, itemId, serviceContext);
     return ApiResponse.noContent();
   }
 }

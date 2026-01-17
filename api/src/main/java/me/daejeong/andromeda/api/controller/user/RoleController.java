@@ -12,12 +12,13 @@ import me.daejeong.andromeda.api.dto.request.user.UpdateRolePermissionsRequest;
 import me.daejeong.andromeda.api.dto.request.user.UpdateRoleRequest;
 import me.daejeong.andromeda.api.dto.response.user.RoleResponse;
 import me.daejeong.andromeda.api.dto.search.RoleSearchCriteria;
-import me.daejeong.andromeda.api.service.user.RoleService;
+import me.daejeong.andromeda.api.mapper.user.UserMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.user.RoleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,6 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RoleController {
 
   private final RoleService roleService;
+  private final UserMapper userMapper;
 
   /**
    * 역할 목록 조회
@@ -57,7 +59,11 @@ public class RoleController {
       @ModelAttribute RoleSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(roleService.getRoles(criteria, page, context));
+    var condition = userMapper.toCondition(criteria);
+    var pageRequest = userMapper.toPageRequest(page);
+    var serviceContext = userMapper.toServiceContext(context);
+    var roles = roleService.getRoles(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(userMapper.toRoleResponseList(roles));
   }
 
   /**
@@ -71,7 +77,9 @@ public class RoleController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<RoleResponse>> getRole(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(roleService.getRole(id, context));
+    var serviceContext = userMapper.toServiceContext(context);
+    var role = roleService.getRole(id, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(role));
   }
 
   /**
@@ -85,7 +93,10 @@ public class RoleController {
   @PostMapping
   public ResponseEntity<ApiBody<RoleResponse>> createRole(
       @RequestBody @Valid CreateRoleRequest request, @Context RequestContext context) {
-    return ApiResponse.created(roleService.createRole(request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var role = roleService.createRole(command, serviceContext);
+    return ApiResponse.created(userMapper.toResponse(role));
   }
 
   /**
@@ -102,7 +113,10 @@ public class RoleController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateRoleRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(roleService.updateRole(id, request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var role = roleService.updateRole(id, command, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(role));
   }
 
   /**
@@ -115,7 +129,8 @@ public class RoleController {
   @ApiDocs(RoleDocs.DeleteRole.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteRole(@PathVariable Long id, @Context RequestContext context) {
-    roleService.deleteRole(id, context);
+    var serviceContext = userMapper.toServiceContext(context);
+    roleService.deleteRole(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -130,7 +145,8 @@ public class RoleController {
   @GetMapping("/{id}/permissions")
   public ResponseEntity<ApiBody<Map<String, List<String>>>> getRolePermissions(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(roleService.getRolePermissions(id, context));
+    var serviceContext = userMapper.toServiceContext(context);
+    return ApiResponse.ok(roleService.getRolePermissions(id, serviceContext));
   }
 
   /**
@@ -147,6 +163,9 @@ public class RoleController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateRolePermissionsRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(roleService.updateRolePermissions(id, request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var role = roleService.updateRolePermissions(id, command, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(role));
   }
 }

@@ -12,12 +12,13 @@ import me.daejeong.andromeda.api.dto.response.partner.SupplierHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.partner.SupplierProductResponse;
 import me.daejeong.andromeda.api.dto.response.partner.SupplierResponse;
 import me.daejeong.andromeda.api.dto.search.SupplierSearchCriteria;
-import me.daejeong.andromeda.api.service.partner.SupplierService;
+import me.daejeong.andromeda.api.mapper.partner.PartnerMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.partner.SupplierService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,6 +41,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class SupplierController {
 
   private final SupplierService supplierService;
+  private final PartnerMapper partnerMapper;
 
   /** 공급사 목록 조회 */
   @ApiDocs(SupplierDocs.GetSuppliers.class)
@@ -48,7 +50,10 @@ public class SupplierController {
       @ModelAttribute SupplierSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(supplierService.getSuppliers(criteria, page, context));
+    var condition = partnerMapper.toCondition(criteria);
+    var pageRequest = partnerMapper.toPageRequest(page);
+    var result = supplierService.getSuppliers(condition, pageRequest);
+    return ApiResponse.ok(partnerMapper.toSupplierResponseList(result));
   }
 
   /** 공급사 상세 조회 */
@@ -56,7 +61,8 @@ public class SupplierController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<SupplierResponse>> getSupplier(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(supplierService.getSupplier(id, context));
+    var result = supplierService.getSupplier(id);
+    return ApiResponse.ok(partnerMapper.toResponse(result));
   }
 
   /** 공급사 생성 */
@@ -64,7 +70,10 @@ public class SupplierController {
   @PostMapping
   public ResponseEntity<ApiBody<SupplierResponse>> createSupplier(
       @RequestBody @Valid CreateSupplierRequest request, @Context RequestContext context) {
-    return ApiResponse.created(supplierService.createSupplier(request, context));
+    var command = partnerMapper.toCommand(request);
+    var serviceContext = partnerMapper.toServiceContext(context);
+    var result = supplierService.createSupplier(command, serviceContext);
+    return ApiResponse.created(partnerMapper.toResponse(result));
   }
 
   /** 공급사 수정 (부분 수정, history 생성) */
@@ -74,7 +83,10 @@ public class SupplierController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateSupplierRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(supplierService.updateSupplier(id, request, context));
+    var command = partnerMapper.toCommand(request);
+    var serviceContext = partnerMapper.toServiceContext(context);
+    var result = supplierService.updateSupplier(id, command, serviceContext);
+    return ApiResponse.ok(partnerMapper.toResponse(result));
   }
 
   /** 공급사 삭제 (soft delete) */
@@ -82,7 +94,8 @@ public class SupplierController {
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteSupplier(
       @PathVariable Long id, @Context RequestContext context) {
-    supplierService.deleteSupplier(id, context);
+    var serviceContext = partnerMapper.toServiceContext(context);
+    supplierService.deleteSupplier(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -93,7 +106,9 @@ public class SupplierController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(supplierService.getSupplierHistory(id, page, context));
+    var pageRequest = partnerMapper.toPageRequest(page);
+    var result = supplierService.getSupplierHistory(id, pageRequest);
+    return ApiResponse.ok(partnerMapper.toSupplierHistoryResponseList(result));
   }
 
   /** 공급사별 공급 제품 목록 */
@@ -103,7 +118,9 @@ public class SupplierController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(supplierService.getSupplierProducts(id, page, context));
+    var pageRequest = partnerMapper.toPageRequest(page);
+    var result = supplierService.getSupplierProducts(id, pageRequest);
+    return ApiResponse.ok(partnerMapper.toSupplierProductResponseList(result));
   }
 
   /** 공급 제품 매핑 */
@@ -113,7 +130,10 @@ public class SupplierController {
       @PathVariable Long id,
       @RequestBody @Valid AddSupplierProductRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(supplierService.addSupplierProduct(id, request, context));
+    var command = partnerMapper.toCommand(request);
+    var serviceContext = partnerMapper.toServiceContext(context);
+    var result = supplierService.addSupplierProduct(id, command, serviceContext);
+    return ApiResponse.created(partnerMapper.toResponse(result));
   }
 
   /** 공급 제품 매핑 해제 */
@@ -121,7 +141,8 @@ public class SupplierController {
   @DeleteMapping("/{id}/products/{productId}")
   public ResponseEntity<Void> removeSupplierProduct(
       @PathVariable Long id, @PathVariable Long productId, @Context RequestContext context) {
-    supplierService.removeSupplierProduct(id, productId, context);
+    var serviceContext = partnerMapper.toServiceContext(context);
+    supplierService.removeSupplierProduct(id, productId, serviceContext);
     return ApiResponse.noContent();
   }
 }

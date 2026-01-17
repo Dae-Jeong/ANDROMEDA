@@ -687,9 +687,123 @@ tasks.named<org.springframework.boot.gradle.tasks.bundling.BootBuildImage>("boot
 
 ---
 
-## 5. Controller 컨벤션
+## 5. DTO Layer Separation
 
-### 5.1 패키지 구조
+### 5.1 Data Flow
+
+```
+[Client] → Request DTO → [Controller] → Command DTO → [Service] → Entity → [Repository] → [DB]
+[Client] ← Response DTO ← [Controller] ← Info DTO ← [Service] ← Entity ← [Repository] ← [DB]
+```
+
+### 5.2 DTO Types by Layer
+
+| Layer | DTO Type | Location | Purpose |
+|-------|----------|----------|---------|
+| API | Request/Response | `api/dto/` | Client contract (JSON serialization) |
+| Service | Command/Info | `common/service/dto/` | Business logic transfer (inter-module contract) |
+| Domain | Entity | `common/domain/` | DB mapping (persistence) |
+
+### 5.3 DTO Naming Conventions
+
+#### API DTO (api module)
+- **Request**: `{Action}{Domain}Request`
+  - Examples: `CreateUserRequest`, `UpdateProductRequest`, `LoginRequest`
+- **Response**: `{Domain}Response` or `{Domain}{Detail}Response`
+  - Examples: `UserResponse`, `ProductDetailResponse`, `LoginResponse`
+
+#### Service DTO (common module)
+- **Command** (input): `{Action}{Domain}Command`
+  - Examples: `CreateProductCommand`, `UpdateUserCommand`
+- **Info** (output): `{Domain}Info` or `{Domain}{Detail}Info`
+  - Examples: `ProductInfo`, `ProductDetailInfo`, `UserInfo`
+
+### 5.4 Package Structure
+
+```
+api/dto/request/{domain}/           # API Request DTOs
+api/dto/response/{domain}/          # API Response DTOs
+common/service/{domain}/            # Service interfaces & implementations
+common/service/dto/{domain}/        # Service DTOs (Command/Info)
+common/domain/{domain}/             # JPA Entities
+common/repository/{domain}/         # Spring Data JPA repositories
+```
+
+**Example**:
+```
+# API Layer
+api/dto/request/product/CreateProductRequest.java
+api/dto/response/product/ProductResponse.java
+
+# Service Layer
+common/service/product/ProductService.java
+common/service/dto/product/CreateProductCommand.java
+common/service/dto/product/ProductInfo.java
+
+# Domain Layer
+common/domain/product/Product.java
+common/repository/product/ProductRepository.java
+```
+
+### 5.5 Rationale
+
+- **Change isolation**: DB schema change → Entity only, API spec change → API DTO only
+- **Separation of concerns**: API handles HTTP layer, common handles business logic
+- **Reusability**: common is shared by both api and batch modules
+- **Service DTO role**: Buffer between Entity and API DTO, aggregates data by business unit
+
+---
+
+## 6. 지역 변수 타입 추론 (`var`)
+
+### 6.1 원칙
+
+> "코드는 작성되는 것보다 읽히는 횟수가 훨씬 많다" - OpenJDK LVTI Style Guide
+
+`var`는 타입이 문맥상 명확할 때 사용하고, 가독성을 해칠 때는 피합니다.
+
+### 6.2 사용 권장 ✅
+
+```java
+// 1. 생성자에서 타입이 드러날 때
+var outputStream = new ByteArrayOutputStream();
+var products = new HashMap<Long, ProductInfo>();
+
+// 2. 메서드명이 반환 타입을 암시할 때
+var condition = productMapper.toCondition(criteria);
+var pageRequest = productMapper.toPageRequest(page);
+var result = productService.getProducts(condition, pageRequest);
+
+// 3. 스코프가 작고 사용처가 가까울 때
+var result = productService.getProduct(id);
+return ApiResponse.ok(productMapper.toDetailResponse(result));
+```
+
+### 6.3 사용 지양 ❌
+
+```java
+// 1. 숫자 리터럴 - 의도치 않게 int로 추론
+var flags = 0;      // int (byte/short/long 의도 시 위험)
+int flags = 0;      // 명확
+
+// 2. 다이아몬드 + var 동시 사용
+var list = new ArrayList<>();       // List<Object>로 추론됨
+List<String> list = new ArrayList<>();  // 명확
+
+// 3. 타입이 불분명한 메서드 호출
+var data = getData();       // 무슨 타입인지 알 수 없음
+UserData data = getData();  // 명확
+```
+
+### 6.4 참고 자료
+
+- [OpenJDK LVTI Style Guide](https://openjdk.org/projects/amber/guides/lvti-style-guide)
+
+---
+
+## 7. Controller 컨벤션
+
+### 7.1 패키지 구조
 
 ```
 api/src/main/java/.../api/
@@ -719,7 +833,7 @@ api/src/main/java/.../api/
     └── LoggingFilter.java
 ```
 
-### 5.2 네이밍 컨벤션
+### 7.2 네이밍 컨벤션
 
 | 구분 | 네이밍 | 예시 |
 |------|--------|------|
@@ -731,7 +845,7 @@ api/src/main/java/.../api/
 | 삭제 | `delete{Domain}` | `deleteUser()`, `deleteProduct()` |
 | 액션 | `{action}{Domain}` | `approveOrder()`, `confirmOrder()` |
 
-### 5.3 파라미터 설계 원칙
+### 7.3 파라미터 설계 원칙
 
 #### 목표: 파라미터 4개 이하 권장
 
@@ -806,7 +920,7 @@ public record ProductSearchCriteria(
 ) { }
 ```
 
-### 5.4 Controller 패턴
+### 7.4 Controller 패턴
 
 #### 기본 CRUD
 
@@ -925,7 +1039,7 @@ public ApiResponse<OrderResponse> cancelOrder(
 }
 ```
 
-### 5.5 응답 처리
+### 7.5 응답 처리
 
 #### 성공 응답
 
@@ -957,7 +1071,7 @@ if (user == null) {
 throw new BusinessException(ErrorCode.USER_NOT_FOUND, "ID: " + userId);
 ```
 
-### 5.6 Validation
+### 7.6 Validation
 
 #### Request DTO에서 처리
 
@@ -989,7 +1103,7 @@ public ApiResponse<UserResponse> createUser(
         @Context RequestContext context) { ... }
 ```
 
-### 5.7 권장사항
+### 7.7 권장사항
 
 #### DO
 - `@Context RequestContext`로 인증/창고 정보 통합
@@ -1006,10 +1120,12 @@ public ApiResponse<UserResponse> createUser(
 ---
 
 ## 버전 정보
-- 버전: 1.5
-- 상태: Controller 컨벤션 추가
-- 최종 수정: 2026-01-10
+- 버전: 1.7
+- 상태: var 스타일 가이드 추가
+- 최종 수정: 2026-01-18
 - 변경 이력:
+  - v1.7: 지역 변수 타입 추론 (`var`) 스타일 가이드 추가 (OpenJDK LVTI Style Guide 기반)
+  - v1.6: DTO Layer Separation 추가 (Service DTO Command/Info, 3-layer 분리 구조)
   - v1.5: Controller 컨벤션 추가 (파라미터 설계, RequestContext, CursorPageRequest, 패턴 예시)
   - v1.4: Docker 배포 방식 추가 (bootBuildImage), Dependency Locking 문서 정리
   - v1.3: Gradle 빌드 컨벤션 추가 (Convention Plugin, 의존성 관리, 빌드 최적화)

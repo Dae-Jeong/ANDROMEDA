@@ -10,11 +10,12 @@ import me.daejeong.andromeda.api.dto.response.analytics.SalesByCustomerResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesByProductResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesSummaryResponse;
 import me.daejeong.andromeda.api.dto.response.analytics.SalesTrendResponse;
-import me.daejeong.andromeda.api.service.analytics.SalesAnalyticsService;
+import me.daejeong.andromeda.api.mapper.analytics.AnalyticsMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.analytics.SalesAnalyticsService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class SalesAnalyticsController {
 
   private final SalesAnalyticsService salesAnalyticsService;
+  private final AnalyticsMapper analyticsMapper;
 
   /** 매출 요약 */
   @ApiDocs(SalesAnalyticsDocs.GetSalesSummary.class)
@@ -41,7 +43,9 @@ public class SalesAnalyticsController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesAnalyticsService.getSalesSummary(startDate, endDate, context));
+    var serviceContext = analyticsMapper.toServiceContext(context);
+    var info = salesAnalyticsService.getSalesSummary(startDate, endDate, serviceContext);
+    return ApiResponse.ok(analyticsMapper.toResponse(info));
   }
 
   /** 고객별 매출 */
@@ -51,7 +55,9 @@ public class SalesAnalyticsController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesAnalyticsService.getSalesByCustomer(startDate, endDate, context));
+    var serviceContext = analyticsMapper.toServiceContext(context);
+    var info = salesAnalyticsService.getSalesByCustomer(startDate, endDate, serviceContext);
+    return ApiResponse.ok(analyticsMapper.toResponse(info));
   }
 
   /** 제품별 매출 */
@@ -61,7 +67,9 @@ public class SalesAnalyticsController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesAnalyticsService.getSalesByProduct(startDate, endDate, context));
+    var serviceContext = analyticsMapper.toServiceContext(context);
+    var info = salesAnalyticsService.getSalesByProduct(startDate, endDate, serviceContext);
+    return ApiResponse.ok(analyticsMapper.toResponse(info));
   }
 
   /** 카테고리별 매출 */
@@ -71,7 +79,9 @@ public class SalesAnalyticsController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesAnalyticsService.getSalesByCategory(startDate, endDate, context));
+    var serviceContext = analyticsMapper.toServiceContext(context);
+    var info = salesAnalyticsService.getSalesByCategory(startDate, endDate, serviceContext);
+    return ApiResponse.ok(analyticsMapper.toResponse(info));
   }
 
   /** 매출 추이 */
@@ -82,8 +92,9 @@ public class SalesAnalyticsController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @RequestParam(defaultValue = "DAILY") String granularity,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        salesAnalyticsService.getSalesTrend(startDate, endDate, granularity, context));
+    var serviceContext = analyticsMapper.toServiceContext(context);
+    var info = salesAnalyticsService.getSalesTrend(startDate, endDate, granularity, serviceContext);
+    return ApiResponse.ok(analyticsMapper.toResponse(info));
   }
 
   /** 수익 인식 분석 */
@@ -93,6 +104,8 @@ public class SalesAnalyticsController {
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
       @Context RequestContext context) {
-    return ApiResponse.ok(salesAnalyticsService.getRevenueRecognition(startDate, endDate, context));
+    var serviceContext = analyticsMapper.toServiceContext(context);
+    var info = salesAnalyticsService.getRevenueRecognition(startDate, endDate, serviceContext);
+    return ApiResponse.ok(analyticsMapper.toResponse(info));
   }
 }

@@ -13,12 +13,13 @@ import me.daejeong.andromeda.api.dto.request.purchase.UpdatePurchaseOrderRequest
 import me.daejeong.andromeda.api.dto.response.inbound.InboundReceiptResponse;
 import me.daejeong.andromeda.api.dto.response.purchase.PurchaseOrderResponse;
 import me.daejeong.andromeda.api.dto.search.PurchaseOrderSearchCriteria;
-import me.daejeong.andromeda.api.service.purchase.PurchaseOrderService;
+import me.daejeong.andromeda.api.mapper.purchase.PurchaseMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.purchase.PurchaseOrderService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,6 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PurchaseOrderController {
 
   private final PurchaseOrderService purchaseOrderService;
+  private final PurchaseMapper purchaseMapper;
 
   /** 발주서 목록 조회 */
   @ApiDocs(PurchaseOrderDocs.GetPurchaseOrders.class)
@@ -49,7 +51,11 @@ public class PurchaseOrderController {
       @ModelAttribute PurchaseOrderSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.getPurchaseOrders(criteria, page, context));
+    var condition = purchaseMapper.toCondition(criteria);
+    var pageRequest = purchaseMapper.toPageRequest(page);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.getPurchaseOrders(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toPurchaseOrderResponseList(result));
   }
 
   /** 발주서 상세 조회 */
@@ -57,7 +63,9 @@ public class PurchaseOrderController {
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> getPurchaseOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.getPurchaseOrder(id, context));
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.getPurchaseOrder(id, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 생성 */
@@ -65,7 +73,10 @@ public class PurchaseOrderController {
   @PostMapping
   public ResponseEntity<ApiBody<PurchaseOrderResponse>> createPurchaseOrder(
       @RequestBody @Valid CreatePurchaseOrderRequest request, @Context RequestContext context) {
-    return ApiResponse.created(purchaseOrderService.createPurchaseOrder(request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.createPurchaseOrder(command, serviceContext);
+    return ApiResponse.created(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 수정 (PENDING 상태만) */
@@ -75,7 +86,10 @@ public class PurchaseOrderController {
       @PathVariable Long id,
       @RequestBody @Valid UpdatePurchaseOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.updatePurchaseOrder(id, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.updatePurchaseOrder(id, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 삭제 (PENDING 상태만) */
@@ -83,7 +97,8 @@ public class PurchaseOrderController {
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deletePurchaseOrder(
       @PathVariable Long id, @Context RequestContext context) {
-    purchaseOrderService.deletePurchaseOrder(id, context);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    purchaseOrderService.deletePurchaseOrder(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -94,7 +109,10 @@ public class PurchaseOrderController {
       @PathVariable Long id,
       @RequestBody @Valid ApprovePurchaseOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.approvePurchaseOrder(id, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.approvePurchaseOrder(id, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 반려 (액션) */
@@ -104,7 +122,10 @@ public class PurchaseOrderController {
       @PathVariable Long id,
       @RequestBody @Valid RejectPurchaseOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.rejectPurchaseOrder(id, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.rejectPurchaseOrder(id, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주서 취소 (액션) */
@@ -114,7 +135,10 @@ public class PurchaseOrderController {
       @PathVariable Long id,
       @RequestBody @Valid CancelPurchaseOrderRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.cancelPurchaseOrder(id, request, context));
+    var command = purchaseMapper.toCommand(request);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.cancelPurchaseOrder(id, command, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toResponse(result));
   }
 
   /** 발주서별 입고 목록 조회 */
@@ -124,6 +148,9 @@ public class PurchaseOrderController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(purchaseOrderService.getInboundReceipts(id, page, context));
+    var pageRequest = purchaseMapper.toPageRequest(page);
+    var serviceContext = purchaseMapper.toServiceContext(context);
+    var result = purchaseOrderService.getInboundReceipts(id, pageRequest, serviceContext);
+    return ApiResponse.ok(purchaseMapper.toInboundReceiptResponseList(result));
   }
 }

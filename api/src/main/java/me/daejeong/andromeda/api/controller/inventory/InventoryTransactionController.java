@@ -6,12 +6,13 @@ import me.daejeong.andromeda.api.docs.ApiDocs;
 import me.daejeong.andromeda.api.docs.inventory.InventoryTransactionDocs;
 import me.daejeong.andromeda.api.dto.response.inventory.InventoryTransactionResponse;
 import me.daejeong.andromeda.api.dto.search.InventoryTransactionSearchCriteria;
-import me.daejeong.andromeda.api.service.inventory.InventoryTransactionService;
+import me.daejeong.andromeda.api.mapper.inventory.InventoryMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.inventory.InventoryTransactionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -42,6 +43,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class InventoryTransactionController {
 
   private final InventoryTransactionService inventoryTransactionService;
+  private final InventoryMapper inventoryMapper;
 
   /**
    * 재고 거래 이력 목록 조회
@@ -57,7 +59,12 @@ public class InventoryTransactionController {
       @ModelAttribute InventoryTransactionSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(inventoryTransactionService.getTransactions(criteria, page, context));
+    var condition = inventoryMapper.toCondition(criteria);
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result =
+        inventoryTransactionService.getTransactions(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryTransactionResponseList(result));
   }
 
   /**
@@ -71,7 +78,9 @@ public class InventoryTransactionController {
   @GetMapping("/{transactionId}")
   public ResponseEntity<ApiBody<InventoryTransactionResponse>> getTransaction(
       @PathVariable Long transactionId, @Context RequestContext context) {
-    return ApiResponse.ok(inventoryTransactionService.getTransaction(transactionId, context));
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result = inventoryTransactionService.getTransaction(transactionId, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toResponse(result));
   }
 
   /**
@@ -90,9 +99,12 @@ public class InventoryTransactionController {
       @RequestParam Long referenceId,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result =
         inventoryTransactionService.getTransactionsByReference(
-            referenceType, referenceId, page, context));
+            referenceType, referenceId, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryTransactionResponseList(result));
   }
 
   /**
@@ -109,8 +121,12 @@ public class InventoryTransactionController {
       @PathVariable Long productId,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        inventoryTransactionService.getTransactionsByProduct(productId, page, context));
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result =
+        inventoryTransactionService.getTransactionsByProduct(
+            productId, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryTransactionResponseList(result));
   }
 
   /**
@@ -127,7 +143,11 @@ public class InventoryTransactionController {
       @PathVariable Long lotId,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(inventoryTransactionService.getTransactionsByLot(lotId, page, context));
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result =
+        inventoryTransactionService.getTransactionsByLot(lotId, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryTransactionResponseList(result));
   }
 
   /**
@@ -144,7 +164,11 @@ public class InventoryTransactionController {
       @PathVariable Long locationId,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        inventoryTransactionService.getTransactionsByLocation(locationId, page, context));
+    var pageRequest = inventoryMapper.toPageRequest(page);
+    var serviceContext = inventoryMapper.toServiceContext(context);
+    var result =
+        inventoryTransactionService.getTransactionsByLocation(
+            locationId, pageRequest, serviceContext);
+    return ApiResponse.ok(inventoryMapper.toInventoryTransactionResponseList(result));
   }
 }

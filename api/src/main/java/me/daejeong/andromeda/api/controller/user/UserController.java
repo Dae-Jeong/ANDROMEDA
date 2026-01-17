@@ -13,12 +13,13 @@ import me.daejeong.andromeda.api.dto.request.user.UpdateUserRequest;
 import me.daejeong.andromeda.api.dto.response.user.AuditLogResponse;
 import me.daejeong.andromeda.api.dto.response.user.UserResponse;
 import me.daejeong.andromeda.api.dto.search.UserSearchCriteria;
-import me.daejeong.andromeda.api.service.user.UserService;
+import me.daejeong.andromeda.api.mapper.user.UserMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.user.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class UserController {
 
   private final UserService userService;
+  private final UserMapper userMapper;
 
   @ApiDocs(UserDocs.GetUsers.class)
   @GetMapping
@@ -45,21 +47,30 @@ public class UserController {
       @ModelAttribute UserSearchCriteria criteria,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(userService.getUsers(criteria, page, context));
+    var condition = userMapper.toCondition(criteria);
+    var pageRequest = userMapper.toPageRequest(page);
+    var serviceContext = userMapper.toServiceContext(context);
+    var users = userService.getUsers(condition, pageRequest, serviceContext);
+    return ApiResponse.ok(userMapper.toUserResponseList(users));
   }
 
   @ApiDocs(UserDocs.GetUser.class)
   @GetMapping("/{id}")
   public ResponseEntity<ApiBody<UserResponse>> getUser(
       @PathVariable Long id, @Context RequestContext context) {
-    return ApiResponse.ok(userService.getUser(id, context));
+    var serviceContext = userMapper.toServiceContext(context);
+    var user = userService.getUser(id, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(user));
   }
 
   @ApiDocs(UserDocs.CreateUser.class)
   @PostMapping
   public ResponseEntity<ApiBody<UserResponse>> createUser(
       @RequestBody @Valid CreateUserRequest request, @Context RequestContext context) {
-    return ApiResponse.created(userService.createUser(request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var user = userService.createUser(command, serviceContext);
+    return ApiResponse.created(userMapper.toResponse(user));
   }
 
   @ApiDocs(UserDocs.UpdateUser.class)
@@ -68,13 +79,17 @@ public class UserController {
       @PathVariable Long id,
       @RequestBody @Valid UpdateUserRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(userService.updateUser(id, request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var user = userService.updateUser(id, command, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(user));
   }
 
   @ApiDocs(UserDocs.DeleteUser.class)
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteUser(@PathVariable Long id, @Context RequestContext context) {
-    userService.deleteUser(id, context);
+    var serviceContext = userMapper.toServiceContext(context);
+    userService.deleteUser(id, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -84,7 +99,9 @@ public class UserController {
       @PathVariable Long id,
       @RequestBody @Valid ChangePasswordRequest request,
       @Context RequestContext context) {
-    userService.changePassword(id, request, context);
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    userService.changePassword(id, command, serviceContext);
     return ApiResponse.ok(null);
   }
 
@@ -94,7 +111,10 @@ public class UserController {
       @PathVariable Long id,
       @RequestBody @Valid ChangeRoleRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(userService.changeRole(id, request, context));
+    var command = userMapper.toCommand(request);
+    var serviceContext = userMapper.toServiceContext(context);
+    var user = userService.changeRole(id, command, serviceContext);
+    return ApiResponse.ok(userMapper.toResponse(user));
   }
 
   // TODO: @ApiDocs 추가 필요
@@ -103,6 +123,9 @@ public class UserController {
       @PathVariable Long id,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(userService.getAuditLogs(id, page, context));
+    var pageRequest = userMapper.toPageRequest(page);
+    var serviceContext = userMapper.toServiceContext(context);
+    var auditLogs = userService.getAuditLogs(id, pageRequest, serviceContext);
+    return ApiResponse.ok(userMapper.toAuditLogResponseList(auditLogs));
   }
 }

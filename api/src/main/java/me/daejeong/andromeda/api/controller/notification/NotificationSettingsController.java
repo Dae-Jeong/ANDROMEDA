@@ -11,11 +11,12 @@ import me.daejeong.andromeda.api.dto.request.notification.UpdateNotificationTemp
 import me.daejeong.andromeda.api.dto.response.notification.NotificationSettingsResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationTemplateResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationTypeResponse;
-import me.daejeong.andromeda.api.service.notification.NotificationSettingsService;
+import me.daejeong.andromeda.api.mapper.notification.NotificationMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.notification.NotificationSettingsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,13 +39,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class NotificationSettingsController {
 
   private final NotificationSettingsService notificationSettingsService;
+  private final NotificationMapper notificationMapper;
 
   /** 알림 설정 조회 */
   @ApiDocs(NotificationSettingsDocs.GetNotificationSettings.class)
   @GetMapping
   public ResponseEntity<ApiBody<NotificationSettingsResponse>> getNotificationSettings(
       @Context RequestContext context) {
-    return ApiResponse.ok(notificationSettingsService.getNotificationSettings(context));
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationSettingsService.getNotificationSettings(serviceContext);
+    return ApiResponse.ok(notificationMapper.toResponse(result));
   }
 
   /** 알림 설정 전체 교체 */
@@ -53,7 +57,10 @@ public class NotificationSettingsController {
   public ResponseEntity<ApiBody<NotificationSettingsResponse>> updateNotificationSettings(
       @RequestBody @Valid UpdateNotificationSettingsRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(notificationSettingsService.updateNotificationSettings(request, context));
+    var command = notificationMapper.toCommand(request);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationSettingsService.updateNotificationSettings(command, serviceContext);
+    return ApiResponse.ok(notificationMapper.toResponse(result));
   }
 
   /** 알림 타입 목록 조회 */
@@ -61,7 +68,9 @@ public class NotificationSettingsController {
   @GetMapping("/types")
   public ResponseEntity<ApiBody<List<NotificationTypeResponse>>> getNotificationTypes(
       @Context RequestContext context) {
-    return ApiResponse.ok(notificationSettingsService.getNotificationTypes(context));
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationSettingsService.getNotificationTypes(serviceContext);
+    return ApiResponse.ok(notificationMapper.toNotificationTypeResponseList(result));
   }
 
   /** 알림 템플릿 목록 조회 */
@@ -69,7 +78,9 @@ public class NotificationSettingsController {
   @GetMapping("/templates")
   public ResponseEntity<ApiBody<List<NotificationTemplateResponse>>> getNotificationTemplates(
       @Context RequestContext context) {
-    return ApiResponse.ok(notificationSettingsService.getNotificationTemplates(context));
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationSettingsService.getNotificationTemplates(serviceContext);
+    return ApiResponse.ok(notificationMapper.toNotificationTemplateResponseList(result));
   }
 
   /** 알림 템플릿 생성 */
@@ -78,8 +89,10 @@ public class NotificationSettingsController {
   public ResponseEntity<ApiBody<NotificationTemplateResponse>> createNotificationTemplate(
       @RequestBody @Valid CreateNotificationTemplateRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(
-        notificationSettingsService.createNotificationTemplate(request, context));
+    var command = notificationMapper.toCommand(request);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result = notificationSettingsService.createNotificationTemplate(command, serviceContext);
+    return ApiResponse.created(notificationMapper.toResponse(result));
   }
 
   /** 알림 템플릿 수정 */
@@ -89,8 +102,11 @@ public class NotificationSettingsController {
       @PathVariable Long templateId,
       @RequestBody @Valid UpdateNotificationTemplateRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        notificationSettingsService.updateNotificationTemplate(templateId, request, context));
+    var command = notificationMapper.toCommand(request);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    var result =
+        notificationSettingsService.updateNotificationTemplate(templateId, command, serviceContext);
+    return ApiResponse.ok(notificationMapper.toResponse(result));
   }
 
   /** 알림 템플릿 삭제 */
@@ -98,7 +114,8 @@ public class NotificationSettingsController {
   @DeleteMapping("/templates/{templateId}")
   public ResponseEntity<Void> deleteNotificationTemplate(
       @PathVariable Long templateId, @Context RequestContext context) {
-    notificationSettingsService.deleteNotificationTemplate(templateId, context);
+    var serviceContext = notificationMapper.toServiceContext(context);
+    notificationSettingsService.deleteNotificationTemplate(templateId, serviceContext);
     return ApiResponse.noContent();
   }
 }

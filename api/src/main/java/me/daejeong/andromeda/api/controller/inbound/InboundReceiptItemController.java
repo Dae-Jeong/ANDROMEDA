@@ -9,11 +9,12 @@ import me.daejeong.andromeda.api.dto.request.inbound.CreateInboundReceiptItemReq
 import me.daejeong.andromeda.api.dto.request.inbound.InspectInboundReceiptItemRequest;
 import me.daejeong.andromeda.api.dto.request.inbound.UpdateInboundReceiptItemRequest;
 import me.daejeong.andromeda.api.dto.response.inbound.InboundReceiptItemResponse;
-import me.daejeong.andromeda.api.service.inbound.InboundReceiptItemService;
+import me.daejeong.andromeda.api.mapper.inbound.InboundMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.inbound.InboundReceiptItemService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,13 +36,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class InboundReceiptItemController {
 
   private final InboundReceiptItemService inboundReceiptItemService;
+  private final InboundMapper inboundMapper;
 
   /** 입고 품목 목록 조회 */
   @ApiDocs(InboundReceiptItemDocs.GetInboundReceiptItems.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<InboundReceiptItemResponse>>> getInboundReceiptItems(
       @PathVariable Long receiptId, @Context RequestContext context) {
-    return ApiResponse.ok(inboundReceiptItemService.getInboundReceiptItems(receiptId, context));
+    var serviceContext = inboundMapper.toServiceContext(context);
+    var result = inboundReceiptItemService.getInboundReceiptItems(receiptId, serviceContext);
+    return ApiResponse.ok(inboundMapper.toInboundReceiptItemResponseList(result));
   }
 
   /** 입고 품목 추가 */
@@ -51,8 +55,11 @@ public class InboundReceiptItemController {
       @PathVariable Long receiptId,
       @RequestBody @Valid CreateInboundReceiptItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(
-        inboundReceiptItemService.addInboundReceiptItem(receiptId, request, context));
+    var command = inboundMapper.toCommand(request);
+    var serviceContext = inboundMapper.toServiceContext(context);
+    var result =
+        inboundReceiptItemService.addInboundReceiptItem(receiptId, command, serviceContext);
+    return ApiResponse.created(inboundMapper.toResponse(result));
   }
 
   /** 입고 품목 수정 */
@@ -63,8 +70,12 @@ public class InboundReceiptItemController {
       @PathVariable Long itemId,
       @RequestBody @Valid UpdateInboundReceiptItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        inboundReceiptItemService.updateInboundReceiptItem(receiptId, itemId, request, context));
+    var command = inboundMapper.toCommand(request);
+    var serviceContext = inboundMapper.toServiceContext(context);
+    var result =
+        inboundReceiptItemService.updateInboundReceiptItem(
+            receiptId, itemId, command, serviceContext);
+    return ApiResponse.ok(inboundMapper.toResponse(result));
   }
 
   /** 입고 품목 삭제 */
@@ -72,7 +83,8 @@ public class InboundReceiptItemController {
   @DeleteMapping("/{itemId}")
   public ResponseEntity<Void> deleteInboundReceiptItem(
       @PathVariable Long receiptId, @PathVariable Long itemId, @Context RequestContext context) {
-    inboundReceiptItemService.deleteInboundReceiptItem(receiptId, itemId, context);
+    var serviceContext = inboundMapper.toServiceContext(context);
+    inboundReceiptItemService.deleteInboundReceiptItem(receiptId, itemId, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -84,7 +96,11 @@ public class InboundReceiptItemController {
       @PathVariable Long itemId,
       @RequestBody @Valid InspectInboundReceiptItemRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        inboundReceiptItemService.inspectInboundReceiptItem(receiptId, itemId, request, context));
+    var command = inboundMapper.toCommand(request);
+    var serviceContext = inboundMapper.toServiceContext(context);
+    var result =
+        inboundReceiptItemService.inspectInboundReceiptItem(
+            receiptId, itemId, command, serviceContext);
+    return ApiResponse.ok(inboundMapper.toResponse(result));
   }
 }

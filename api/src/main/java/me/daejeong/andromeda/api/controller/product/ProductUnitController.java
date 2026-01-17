@@ -10,12 +10,13 @@ import me.daejeong.andromeda.api.dto.request.product.CreateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitResponse;
-import me.daejeong.andromeda.api.service.product.ProductUnitService;
+import me.daejeong.andromeda.api.mapper.product.ProductMapper;
 import me.daejeong.andromeda.api.support.Context;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 import me.daejeong.andromeda.api.support.response.ApiResponse;
 import me.daejeong.andromeda.common.response.ApiBody;
+import me.daejeong.andromeda.common.service.product.ProductUnitService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,12 +40,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductUnitController {
 
   private final ProductUnitService productUnitService;
+  private final ProductMapper productMapper;
 
   @ApiDocs(ProductUnitDocs.GetProductUnits.class)
   @GetMapping
   public ResponseEntity<ApiBody<List<ProductUnitResponse>>> getProductUnits(
       @PathVariable Long productId, @Context RequestContext context) {
-    return ApiResponse.ok(productUnitService.getProductUnits(productId, context));
+    var result = productUnitService.getProductUnits(productId);
+    return ApiResponse.ok(productMapper.toProductUnitResponseList(result));
   }
 
   @ApiDocs(ProductUnitDocs.AddProductUnit.class)
@@ -53,7 +56,10 @@ public class ProductUnitController {
       @PathVariable Long productId,
       @RequestBody @Valid CreateProductUnitRequest request,
       @Context RequestContext context) {
-    return ApiResponse.created(productUnitService.addProductUnit(productId, request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = productUnitService.addProductUnit(productId, command, serviceContext);
+    return ApiResponse.created(productMapper.toResponse(result));
   }
 
   @ApiDocs(ProductUnitDocs.UpdateProductUnit.class)
@@ -63,8 +69,10 @@ public class ProductUnitController {
       @PathVariable String unitCode,
       @RequestBody @Valid UpdateProductUnitRequest request,
       @Context RequestContext context) {
-    return ApiResponse.ok(
-        productUnitService.updateProductUnit(productId, unitCode, request, context));
+    var command = productMapper.toCommand(request);
+    var serviceContext = productMapper.toServiceContext(context);
+    var result = productUnitService.updateProductUnit(productId, unitCode, command, serviceContext);
+    return ApiResponse.ok(productMapper.toResponse(result));
   }
 
   @ApiDocs(ProductUnitDocs.DeleteProductUnit.class)
@@ -73,7 +81,8 @@ public class ProductUnitController {
       @PathVariable Long productId,
       @PathVariable String unitCode,
       @Context RequestContext context) {
-    productUnitService.deleteProductUnit(productId, unitCode, context);
+    var serviceContext = productMapper.toServiceContext(context);
+    productUnitService.deleteProductUnit(productId, unitCode, serviceContext);
     return ApiResponse.noContent();
   }
 
@@ -83,6 +92,8 @@ public class ProductUnitController {
       @PathVariable Long productId,
       @ModelAttribute CursorPageRequest page,
       @Context RequestContext context) {
-    return ApiResponse.ok(productUnitService.getUnitHistory(productId, page, context));
+    var pageRequest = productMapper.toPageRequest(page);
+    var result = productUnitService.getUnitHistory(productId, pageRequest);
+    return ApiResponse.ok(productMapper.toProductUnitHistoryResponseList(result));
   }
 }
