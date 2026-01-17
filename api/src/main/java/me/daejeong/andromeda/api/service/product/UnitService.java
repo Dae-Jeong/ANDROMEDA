@@ -24,4 +24,7 @@ public interface UnitService {
 
   /** 단위 삭제 */
   void deleteUnit(String unitCode, RequestContext context);
+
+  /** 전체 단위 조회 (페이징 없음, 드롭다운용) */
+  List<UnitResponse> getAllUnits(RequestContext context);
 }

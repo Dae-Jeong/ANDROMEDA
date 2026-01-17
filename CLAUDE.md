@@ -244,3 +244,9 @@ public class UserImportDto {
 
 - **Legacy folder**: `docs/legacy/` - Previous design documents with detailed scenarios
 - **Versioning**: Increment on major design changes, keep previous versions for reference
+
+## Testing
+
+Refer to `docs/test.md` when writing tests.
+
+- **Test Convention**: `docs/test.md` - Test principles, type classification, package structure, naming conventions, pattern examples

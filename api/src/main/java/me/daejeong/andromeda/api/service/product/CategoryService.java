@@ -34,4 +34,10 @@ public interface CategoryService {
   /** 카테고리별 상품 조회 */
   List<ProductResponse> getCategoryProducts(
       Long id, CursorPageRequest page, RequestContext context);
+
+  /** 카테고리 전체 계층 트리 조회 */
+  List<CategoryResponse> getCategoryTree(RequestContext context);
+
+  /** 카테고리 위치 이동 */
+  CategoryResponse moveCategory(Long id, Long newParentId, RequestContext context);
 }

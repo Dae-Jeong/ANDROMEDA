@@ -1,10 +1,12 @@
 package me.daejeong.andromeda.api.service.product;
 
+import java.math.BigDecimal;
 import java.util.List;
 import me.daejeong.andromeda.api.dto.request.product.CreateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.request.product.UpdateProductUnitRequest;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitHistoryResponse;
 import me.daejeong.andromeda.api.dto.response.product.ProductUnitResponse;
+import me.daejeong.andromeda.api.dto.response.product.UnitConversionResponse;
 import me.daejeong.andromeda.api.support.CursorPageRequest;
 import me.daejeong.andromeda.api.support.RequestContext;
 
@@ -28,4 +30,12 @@ public interface ProductUnitService {
   /** 상품 단위 변경 이력 조회 */
   List<ProductUnitHistoryResponse> getUnitHistory(
       Long productId, CursorPageRequest page, RequestContext context);
+
+  /** 단위 변환 계산 */
+  UnitConversionResponse convertUnit(
+      Long productId,
+      String fromUnitCode,
+      String toUnitCode,
+      BigDecimal quantity,
+      RequestContext context);
 }

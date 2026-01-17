@@ -25,6 +25,9 @@ public interface NotificationSettingsService {
   /** 알림 템플릿 목록 조회 */
   List<NotificationTemplateResponse> getNotificationTemplates(RequestContext context);
 
+  /** 알림 템플릿 상세 조회 */
+  NotificationTemplateResponse getNotificationTemplate(Long templateId, RequestContext context);
+
   /** 알림 템플릿 생성 */
   NotificationTemplateResponse createNotificationTemplate(
       CreateNotificationTemplateRequest request, RequestContext context);

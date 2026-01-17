@@ -118,4 +118,11 @@ public class MockPermissionService implements PermissionService {
             .category("SETTINGS")
             .build());
   }
+
+  @Override
+  public List<PermissionResponse> getPermissionsByDomain(String domain, RequestContext context) {
+    return getPermissions(context).stream()
+        .filter(p -> domain.equalsIgnoreCase(p.category()))
+        .toList();
+  }
 }

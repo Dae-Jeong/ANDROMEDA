@@ -34,4 +34,7 @@ public interface DepartmentService {
 
   /** 부서 소속 사용자 조회 */
   List<UserResponse> getDepartmentUsers(Long id, CursorPageRequest page, RequestContext context);
+
+  /** 부서 전체 계층 트리 조회 */
+  List<DepartmentResponse> getDepartmentTree(RequestContext context);
 }

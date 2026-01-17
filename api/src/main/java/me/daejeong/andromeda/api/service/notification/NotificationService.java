@@ -1,6 +1,7 @@
 package me.daejeong.andromeda.api.service.notification;
 
 import java.util.List;
+import me.daejeong.andromeda.api.dto.request.notification.CreateNotificationRequest;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationCountResponse;
 import me.daejeong.andromeda.api.dto.response.notification.NotificationResponse;
 import me.daejeong.andromeda.api.dto.search.NotificationSearchCriteria;
@@ -28,4 +29,15 @@ public interface NotificationService {
 
   /** 알림 삭제 */
   void deleteNotification(Long id, RequestContext context);
+
+  // ==================== 내부 호출용 메서드 ====================
+
+  /** 알림 생성 (내부 호출용 - 시스템 이벤트 발생 시) */
+  NotificationResponse createNotification(CreateNotificationRequest request);
+
+  /** 재고 부족 알림 발송 (배치/이벤트용) */
+  void sendLowStockNotification(Long productId, Long locationId, Long stockLevelId);
+
+  /** 발주서 승인 대기 알림 발송 (배치/이벤트용) */
+  void sendPurchaseOrderPendingNotification(Long purchaseOrderId);
 }

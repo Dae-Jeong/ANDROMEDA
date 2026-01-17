@@ -136,4 +136,9 @@ public class MockUnitService implements UnitService {
   public void deleteUnit(String unitCode, RequestContext context) {
     units.remove(unitCode);
   }
+
+  @Override
+  public List<UnitResponse> getAllUnits(RequestContext context) {
+    return new ArrayList<>(units.values());
+  }
 }

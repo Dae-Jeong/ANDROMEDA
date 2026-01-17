@@ -9,4 +9,7 @@ public interface PermissionService {
 
   /** 권한 목록 조회 */
   List<PermissionResponse> getPermissions(RequestContext context);
+
+  /** 도메인별 권한 조회 */
+  List<PermissionResponse> getPermissionsByDomain(String domain, RequestContext context);
 }
