@@ -11,8 +11,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
   /** 삭제되지 않은 사용자 조회 */
   Optional<User> findByIdAndDeletedAtIsNull(Long id);
 
+  /** 로그인 ID로 조회 */
+  Optional<User> findByLoginId(String loginId);
+
   /** 사용자명으로 조회 */
   Optional<User> findByUsername(String username);
+
+  /** 로그인 ID 존재 여부 확인 */
+  boolean existsByLoginId(String loginId);
 
   /** 사용자명 존재 여부 확인 */
   boolean existsByUsername(String username);

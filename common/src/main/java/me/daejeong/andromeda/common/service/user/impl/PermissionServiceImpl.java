@@ -2,6 +2,7 @@ package me.daejeong.andromeda.common.service.user.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.user.Permission;
 import me.daejeong.andromeda.common.dto.user.PermissionInfo;
 import me.daejeong.andromeda.common.repository.user.PermissionRepository;
 import me.daejeong.andromeda.common.service.user.PermissionService;
@@ -19,11 +20,20 @@ public class PermissionServiceImpl implements PermissionService {
 
   @Override
   public List<PermissionInfo> getPermissions(ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return permissionRepository.findAll().stream().map(this::toInfo).toList();
   }
 
   @Override
   public List<PermissionInfo> getPermissionsByDomain(String domain, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return permissionRepository.findByCategory(domain).stream().map(this::toInfo).toList();
+  }
+
+  private PermissionInfo toInfo(Permission permission) {
+    return PermissionInfo.builder()
+        .code(permission.getCode())
+        .name(permission.getName())
+        .description(permission.getDescription())
+        .category(permission.getCategory())
+        .build();
   }
 }

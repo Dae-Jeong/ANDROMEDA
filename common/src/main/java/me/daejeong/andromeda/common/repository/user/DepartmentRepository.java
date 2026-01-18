@@ -15,11 +15,11 @@ public interface DepartmentRepository extends JpaRepository<Department, Long> {
   boolean existsByCode(String code);
 
   /** 상위 부서 ID로 하위 부서 조회 */
-  List<Department> findByParentId(Long parentId);
+  List<Department> findByParentDepartmentId(Long parentId);
 
   /** 상위 부서가 없는 최상위 부서 조회 */
-  List<Department> findByParentIsNull();
+  List<Department> findByParentDepartmentIsNull();
 
   /** 하위 부서 존재 여부 확인 */
-  boolean existsByParentId(Long parentId);
+  boolean existsByParentDepartmentId(Long parentId);
 }
