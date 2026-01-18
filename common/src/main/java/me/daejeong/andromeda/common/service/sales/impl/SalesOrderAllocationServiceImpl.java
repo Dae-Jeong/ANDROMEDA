@@ -1,7 +1,9 @@
 package me.daejeong.andromeda.common.service.sales.impl;
 
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.sales.SalesOrderAllocation;
 import me.daejeong.andromeda.common.dto.sales.ReallocateSalesOrderItemCommand;
 import me.daejeong.andromeda.common.dto.sales.SalesOrderAllocationInfo;
 import me.daejeong.andromeda.common.repository.inventory.InventoryRepository;
@@ -24,12 +26,14 @@ public class SalesOrderAllocationServiceImpl implements SalesOrderAllocationServ
 
   @Override
   public List<SalesOrderAllocationInfo> getAllocationsBySalesOrder(Long salesOrderId) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var allocations = salesOrderAllocationRepository.findBySalesOrderIdOrderByFifo(salesOrderId);
+    return allocations.stream().map(this::toInfo).collect(Collectors.toList());
   }
 
   @Override
   public List<SalesOrderAllocationInfo> getAllocationsBySalesOrderItem(Long salesOrderItemId) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var allocations = salesOrderAllocationRepository.findBySalesOrderItemId(salesOrderItemId);
+    return allocations.stream().map(this::toInfo).collect(Collectors.toList());
   }
 
   @Override
@@ -50,5 +54,23 @@ public class SalesOrderAllocationServiceImpl implements SalesOrderAllocationServ
   public List<SalesOrderAllocationInfo> reallocate(
       Long salesOrderItemId, ReallocateSalesOrderItemCommand command, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  private SalesOrderAllocationInfo toInfo(SalesOrderAllocation allocation) {
+    var lot = allocation.getLot();
+    var location = allocation.getLocation();
+
+    return SalesOrderAllocationInfo.builder()
+        .id(allocation.getId())
+        .salesOrderItemId(allocation.getSalesOrderItem().getId())
+        .lotId(lot.getId())
+        .lotNumber(lot.getLotNumber())
+        .manufactureDate(lot.getManufactureDate())
+        .expirationDate(lot.getExpirationDate())
+        .allocatedQuantity(allocation.getAllocatedQuantity())
+        .locationId(location.getId())
+        .locationCode(location.getCode())
+        .picked(allocation.getPicked())
+        .build();
   }
 }

@@ -48,6 +48,17 @@ public class SalesOrderFixture {
   /** 판매 주문 수정 커맨드 */
   public static UpdateSalesOrderCommand updateSalesOrderCommand() {
     return UpdateSalesOrderCommand.builder()
+        .customerId(1L)
+        .requestedDeliveryDate(LocalDate.now().plusDays(10))
+        .deliveryAddress("서울시 강동구 천호대로 789")
+        .notes("수정된 주문")
+        .build();
+  }
+
+  /** 판매 주문 수정 커맨드 (고객 ID 지정) */
+  public static UpdateSalesOrderCommand updateSalesOrderCommand(Long customerId) {
+    return UpdateSalesOrderCommand.builder()
+        .customerId(customerId)
         .requestedDeliveryDate(LocalDate.now().plusDays(10))
         .deliveryAddress("서울시 강동구 천호대로 789")
         .notes("수정된 주문")
