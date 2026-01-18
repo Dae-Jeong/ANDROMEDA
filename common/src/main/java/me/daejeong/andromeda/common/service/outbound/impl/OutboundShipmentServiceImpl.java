@@ -1,14 +1,19 @@
 package me.daejeong.andromeda.common.service.outbound.impl;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.outbound.OutboundShipment;
 import me.daejeong.andromeda.common.dto.outbound.CompleteOutboundCommand;
 import me.daejeong.andromeda.common.dto.outbound.CreateOutboundShipmentCommand;
 import me.daejeong.andromeda.common.dto.outbound.OutboundShipmentInfo;
 import me.daejeong.andromeda.common.dto.outbound.OutboundShipmentSearchCondition;
 import me.daejeong.andromeda.common.dto.outbound.ShipOutboundCommand;
 import me.daejeong.andromeda.common.dto.outbound.ShipmentTrackingInfo;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.outbound.OutboundShipmentRepository;
+import me.daejeong.andromeda.common.repository.sales.SalesOrderRepository;
 import me.daejeong.andromeda.common.service.outbound.OutboundShipmentService;
 import me.daejeong.andromeda.common.support.PageRequest;
 import me.daejeong.andromeda.common.support.ServiceContext;
@@ -22,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class OutboundShipmentServiceImpl implements OutboundShipmentService {
 
   private final OutboundShipmentRepository outboundShipmentRepository;
+  private final SalesOrderRepository salesOrderRepository;
 
   @Override
   public List<OutboundShipmentInfo> getOutboundShipments(
@@ -31,20 +37,48 @@ public class OutboundShipmentServiceImpl implements OutboundShipmentService {
 
   @Override
   public OutboundShipmentInfo getOutboundShipment(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var outboundShipment =
+        outboundShipmentRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    return toInfo(outboundShipment);
   }
 
   @Override
   @Transactional
   public OutboundShipmentInfo createOutboundShipment(
       CreateOutboundShipmentCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var salesOrder =
+        salesOrderRepository
+            .findById(command.salesOrderId())
+            .orElseThrow(() -> new BusinessException(ErrorCode.SALES_001));
+
+    var shipmentNumber = generateShipmentNumber();
+
+    var outboundShipment =
+        OutboundShipment.builder()
+            .shipmentNumber(shipmentNumber)
+            .salesOrder(salesOrder)
+            .customer(salesOrder.getCustomer())
+            .deliveryAddress(command.deliveryAddress())
+            .notes(command.notes())
+            .createdBy(context.userId())
+            .build();
+
+    var saved = outboundShipmentRepository.save(outboundShipment);
+    return toInfo(saved);
   }
 
   @Override
   @Transactional
   public void deleteOutboundShipment(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var outboundShipment =
+        outboundShipmentRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    outboundShipment.cancel(context.userId());
   }
 
   @Override
@@ -64,5 +98,39 @@ public class OutboundShipmentServiceImpl implements OutboundShipmentService {
   @Override
   public ShipmentTrackingInfo getShipmentTracking(Long id, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  private String generateShipmentNumber() {
+    return "OS-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+  }
+
+  private OutboundShipmentInfo toInfo(OutboundShipment outboundShipment) {
+    var salesOrder = outboundShipment.getSalesOrder();
+    var customer = outboundShipment.getCustomer();
+
+    return OutboundShipmentInfo.builder()
+        .id(outboundShipment.getId())
+        .shipmentNumber(outboundShipment.getShipmentNumber())
+        .salesOrderId(salesOrder.getId())
+        .salesOrderNumber(salesOrder.getOrderNumber())
+        .customerId(customer.getId())
+        .customerCode(customer.getCode())
+        .customerName(customer.getName())
+        .status(outboundShipment.getStatus())
+        .carrier(outboundShipment.getCarrier())
+        .trackingNumber(outboundShipment.getTrackingNumber())
+        .deliveryAddress(outboundShipment.getDeliveryAddress())
+        .notes(outboundShipment.getNotes())
+        .items(List.of())
+        .shippedAt(outboundShipment.getShippedAt())
+        .shippedBy(outboundShipment.getShippedBy())
+        .shippedByName(null)
+        .deliveredAt(outboundShipment.getDeliveredAt())
+        .receivedBy(outboundShipment.getReceivedBy())
+        .createdAt(outboundShipment.getCreatedAt())
+        .createdBy(outboundShipment.getCreatedBy())
+        .updatedAt(outboundShipment.getUpdatedAt())
+        .updatedBy(outboundShipment.getUpdatedBy())
+        .build();
   }
 }

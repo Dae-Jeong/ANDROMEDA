@@ -1,13 +1,18 @@
 package me.daejeong.andromeda.common.service.outbound.impl;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.outbound.PackingTask;
 import me.daejeong.andromeda.common.dto.outbound.AssignPackingTaskCommand;
 import me.daejeong.andromeda.common.dto.outbound.CompletePackingTaskCommand;
 import me.daejeong.andromeda.common.dto.outbound.CreatePackingTaskCommand;
 import me.daejeong.andromeda.common.dto.outbound.PackingTaskInfo;
 import me.daejeong.andromeda.common.dto.outbound.PackingTaskSearchCondition;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.outbound.PackingTaskRepository;
+import me.daejeong.andromeda.common.repository.outbound.PickingTaskRepository;
 import me.daejeong.andromeda.common.service.outbound.PackingTaskService;
 import me.daejeong.andromeda.common.support.PageRequest;
 import me.daejeong.andromeda.common.support.ServiceContext;
@@ -21,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PackingTaskServiceImpl implements PackingTaskService {
 
   private final PackingTaskRepository packingTaskRepository;
+  private final PickingTaskRepository pickingTaskRepository;
 
   @Override
   public List<PackingTaskInfo> getPackingTasks(
@@ -30,14 +36,37 @@ public class PackingTaskServiceImpl implements PackingTaskService {
 
   @Override
   public PackingTaskInfo getPackingTask(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var packingTask =
+        packingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    return toInfo(packingTask);
   }
 
   @Override
   @Transactional
   public PackingTaskInfo createPackingTask(
       CreatePackingTaskCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pickingTask =
+        pickingTaskRepository
+            .findById(command.pickingTaskId())
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    var taskNumber = generateTaskNumber();
+
+    var packingTask =
+        PackingTask.builder()
+            .taskNumber(taskNumber)
+            .pickingTask(pickingTask)
+            .salesOrder(pickingTask.getSalesOrder())
+            .priority(command.priority())
+            .notes(command.notes())
+            .createdBy(context.userId())
+            .build();
+
+    var saved = packingTaskRepository.save(packingTask);
+    return toInfo(saved);
   }
 
   @Override
@@ -63,5 +92,38 @@ public class PackingTaskServiceImpl implements PackingTaskService {
   @Override
   public List<PackingTaskInfo> getMyPackingTasks(PageRequest page, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  private String generateTaskNumber() {
+    return "PK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+  }
+
+  private PackingTaskInfo toInfo(PackingTask packingTask) {
+    var pickingTask = packingTask.getPickingTask();
+    var salesOrder = packingTask.getSalesOrder();
+    var customer = salesOrder.getCustomer();
+    var packer = packingTask.getPacker();
+
+    return PackingTaskInfo.builder()
+        .id(packingTask.getId())
+        .taskNumber(packingTask.getTaskNumber())
+        .pickingTaskId(pickingTask.getId())
+        .pickingTaskNumber(pickingTask.getTaskNumber())
+        .salesOrderId(salesOrder.getId())
+        .salesOrderNumber(salesOrder.getOrderNumber())
+        .customerName(customer.getName())
+        .status(packingTask.getStatus())
+        .priority(packingTask.getPriority())
+        .packerId(packer != null ? packer.getId() : null)
+        .packerName(packer != null ? packer.getName() : null)
+        .boxCount(packingTask.getBoxCount())
+        .totalWeight(packingTask.getTotalWeight())
+        .notes(packingTask.getNotes())
+        .assignedAt(packingTask.getAssignedAt())
+        .startedAt(packingTask.getStartedAt())
+        .completedAt(packingTask.getCompletedAt())
+        .createdAt(packingTask.getCreatedAt())
+        .createdBy(packingTask.getCreatedBy())
+        .build();
   }
 }

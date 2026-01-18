@@ -55,4 +55,10 @@ public class OutboundShipmentItem {
     this.shippedQuantity = shippedQuantity;
     this.notes = notes;
   }
+
+  /** 출고 품목 수정 */
+  public void update(BigDecimal shippedQuantity, String notes) {
+    this.shippedQuantity = shippedQuantity;
+    this.notes = notes;
+  }
 }
