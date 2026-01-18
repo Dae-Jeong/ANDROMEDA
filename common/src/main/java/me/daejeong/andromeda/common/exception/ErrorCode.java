@@ -33,6 +33,13 @@ public enum ErrorCode {
   USER_003(ErrorType.DUPLICATE, 409, "이미 등록된 이메일입니다."),
   USER_004(ErrorType.INVALID_REQUEST, 400, "현재 비밀번호가 일치하지 않습니다."),
   USER_005(ErrorType.INVALID_REQUEST, 400, "새 비밀번호가 기존 비밀번호와 동일합니다."),
+  USER_006(ErrorType.NOT_FOUND, 404, "역할을 찾을 수 없습니다."),
+  USER_007(ErrorType.DUPLICATE, 409, "이미 등록된 역할 코드입니다."),
+  USER_008(ErrorType.INVALID_REQUEST, 400, "해당 역할을 사용하는 사용자가 존재합니다."),
+  USER_009(ErrorType.NOT_FOUND, 404, "부서를 찾을 수 없습니다."),
+  USER_010(ErrorType.DUPLICATE, 409, "이미 등록된 부서 코드입니다."),
+  USER_011(ErrorType.INVALID_REQUEST, 400, "하위 부서가 존재하여 삭제할 수 없습니다."),
+  USER_012(ErrorType.INVALID_REQUEST, 400, "해당 부서에 소속된 사용자가 존재합니다."),
 
   // ===== 제품 (PRODUCT) =====
   PRODUCT_001(ErrorType.NOT_FOUND, 404, "제품을 찾을 수 없습니다."),
@@ -48,12 +55,26 @@ public enum ErrorCode {
   INVENTORY_004(ErrorType.EXPIRED, 422, "유통기한이 만료된 LOT입니다."),
   INVENTORY_005(ErrorType.NOT_FOUND, 404, "로케이션을 찾을 수 없습니다."),
   INVENTORY_006(ErrorType.NOT_FOUND, 404, "창고를 찾을 수 없습니다."),
+  INVENTORY_007(ErrorType.DUPLICATE, 409, "이미 등록된 창고 코드입니다."),
+  INVENTORY_008(ErrorType.INVALID_REQUEST, 422, "활성 로케이션이 있는 창고는 삭제할 수 없습니다."),
+  INVENTORY_009(ErrorType.INVALID_REQUEST, 422, "재고가 있는 창고는 삭제할 수 없습니다."),
+  INVENTORY_010(ErrorType.DUPLICATE, 409, "이미 등록된 로케이션 코드입니다."),
+  INVENTORY_011(ErrorType.INVALID_REQUEST, 422, "재고가 있는 로케이션은 삭제할 수 없습니다."),
+  INVENTORY_012(ErrorType.DUPLICATE, 409, "이미 등록된 LOT 번호입니다."),
+  INVENTORY_013(ErrorType.INVALID_REQUEST, 422, "재고가 있는 LOT는 삭제할 수 없습니다."),
+  INVENTORY_014(ErrorType.NOT_FOUND, 404, "재고를 찾을 수 없습니다."),
+  INVENTORY_015(ErrorType.NOT_FOUND, 404, "재고 거래 이력을 찾을 수 없습니다."),
+  INVENTORY_016(ErrorType.NOT_FOUND, 404, "재고 수준을 찾을 수 없습니다."),
+  INVENTORY_017(ErrorType.DUPLICATE, 409, "이미 등록된 재고 수준입니다."),
 
   // ===== 발주 (PURCHASE) =====
   PURCHASE_001(ErrorType.NOT_FOUND, 404, "발주서를 찾을 수 없습니다."),
   PURCHASE_002(ErrorType.INVALID_TRANSITION, 422, "현재 상태에서는 상태 변경이 불가능합니다."),
   PURCHASE_003(ErrorType.DUPLICATE, 409, "이미 승인된 발주서입니다."),
   PURCHASE_004(ErrorType.INVALID_REQUEST, 422, "발주서 승인이 필요합니다."),
+  PURCHASE_005(ErrorType.NOT_FOUND, 404, "발주 품목을 찾을 수 없습니다."),
+  PURCHASE_006(ErrorType.NOT_FOUND, 404, "발주 제안을 찾을 수 없습니다."),
+  PURCHASE_007(ErrorType.NOT_FOUND, 404, "제품 단위를 찾을 수 없습니다."),
 
   // ===== 입고 (INBOUND) =====
   INBOUND_001(ErrorType.NOT_FOUND, 404, "입고 정보를 찾을 수 없습니다."),
@@ -64,10 +85,24 @@ public enum ErrorCode {
   SALES_002(ErrorType.INVALID_TRANSITION, 422, "현재 상태에서는 상태 변경이 불가능합니다."),
   SALES_003(ErrorType.DUPLICATE, 409, "이미 확정된 주문입니다."),
   SALES_004(ErrorType.INVALID_TRANSITION, 422, "현재 상태에서는 취소할 수 없습니다."),
+  SALES_005(ErrorType.NOT_FOUND, 404, "판매 주문 품목을 찾을 수 없습니다."),
 
   // ===== 출고 (OUTBOUND) =====
   OUTBOUND_001(ErrorType.NOT_FOUND, 404, "출고 정보를 찾을 수 없습니다."),
   OUTBOUND_002(ErrorType.INVALID_REQUEST, 422, "피킹이 완료되지 않았습니다."),
+
+  // ===== 파트너 (PARTNER) =====
+  PARTNER_001(ErrorType.NOT_FOUND, 404, "고객을 찾을 수 없습니다."),
+  PARTNER_002(ErrorType.DUPLICATE, 409, "이미 등록된 고객 코드입니다."),
+  PARTNER_003(ErrorType.NOT_FOUND, 404, "공급사를 찾을 수 없습니다."),
+  PARTNER_004(ErrorType.DUPLICATE, 409, "이미 등록된 공급사 코드입니다."),
+
+  // ===== 알림 (NOTIFICATION) =====
+  NOTIFICATION_001(ErrorType.NOT_FOUND, 404, "알림을 찾을 수 없습니다."),
+  NOTIFICATION_002(ErrorType.ACCESS_DENIED, 403, "알림에 대한 접근 권한이 없습니다."),
+  NOTIFICATION_003(ErrorType.NOT_FOUND, 404, "알림 설정을 찾을 수 없습니다."),
+  NOTIFICATION_004(ErrorType.NOT_FOUND, 404, "알림 템플릿을 찾을 수 없습니다."),
+  NOTIFICATION_005(ErrorType.DUPLICATE, 409, "이미 등록된 알림 템플릿 유형입니다."),
 
   // ===== 시스템 (SYSTEM) =====
   SYSTEM_001(ErrorType.INTERNAL_ERROR, 500, "데이터베이스 오류가 발생했습니다."),
