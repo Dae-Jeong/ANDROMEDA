@@ -124,9 +124,57 @@ public class MockSalesOrderAllocationService implements SalesOrderAllocationServ
   }
 
   @Override
+  public List<SalesOrderAllocationInfo> allocateInventory(
+      Long salesOrderItemId, ServiceContext context) {
+    // Mock: FIFO 방식으로 LOT 할당 시뮬레이션
+    // 실제로는 유통기한 순으로 LOT 조회 후 재고 예약
+
+    // 이미 할당이 있으면 그대로 반환
+    List<SalesOrderAllocationInfo> existing = getAllocationsBySalesOrderItem(salesOrderItemId);
+    if (!existing.isEmpty()) {
+      return existing;
+    }
+
+    // 새 할당 생성 (Mock)
+    Long id = idGenerator.getAndIncrement();
+    SalesOrderAllocationInfo allocation =
+        SalesOrderAllocationInfo.builder()
+            .id(id)
+            .salesOrderItemId(salesOrderItemId)
+            .lotId(100L)
+            .lotNumber("LOT-AUTO-" + String.format("%04d", id))
+            .manufactureDate(LocalDate.now().minusMonths(1))
+            .expirationDate(LocalDate.now().plusYears(1))
+            .allocatedQuantity(new BigDecimal("100"))
+            .locationId(1L)
+            .locationCode("LOC-A-01")
+            .picked(false)
+            .build();
+    allocations.put(id, allocation);
+
+    return List.of(allocation);
+  }
+
+  @Override
+  public void deallocateInventory(Long salesOrderItemId, ServiceContext context) {
+    // Mock: 해당 품목의 모든 할당 해제
+    // 실제로는 피킹 완료 여부 확인 후 InventoryService.releaseReserve() 호출
+
+    List<Long> toRemove =
+        allocations.values().stream()
+            .filter(a -> a.salesOrderItemId().equals(salesOrderItemId))
+            .filter(a -> !Boolean.TRUE.equals(a.picked())) // 피킹 완료된 것은 제외
+            .map(SalesOrderAllocationInfo::id)
+            .toList();
+
+    toRemove.forEach(allocations::remove);
+  }
+
+  @Override
   public List<SalesOrderAllocationInfo> reallocate(
       Long salesOrderItemId, ReallocateSalesOrderItemCommand command, ServiceContext context) {
-    // Mock: 기존 할당 유지, 실제로는 재할당 로직 수행
-    return getAllocationsBySalesOrderItem(salesOrderItemId);
+    // Mock: 기존 할당 해제 후 재할당
+    deallocateInventory(salesOrderItemId, context);
+    return allocateInventory(salesOrderItemId, context);
   }
 }

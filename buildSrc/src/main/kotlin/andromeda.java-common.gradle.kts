@@ -42,10 +42,10 @@ dependencies {
     "testImplementation"("org.springframework.boot:spring-boot-starter-test")
     "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
 
-    // Testcontainers
-    "testImplementation"("org.testcontainers:testcontainers")
-    "testImplementation"("org.testcontainers:junit-jupiter")
-    "testImplementation"("org.testcontainers:postgresql")
+    // Testcontainers (2.x uses testcontainers- prefix)
+    "testImplementation"("org.testcontainers:testcontainers:2.0.3")
+    "testImplementation"("org.testcontainers:testcontainers-junit-jupiter:2.0.3")
+    "testImplementation"("org.testcontainers:testcontainers-postgresql:2.0.3")
 }
 
 // =============================================================================
