@@ -2,11 +2,15 @@ package me.daejeong.andromeda.common.service.inventory.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.inventory.Warehouse;
 import me.daejeong.andromeda.common.dto.inventory.CreateWarehouseCommand;
 import me.daejeong.andromeda.common.dto.inventory.LocationInfo;
 import me.daejeong.andromeda.common.dto.inventory.UpdateWarehouseCommand;
 import me.daejeong.andromeda.common.dto.inventory.WarehouseInfo;
 import me.daejeong.andromeda.common.dto.inventory.WarehouseSearchCondition;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
+import me.daejeong.andromeda.common.repository.inventory.InventoryRepository;
 import me.daejeong.andromeda.common.repository.inventory.LocationRepository;
 import me.daejeong.andromeda.common.repository.inventory.WarehouseRepository;
 import me.daejeong.andromeda.common.service.inventory.WarehouseService;
@@ -23,6 +27,7 @@ public class WarehouseServiceImpl implements WarehouseService {
 
   private final WarehouseRepository warehouseRepository;
   private final LocationRepository locationRepository;
+  private final InventoryRepository inventoryRepository;
 
   @Override
   public List<WarehouseInfo> getWarehouses(
@@ -32,31 +37,88 @@ public class WarehouseServiceImpl implements WarehouseService {
 
   @Override
   public WarehouseInfo getWarehouse(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var warehouse =
+        warehouseRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_006));
+
+    return toInfo(warehouse);
   }
 
   @Override
   @Transactional
   public WarehouseInfo createWarehouse(CreateWarehouseCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 코드 중복 검증
+    if (warehouseRepository.existsByCode(command.code())) {
+      throw new BusinessException(ErrorCode.INVENTORY_007);
+    }
+
+    var warehouse =
+        Warehouse.builder()
+            .code(command.code())
+            .name(command.name())
+            .address(command.address())
+            .description(command.description())
+            .createdBy(context.userId())
+            .build();
+
+    var saved = warehouseRepository.save(warehouse);
+    return toInfo(saved);
   }
 
   @Override
   @Transactional
   public WarehouseInfo updateWarehouse(
       Long id, UpdateWarehouseCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var warehouse =
+        warehouseRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_006));
+
+    warehouse.update(command.name(), command.address(), command.description(), context.userId());
+
+    return toInfo(warehouse);
   }
 
   @Override
   @Transactional
   public void deleteWarehouse(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var warehouse =
+        warehouseRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_006));
+
+    // 활성 로케이션 존재 여부 확인
+    if (locationRepository.existsByWarehouseIdAndActiveTrue(id)) {
+      throw new BusinessException(ErrorCode.INVENTORY_008);
+    }
+
+    // 재고 존재 여부 확인
+    if (inventoryRepository.existsByWarehouseIdAndQuantityGreaterThanZero(id)) {
+      throw new BusinessException(ErrorCode.INVENTORY_009);
+    }
+
+    warehouse.deactivate(context.userId());
   }
 
   @Override
   public List<LocationInfo> getWarehouseLocations(
       Long id, PageRequest page, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  private WarehouseInfo toInfo(Warehouse warehouse) {
+    return WarehouseInfo.builder()
+        .id(warehouse.getId())
+        .code(warehouse.getCode())
+        .name(warehouse.getName())
+        .address(warehouse.getAddress())
+        .description(warehouse.getDescription())
+        .active(warehouse.getActive())
+        .createdAt(warehouse.getCreatedAt())
+        .createdBy(warehouse.getCreatedBy())
+        .updatedAt(warehouse.getUpdatedAt())
+        .updatedBy(warehouse.getUpdatedBy())
+        .build();
   }
 }

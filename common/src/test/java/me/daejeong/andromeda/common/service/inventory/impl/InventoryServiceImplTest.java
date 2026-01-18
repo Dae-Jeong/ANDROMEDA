@@ -1,15 +1,23 @@
 package me.daejeong.andromeda.common.service.inventory.impl;
 
+import static me.daejeong.andromeda.common.fixture.InventoryFixture.*;
+import static me.daejeong.andromeda.common.fixture.LocationFixture.*;
+import static me.daejeong.andromeda.common.fixture.LotFixture.*;
 import static me.daejeong.andromeda.common.fixture.PageRequestFixture.*;
+import static me.daejeong.andromeda.common.fixture.ProductFixture.*;
 import static me.daejeong.andromeda.common.fixture.ServiceContextFixture.*;
+import static me.daejeong.andromeda.common.fixture.WarehouseFixture.*;
 import static org.assertj.core.api.Assertions.*;
+import static org.mockito.BDDMockito.*;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import me.daejeong.andromeda.common.dto.inventory.AdjustInventoryCommand;
 import me.daejeong.andromeda.common.dto.inventory.InventorySearchCondition;
 import me.daejeong.andromeda.common.dto.inventory.MoveInventoryCommand;
 import me.daejeong.andromeda.common.dto.inventory.ReleaseReserveCommand;
 import me.daejeong.andromeda.common.dto.inventory.ReserveInventoryCommand;
+import me.daejeong.andromeda.common.exception.BusinessException;
 import me.daejeong.andromeda.common.repository.inventory.InventoryRepository;
 import me.daejeong.andromeda.common.repository.inventory.InventoryTransactionRepository;
 import me.daejeong.andromeda.common.support.PageRequest;
@@ -21,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("InventoryServiceImpl")
 @ExtendWith(MockitoExtension.class)
@@ -30,6 +39,8 @@ class InventoryServiceImplTest {
 
   @Mock private InventoryRepository inventoryRepository;
   @Mock private InventoryTransactionRepository inventoryTransactionRepository;
+
+  // ==================== getInventory ====================
 
   @Nested
   @DisplayName("getInventory 메서드는")
@@ -54,27 +65,67 @@ class InventoryServiceImplTest {
     }
   }
 
+  // ==================== getInventoryById ====================
+
   @Nested
   @DisplayName("getInventoryById 메서드는")
   class GetInventoryById {
 
-    /**
-     * Given: 재고 ID와 컨텍스트가 주어짐 When: getInventoryById() 호출 Then: UnsupportedOperationException 발생
-     * (미구현)
-     */
-    @Test
-    @DisplayName("호출하면 UnsupportedOperationException이 발생한다 (미구현)")
-    void notImplemented_throwsException() {
-      // given
-      Long inventoryId = 1L;
-      ServiceContext context = adminContext();
+    @Nested
+    @DisplayName("존재하는 재고 ID로 조회하면")
+    class WithExistingId {
 
-      // when & then
-      assertThatThrownBy(() -> inventoryService.getInventoryById(inventoryId, context))
-          .isInstanceOf(UnsupportedOperationException.class)
-          .hasMessage("Not implemented yet");
+      /** Given: ID가 1인 재고가 존재함 When: getInventoryById(1L) 호출 Then: 해당 재고 정보 반환 */
+      @Test
+      @DisplayName("재고 정보를 반환한다")
+      void returnsInventoryInfo() {
+        // given
+        var product = product();
+        ReflectionTestUtils.setField(product, "id", 1L);
+        var warehouse = warehouse();
+        ReflectionTestUtils.setField(warehouse, "id", 1L);
+        var location = location(warehouse);
+        ReflectionTestUtils.setField(location, "id", 1L);
+        var lot = lot(product);
+        ReflectionTestUtils.setField(lot, "id", 1L);
+        var inventory = inventoryWithQuantity(product, lot, location, BigDecimal.valueOf(100));
+        ReflectionTestUtils.setField(inventory, "id", 1L);
+        var context = adminContext();
+
+        given(inventoryRepository.findById(1L)).willReturn(Optional.of(inventory));
+
+        // when
+        var result = inventoryService.getInventoryById(1L, context);
+
+        // then
+        assertThat(result.id()).isEqualTo(1L);
+        assertThat(result.productId()).isEqualTo(1L);
+        assertThat(result.lotId()).isEqualTo(1L);
+        assertThat(result.locationId()).isEqualTo(1L);
+        assertThat(result.quantity()).isEqualByComparingTo(BigDecimal.valueOf(100));
+      }
+    }
+
+    @Nested
+    @DisplayName("존재하지 않는 재고 ID로 조회하면")
+    class WithNonExistingId {
+
+      /** Given: ID가 999인 재고가 존재하지 않음 When: getInventoryById(999L) 호출 Then: BusinessException 발생 */
+      @Test
+      @DisplayName("BusinessException을 던진다")
+      void throwsBusinessException() {
+        // given
+        var context = adminContext();
+        given(inventoryRepository.findById(999L)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(() -> inventoryService.getInventoryById(999L, context))
+            .isInstanceOf(BusinessException.class);
+      }
     }
   }
+
+  // ==================== adjustInventory ====================
 
   @Nested
   @DisplayName("adjustInventory 메서드는")
@@ -103,6 +154,8 @@ class InventoryServiceImplTest {
     }
   }
 
+  // ==================== moveInventory ====================
+
   @Nested
   @DisplayName("moveInventory 메서드는")
   class MoveInventory {
@@ -130,6 +183,8 @@ class InventoryServiceImplTest {
     }
   }
 
+  // ==================== reserveInventory ====================
+
   @Nested
   @DisplayName("reserveInventory 메서드는")
   class ReserveInventory {
@@ -152,6 +207,8 @@ class InventoryServiceImplTest {
           .hasMessage("Not implemented yet");
     }
   }
+
+  // ==================== releaseReserve ====================
 
   @Nested
   @DisplayName("releaseReserve 메서드는")
@@ -176,6 +233,8 @@ class InventoryServiceImplTest {
     }
   }
 
+  // ==================== getAvailableInventory ====================
+
   @Nested
   @DisplayName("getAvailableInventory 메서드는")
   class GetAvailableInventory {
@@ -198,6 +257,8 @@ class InventoryServiceImplTest {
           .hasMessage("Not implemented yet");
     }
   }
+
+  // ==================== getLowStockInventory ====================
 
   @Nested
   @DisplayName("getLowStockInventory 메서드는")

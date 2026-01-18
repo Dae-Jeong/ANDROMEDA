@@ -2,6 +2,7 @@ package me.daejeong.andromeda.common.service.inventory.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.inventory.Inventory;
 import me.daejeong.andromeda.common.dto.inventory.AdjustInventoryCommand;
 import me.daejeong.andromeda.common.dto.inventory.InventoryInfo;
 import me.daejeong.andromeda.common.dto.inventory.InventorySearchCondition;
@@ -9,6 +10,8 @@ import me.daejeong.andromeda.common.dto.inventory.InventoryTransactionInfo;
 import me.daejeong.andromeda.common.dto.inventory.MoveInventoryCommand;
 import me.daejeong.andromeda.common.dto.inventory.ReleaseReserveCommand;
 import me.daejeong.andromeda.common.dto.inventory.ReserveInventoryCommand;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.inventory.InventoryRepository;
 import me.daejeong.andromeda.common.repository.inventory.InventoryTransactionRepository;
 import me.daejeong.andromeda.common.service.inventory.InventoryService;
@@ -34,7 +37,12 @@ public class InventoryServiceImpl implements InventoryService {
 
   @Override
   public InventoryInfo getInventoryById(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var inventory =
+        inventoryRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_014));
+
+    return toInfo(inventory);
   }
 
   @Override
@@ -72,5 +80,31 @@ public class InventoryServiceImpl implements InventoryService {
   @Override
   public List<InventoryInfo> getLowStockInventory(PageRequest page, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  private InventoryInfo toInfo(Inventory inventory) {
+    var product = inventory.getProduct();
+    var lot = inventory.getLot();
+    var location = inventory.getLocation();
+    var warehouse = location.getWarehouse();
+
+    return InventoryInfo.builder()
+        .id(inventory.getId())
+        .productId(product.getId())
+        .productCode(product.getCode())
+        .productName(product.getName())
+        .lotId(lot.getId())
+        .lotNumber(lot.getLotNumber())
+        .locationId(location.getId())
+        .locationCode(location.getCode())
+        .warehouseId(warehouse.getId())
+        .warehouseName(warehouse.getName())
+        .quantity(inventory.getQuantity())
+        .reservedQuantity(inventory.getReservedQuantity())
+        .availableQuantity(inventory.getAvailableQuantity())
+        .baseUnit(product.getBaseUnit() != null ? product.getBaseUnit().getName() : null)
+        .updatedAt(inventory.getUpdatedAt())
+        .updatedBy(inventory.getUpdatedBy())
+        .build();
   }
 }

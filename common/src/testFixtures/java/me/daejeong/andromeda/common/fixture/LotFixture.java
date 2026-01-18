@@ -15,7 +15,7 @@ public class LotFixture {
   public static Lot lot(Product product) {
     return Lot.builder()
         .product(product)
-        .lotNumber("LOT-2024-001")
+        .lotNumber("LOT-20241010-001")
         .manufactureDate(LocalDate.now().minusDays(30))
         .expirationDate(LocalDate.now().plusMonths(6))
         .notes("테스트 LOT")

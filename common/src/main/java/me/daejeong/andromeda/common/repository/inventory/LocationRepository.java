@@ -21,5 +21,5 @@ public interface LocationRepository extends JpaRepository<Location, Long> {
   List<Location> findByWarehouseId(Long warehouseId);
 
   /** 창고의 활성 로케이션 존재 여부 확인 */
-  boolean existsByWarehouseIdAndIsActiveTrue(Long warehouseId);
+  boolean existsByWarehouseIdAndActiveTrue(Long warehouseId);
 }

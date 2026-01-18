@@ -2,8 +2,11 @@ package me.daejeong.andromeda.common.service.inventory.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.inventory.InventoryTransaction;
 import me.daejeong.andromeda.common.dto.inventory.InventoryTransactionInfo;
 import me.daejeong.andromeda.common.dto.inventory.InventoryTransactionSearchCondition;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.inventory.InventoryTransactionRepository;
 import me.daejeong.andromeda.common.service.inventory.InventoryTransactionService;
 import me.daejeong.andromeda.common.support.PageRequest;
@@ -27,7 +30,12 @@ public class InventoryTransactionServiceImpl implements InventoryTransactionServ
 
   @Override
   public InventoryTransactionInfo getTransaction(Long transactionId, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var transaction =
+        inventoryTransactionRepository
+            .findById(transactionId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_015));
+
+    return toInfo(transaction);
   }
 
   @Override
@@ -52,5 +60,31 @@ public class InventoryTransactionServiceImpl implements InventoryTransactionServ
   public List<InventoryTransactionInfo> getTransactionsByLocation(
       Long locationId, PageRequest page, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  private InventoryTransactionInfo toInfo(InventoryTransaction transaction) {
+    var product = transaction.getProduct();
+    var lot = transaction.getLot();
+    var location = transaction.getLocation();
+
+    return InventoryTransactionInfo.builder()
+        .id(transaction.getId())
+        .transactionType(transaction.getTransactionType())
+        .productId(product.getId())
+        .productCode(product.getCode())
+        .productName(product.getName())
+        .lotId(lot != null ? lot.getId() : null)
+        .lotNumber(lot != null ? lot.getLotNumber() : null)
+        .locationId(location != null ? location.getId() : null)
+        .locationCode(location != null ? location.getCode() : null)
+        .quantity(transaction.getQuantityChange())
+        .afterQuantity(transaction.getQuantityAfter())
+        .unit(product.getBaseUnit() != null ? product.getBaseUnit().getName() : null)
+        .referenceType(transaction.getReferenceType())
+        .referenceId(transaction.getReferenceId())
+        .reason(transaction.getReason())
+        .transactedAt(transaction.getTransactionAt())
+        .transactedBy(transaction.getCreatedBy())
+        .build();
   }
 }
