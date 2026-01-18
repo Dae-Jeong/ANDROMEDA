@@ -1,5 +1,6 @@
 package me.daejeong.andromeda.common.fixture;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import me.daejeong.andromeda.common.domain.partner.Supplier;
@@ -7,6 +8,7 @@ import me.daejeong.andromeda.common.domain.purchase.PurchaseOrder;
 import me.daejeong.andromeda.common.dto.purchase.ApprovePurchaseOrderCommand;
 import me.daejeong.andromeda.common.dto.purchase.CancelPurchaseOrderCommand;
 import me.daejeong.andromeda.common.dto.purchase.CreatePurchaseOrderCommand;
+import me.daejeong.andromeda.common.dto.purchase.CreatePurchaseOrderItemCommand;
 import me.daejeong.andromeda.common.dto.purchase.PurchaseOrderSearchCondition;
 import me.daejeong.andromeda.common.dto.purchase.RejectPurchaseOrderCommand;
 import me.daejeong.andromeda.common.dto.purchase.UpdatePurchaseOrderCommand;
@@ -21,6 +23,17 @@ public class PurchaseOrderFixture {
         .supplier(supplier)
         .expectedDeliveryDate(LocalDate.now().plusDays(7))
         .notes("테스트 발주서")
+        .createdBy(1L)
+        .build();
+  }
+
+  /** ID가 설정된 발주서 엔티티 생성 (ReflectionTestUtils 사용 필요) */
+  public static PurchaseOrder purchaseOrderWithId(Supplier supplier, Long id) {
+    return PurchaseOrder.builder()
+        .orderNumber("PO-2024-" + String.format("%03d", id))
+        .supplier(supplier)
+        .expectedDeliveryDate(LocalDate.now().plusDays(7))
+        .notes("테스트 발주서 " + id)
         .createdBy(1L)
         .build();
   }
@@ -45,9 +58,37 @@ public class PurchaseOrderFixture {
         .build();
   }
 
+  /** 품목이 포함된 발주서 생성 커맨드 */
+  public static CreatePurchaseOrderCommand createPurchaseOrderCommandWithItems(Long supplierId) {
+    return CreatePurchaseOrderCommand.builder()
+        .supplierId(supplierId)
+        .expectedDeliveryDate(LocalDate.now().plusDays(14))
+        .items(
+            List.of(
+                CreatePurchaseOrderItemCommand.builder()
+                    .productId(1L)
+                    .quantity(new BigDecimal("100"))
+                    .unit("EA")
+                    .unitPrice(new BigDecimal("1000"))
+                    .notes("테스트 품목")
+                    .build()))
+        .notes("신규 발주서")
+        .build();
+  }
+
   /** 발주서 수정 커맨드 */
   public static UpdatePurchaseOrderCommand updatePurchaseOrderCommand() {
     return UpdatePurchaseOrderCommand.builder()
+        .supplierId(1L)
+        .expectedDeliveryDate(LocalDate.now().plusDays(10))
+        .notes("수정된 발주서")
+        .build();
+  }
+
+  /** 커스텀 발주서 수정 커맨드 */
+  public static UpdatePurchaseOrderCommand updatePurchaseOrderCommand(Long supplierId) {
+    return UpdatePurchaseOrderCommand.builder()
+        .supplierId(supplierId)
         .expectedDeliveryDate(LocalDate.now().plusDays(10))
         .notes("수정된 발주서")
         .build();

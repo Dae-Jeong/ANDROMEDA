@@ -2,12 +2,15 @@ package me.daejeong.andromeda.common.service.purchase.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.purchase.PurchaseSuggestion;
 import me.daejeong.andromeda.common.dto.purchase.ApprovePurchaseSuggestionCommand;
 import me.daejeong.andromeda.common.dto.purchase.BulkApprovePurchaseSuggestionCommand;
 import me.daejeong.andromeda.common.dto.purchase.GeneratePurchaseSuggestionCommand;
 import me.daejeong.andromeda.common.dto.purchase.PurchaseOrderInfo;
 import me.daejeong.andromeda.common.dto.purchase.PurchaseSuggestionInfo;
 import me.daejeong.andromeda.common.dto.purchase.RejectPurchaseSuggestionCommand;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.purchase.PurchaseOrderRepository;
 import me.daejeong.andromeda.common.repository.purchase.PurchaseSuggestionRepository;
 import me.daejeong.andromeda.common.service.purchase.PurchaseSuggestionService;
@@ -33,7 +36,12 @@ public class PurchaseSuggestionServiceImpl implements PurchaseSuggestionService 
 
   @Override
   public PurchaseSuggestionInfo getPurchaseSuggestion(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var suggestion =
+        purchaseSuggestionRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_006));
+
+    return toInfo(suggestion);
   }
 
   @Override
@@ -62,5 +70,29 @@ public class PurchaseSuggestionServiceImpl implements PurchaseSuggestionService 
   public List<PurchaseOrderInfo> bulkApprovePurchaseSuggestions(
       BulkApprovePurchaseSuggestionCommand command, ServiceContext context) {
     throw new UnsupportedOperationException("Not implemented yet");
+  }
+
+  /** PurchaseSuggestion -> PurchaseSuggestionInfo 변환 */
+  private PurchaseSuggestionInfo toInfo(PurchaseSuggestion suggestion) {
+    var product = suggestion.getProduct();
+    var supplier = suggestion.getSupplier();
+    var purchaseOrder = suggestion.getPurchaseOrder();
+
+    return PurchaseSuggestionInfo.builder()
+        .id(suggestion.getId())
+        .productId(product.getId())
+        .productCode(product.getCode())
+        .productName(product.getName())
+        .supplierId(supplier != null ? supplier.getId() : null)
+        .supplierName(supplier != null ? supplier.getName() : null)
+        .currentQuantity(suggestion.getCurrentQuantity())
+        .reorderPoint(suggestion.getReorderPoint())
+        .suggestedQuantity(suggestion.getSuggestedQuantity())
+        .status(suggestion.getStatus())
+        .purchaseOrderId(purchaseOrder != null ? purchaseOrder.getId() : null)
+        .suggestedAt(suggestion.getCreatedAt())
+        .processedAt(suggestion.getUpdatedAt())
+        .processedBy(suggestion.getUpdatedBy())
+        .build();
   }
 }
