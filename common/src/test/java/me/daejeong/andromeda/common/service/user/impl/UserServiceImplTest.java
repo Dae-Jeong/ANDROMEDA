@@ -44,7 +44,15 @@ class UserServiceImplTest {
     @DisplayName("존재하는 사용자 ID로 조회하면")
     class WithExistingId {
 
-      /** Given: ID가 1인 사용자가 존재함 When: getUser(1L) 호출 Then: 해당 사용자 정보 반환 */
+      /**
+       * 사용자 단건 조회 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 사용자 ID로 조회 시 사용자 정보를 정상적으로 반환한다.
+       *
+       * <p>관점: 사용자 조회 기본 동작 검증
+       *
+       * <p>Given: ID가 1인 사용자가 존재함 When: getUser(1L) 호출 Then: 해당 사용자 정보 반환
+       */
       @Test
       @DisplayName("사용자 정보를 반환한다")
       void returnsUserInfo() {
@@ -68,7 +76,15 @@ class UserServiceImplTest {
     @DisplayName("존재하지 않는 사용자 ID로 조회하면")
     class WithNonExistingId {
 
-      /** Given: ID가 999인 사용자가 존재하지 않음 When: getUser(999L) 호출 Then: BusinessException 발생 */
+      /**
+       * 사용자 단건 조회 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 사용자 ID로 조회 시 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 조회 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 사용자가 존재하지 않음 When: getUser(999L) 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -92,7 +108,15 @@ class UserServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 중복되지 않는 로그인 ID를 가진 생성 커맨드 When: createUser() 호출 Then: 사용자가 생성되고 정보가 반환됨 */
+      /**
+       * 사용자 생성 - 정상 케이스
+       *
+       * <p>시나리오: 유효한 사용자 정보로 생성 요청 시 사용자가 생성되고 정보가 반환된다.
+       *
+       * <p>관점: 사용자 생성 기본 동작 및 엔티티 저장 검증
+       *
+       * <p>Given: 중복되지 않는 로그인 ID를 가진 생성 커맨드 When: createUser() 호출 Then: 사용자가 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("사용자를 생성하고 정보를 반환한다")
       void createsAndReturnsUserInfo() {
@@ -139,7 +163,15 @@ class UserServiceImplTest {
     @DisplayName("이미 존재하는 로그인 ID로 호출하면")
     class WithDuplicateLoginId {
 
-      /** Given: 이미 존재하는 로그인 ID "newuser" When: createUser() 호출 Then: BusinessException 발생 */
+      /**
+       * 사용자 생성 - 로그인 ID 중복 예외 케이스
+       *
+       * <p>시나리오: 이미 존재하는 로그인 ID로 생성 요청 시 예외가 발생한다.
+       *
+       * <p>관점: 로그인 ID 유일성 제약 조건 검증
+       *
+       * <p>Given: 이미 존재하는 로그인 ID "newuser" When: createUser() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -159,7 +191,15 @@ class UserServiceImplTest {
     @DisplayName("이미 존재하는 이메일로 호출하면")
     class WithDuplicateEmail {
 
-      /** Given: 이미 존재하는 이메일 "newuser@test.com" When: createUser() 호출 Then: BusinessException 발생 */
+      /**
+       * 사용자 생성 - 이메일 중복 예외 케이스
+       *
+       * <p>시나리오: 이미 존재하는 이메일로 생성 요청 시 예외가 발생한다.
+       *
+       * <p>관점: 이메일 유일성 제약 조건 검증
+       *
+       * <p>Given: 이미 존재하는 이메일 "newuser@test.com" When: createUser() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -187,7 +227,15 @@ class UserServiceImplTest {
     @DisplayName("존재하는 사용자를 수정하면")
     class WithExistingUser {
 
-      /** Given: ID가 1인 사용자가 존재함 When: updateUser() 호출 Then: 사용자 정보가 수정되고 반환됨 */
+      /**
+       * 사용자 수정 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 사용자 정보를 수정하면 변경된 정보가 반환된다.
+       *
+       * <p>관점: 사용자 수정 기본 동작 검증
+       *
+       * <p>Given: ID가 1인 사용자가 존재함 When: updateUser() 호출 Then: 사용자 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 사용자 정보를 반환한다")
       void updatesAndReturnsUserInfo() {
@@ -218,7 +266,15 @@ class UserServiceImplTest {
     @DisplayName("존재하지 않는 사용자를 수정하면")
     class WithNonExistingUser {
 
-      /** Given: ID가 999인 사용자가 존재하지 않음 When: updateUser() 호출 Then: BusinessException 발생 */
+      /**
+       * 사용자 수정 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 사용자를 수정하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 수정 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 사용자가 존재하지 않음 When: updateUser() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -245,7 +301,15 @@ class UserServiceImplTest {
     @DisplayName("존재하는 사용자를 삭제하면")
     class WithExistingUser {
 
-      /** Given: ID가 1인 사용자가 존재함 When: deleteUser() 호출 Then: 사용자가 비활성화됨 (soft delete) */
+      /**
+       * 사용자 삭제 - 정상 케이스 (Soft Delete)
+       *
+       * <p>시나리오: 존재하는 사용자를 삭제하면 비활성화(soft delete) 처리된다.
+       *
+       * <p>관점: 사용자 삭제 시 물리적 삭제가 아닌 비활성화 처리 검증
+       *
+       * <p>Given: ID가 1인 사용자가 존재함 When: deleteUser() 호출 Then: 사용자가 비활성화됨 (soft delete)
+       */
       @Test
       @DisplayName("사용자를 비활성화한다")
       void deactivatesUser() {
@@ -269,7 +333,15 @@ class UserServiceImplTest {
     @DisplayName("존재하지 않는 사용자를 삭제하면")
     class WithNonExistingUser {
 
-      /** Given: ID가 999인 사용자가 존재하지 않음 When: deleteUser() 호출 Then: BusinessException 발생 */
+      /**
+       * 사용자 삭제 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 사용자를 삭제하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 삭제 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 사용자가 존재하지 않음 When: deleteUser() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {

@@ -89,6 +89,7 @@ public class OutboundMapper {
     return ShipOutboundCommand.builder()
         .trackingNumber(request.trackingNumber())
         .shipmentNotes(request.shipmentNotes())
+        // carrier는 Request에 없음 - 추후 추가 필요시 Request에 추가
         .build();
   }
 

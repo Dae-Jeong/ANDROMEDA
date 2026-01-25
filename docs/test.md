@@ -218,6 +218,8 @@ class UserServiceTest {
 - **Testcontainers**: 실제 DB 컨테이너 - [testcontainers.com](https://testcontainers.com/)
 - **H2**: 인메모리 DB
 
+> **E2E 테스트 상세 가이드**: [e2e-test.md](./e2e-test.md) 참조
+
 ### 5.4 추가 라이브러리 (필요 시 도입)
 
 아래 라이브러리들은 현재 미도입 상태이며, 해당 도메인 개발 시 도입을 검토한다.
@@ -428,7 +430,216 @@ dependencies {
 
 ---
 
-## 8. 테스트 실행
+## 8. 테스트 패턴 체크리스트
+
+Unit Test와 E2E Test 모두 동일한 컨벤션을 따르되, 테스트 특성에 맞게 적용합니다.
+
+### 8.1 공통 체크리스트
+
+| 항목 | Unit Test | E2E Test |
+|------|-----------|----------|
+| 클래스 `@DisplayName` | `"{Domain}Service"` | `"{Domain} E2E"` 또는 `"구매/입고 E2E"` |
+| `@Nested` 클래스명 | PascalCase (`CreateUser`) | PascalCase (`PurchaseToInboundFlow`) |
+| `@Nested` DisplayName | `"{method} 메서드는"` | `"{시나리오} 플로우"` |
+| 메서드 DisplayName | `"정상 입력이면 {결과}"` | `"{단계} 시 {결과}"` |
+| Given-When-Then | `// given`, `// when`, `// then` | `// given` + 단계 구분자 |
+
+### 8.2 클래스 구조 패턴
+
+**Unit Test:**
+```java
+@ExtendWith(MockitoExtension.class)
+@DisplayName("ProductService")              // {Domain}Service
+class ProductServiceTest {
+
+    @Nested
+    @DisplayName("create 메서드는")          // {method} 메서드는
+    class Create {
+        @Test
+        @DisplayName("정상 입력이면 제품을 생성한다")  // 정상 입력이면 {결과}
+        void success() { }
+
+        @Test
+        @DisplayName("중복 코드면 예외가 발생한다")    // {조건}면 예외가 발생한다
+        void duplicateCode_throwsException() { }
+    }
+}
+```
+
+**E2E Test:**
+```java
+@E2ETest
+@DisplayName("구매/입고 E2E")               // {도메인} E2E 또는 {시나리오} E2E
+class PurchaseInboundE2ETest {
+
+    @Nested
+    @DisplayName("발주 → 입고 플로우")       // {시나리오} 플로우
+    class PurchaseToInboundFlow {
+        @Test
+        @DisplayName("발주 생성 → 승인 → 완료 시 재고가 증가한다")  // {단계} 시 {결과}
+        void fullFlow() { }
+
+        @Test
+        @DisplayName("부분 입고 시 발주가 RECEIVING 상태를 유지한다")
+        void partialInbound_remainsReceiving() { }
+    }
+}
+```
+
+### 8.3 Given-When-Then 패턴
+
+**Unit Test:**
+```java
+@Test
+void success() {
+    // given
+    var command = ProductFixture.createCommand();
+    given(productRepository.existsByCode(command.code())).willReturn(false);
+
+    // when
+    var result = productService.create(command);
+
+    // then
+    assertThat(result.code()).isEqualTo(command.code());
+}
+```
+
+**E2E Test (단일 동작):**
+```java
+@Test
+void createProduct_success() {
+    // given
+    var master = fixture.createMasterData();
+    var request = new CreateProductRequest("PROD-001", "테스트");
+
+    // when
+    var response = restTemplate.postForEntity("/api/v1/products", request, ProductResponse.class);
+
+    // then
+    assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    assertThat(response.getBody().getData().code()).isEqualTo("PROD-001");
+}
+```
+
+**E2E Test (플로우 테스트):**
+```java
+@Test
+void purchaseInboundFullFlow() {
+    // given: 마스터 데이터
+    var master = fixture.createMasterData();
+
+    // ========== 1단계: 발주 생성 ==========
+    var createRequest = new CreatePurchaseOrderRequest(...);
+    var createResponse = restTemplate.postForEntity(...);
+    assertThat(createResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+    var orderId = createResponse.getBody().getData().id();
+
+    // 상태 검증
+    assertThat(purchaseOrderRepository.findById(orderId).orElseThrow().getStatus())
+        .isEqualTo(PurchaseOrderStatus.PENDING);
+
+    // ========== 2단계: 발주 승인 ==========
+    var approveResponse = restTemplate.postForEntity(...);
+    assertThat(approveResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+    // 상태 검증
+    assertThat(purchaseOrderRepository.findById(orderId).orElseThrow().getStatus())
+        .isEqualTo(PurchaseOrderStatus.APPROVED);
+
+    // ========== 최종 검증 ==========
+    assertInventory(master.product().getId(), master.warehouse().getId(), 100, 0);
+}
+```
+
+### 8.4 Fixture 사용 패턴
+
+**Unit Test (testFixtures 모듈):**
+```java
+// common/src/testFixtures/java/.../fixture/ProductFixture.java
+public class ProductFixture {
+    public static CreateProductCommand createCommand() {
+        return new CreateProductCommand("PROD-001", "테스트");
+    }
+
+    public static Product createProduct(Long id, CreateProductCommand command) {
+        return Product.builder()
+            .id(id)
+            .code(command.code())
+            .name(command.name())
+            .build();
+    }
+}
+
+// 테스트에서 사용
+var command = ProductFixture.createCommand();
+given(productRepository.save(any())).willReturn(ProductFixture.createProduct(1L, command));
+```
+
+**E2E Test (E2EFixture 컴포넌트):**
+```java
+// api/src/test/java/.../e2e/support/E2EFixture.java
+@Component
+public class E2EFixture {
+    @Transactional
+    public MasterData createMasterData() {
+        // 실제 DB 저장
+        var warehouse = warehouseRepository.save(Warehouse.builder()...);
+        var product = productRepository.save(Product.builder()...);
+        return new MasterData(warehouse, product, ...);
+    }
+}
+
+// 테스트에서 사용
+var master = fixture.createMasterData();
+var request = new CreatePurchaseOrderRequest(master.supplier().getId(), ...);
+```
+
+### 8.5 검증 헬퍼 패턴
+
+**Unit Test:**
+```java
+// 직접 검증
+assertThat(result.code()).isEqualTo(command.code());
+assertThatThrownBy(() -> service.create(command))
+    .isInstanceOf(BusinessException.class)
+    .hasFieldOrPropertyWithValue("errorCode", ErrorCode.DUPLICATE_CODE);
+```
+
+**E2E Test:**
+```java
+// 검증 헬퍼 메서드 사용
+void assertInventory(Long productId, Long warehouseId, int quantity, int reserved) {
+    var inventory = inventoryRepository
+        .findByProductIdAndWarehouseId(productId, warehouseId)
+        .orElseThrow();
+    assertThat(inventory.getQuantity()).isEqualTo(quantity);
+    assertThat(inventory.getReservedQuantity()).isEqualTo(reserved);
+}
+
+// 사용
+assertInventory(productId, warehouseId, 100, 30);
+```
+
+### 8.6 체크리스트 요약
+
+**작성 전 확인:**
+- [ ] 테스트 유형에 맞는 클래스 어노테이션 사용
+- [ ] `@DisplayName` 패턴 준수
+- [ ] `@Nested` 클래스 구조화
+
+**작성 중 확인:**
+- [ ] Given-When-Then 주석 포함
+- [ ] E2E 플로우 테스트는 단계 구분자 사용 (`// ========== N단계 ==========`)
+- [ ] 적절한 Fixture 사용 (Unit: static 메서드, E2E: 컴포넌트)
+
+**작성 후 확인:**
+- [ ] 한 테스트에서 하나의 시나리오만 검증
+- [ ] DisplayName만으로 테스트 의도 파악 가능
+- [ ] 검증 헬퍼 메서드로 가독성 향상 (E2E)
+
+---
+
+## 9. 테스트 실행
 
 ```bash
 # 전체 테스트
@@ -443,6 +654,9 @@ dependencies {
 
 # 특정 테스트 메서드
 ./gradlew test --tests "UserServiceTest.createUser_success"
+
+# E2E 테스트만
+./gradlew :api:test --tests "*E2ETest"
 
 # 테스트 리포트 생성
 ./gradlew test jacocoTestReport

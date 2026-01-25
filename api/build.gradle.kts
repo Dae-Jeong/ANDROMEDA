@@ -23,6 +23,10 @@ dependencies {
     runtimeOnly(libs.postgresql)
     runtimeOnly(libs.h2)
 
+    // E2E Test
+    testImplementation(libs.spring.boot.starter.jdbc)
+    testImplementation(libs.spring.boot.starter.data.jpa)
+
     // Logging
     implementation(libs.logstash.logback.encoder)
 }

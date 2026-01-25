@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /** 제품 Repository */
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-  /** 삭제되지 않은 제품 조회 */
-  Optional<Product> findByIdAndDeletedAtIsNull(Long id);
+  /** 활성화된 제품 조회 */
+  Optional<Product> findByIdAndActiveTrue(Long id);
 
   /** 제품 코드로 조회 */
   Optional<Product> findByCode(String code);

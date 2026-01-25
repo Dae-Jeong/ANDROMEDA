@@ -20,4 +20,10 @@ public interface LotRepository extends JpaRepository<Lot, Long> {
 
   /** 유통기한 임박 LOT 조회 */
   List<Lot> findByExpirationDateBetween(LocalDate startDate, LocalDate endDate);
+
+  /** 제품별 LOT 목록 조회 */
+  List<Lot> findByProductId(Long productId);
+
+  /** 특정 날짜 이전에 만료되는 LOT 조회 */
+  List<Lot> findByExpirationDateBefore(LocalDate date);
 }

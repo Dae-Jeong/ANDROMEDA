@@ -32,7 +32,17 @@ public class OutboundShipmentServiceImpl implements OutboundShipmentService {
   @Override
   public List<OutboundShipmentInfo> getOutboundShipments(
       OutboundShipmentSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    List<OutboundShipment> shipments;
+
+    if (condition.status() != null) {
+      shipments = outboundShipmentRepository.findByStatus(condition.status());
+    } else if (condition.salesOrderId() != null) {
+      shipments = outboundShipmentRepository.findBySalesOrderId(condition.salesOrderId());
+    } else {
+      shipments = outboundShipmentRepository.findAll();
+    }
+
+    return shipments.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -85,19 +95,45 @@ public class OutboundShipmentServiceImpl implements OutboundShipmentService {
   @Transactional
   public OutboundShipmentInfo shipOutbound(
       Long id, ShipOutboundCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var outboundShipment =
+        outboundShipmentRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    outboundShipment.ship(command.carrier(), command.trackingNumber(), context.userId());
+
+    return toInfo(outboundShipment);
   }
 
   @Override
   @Transactional
   public OutboundShipmentInfo completeOutbound(
       Long id, CompleteOutboundCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var outboundShipment =
+        outboundShipmentRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    outboundShipment.deliver(command.receivedBy(), context.userId());
+
+    return toInfo(outboundShipment);
   }
 
   @Override
   public ShipmentTrackingInfo getShipmentTracking(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var outboundShipment =
+        outboundShipmentRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    return ShipmentTrackingInfo.builder()
+        .shipmentId(outboundShipment.getId())
+        .trackingNumber(outboundShipment.getTrackingNumber())
+        .carrier(outboundShipment.getCarrier())
+        .currentStatus(outboundShipment.getStatus())
+        .estimatedDeliveryAt(null)
+        .events(List.of())
+        .build();
   }
 
   private String generateShipmentNumber() {

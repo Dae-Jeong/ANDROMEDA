@@ -29,7 +29,14 @@ public class OutboundShipmentItemServiceImpl implements OutboundShipmentItemServ
   @Override
   public List<OutboundShipmentItemInfo> getOutboundShipmentItems(
       Long shipmentId, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 출고 존재 확인
+    outboundShipmentRepository
+        .findById(shipmentId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    return outboundShipmentItemRepository.findByOutboundShipmentId(shipmentId).stream()
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override

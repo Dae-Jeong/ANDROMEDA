@@ -57,7 +57,7 @@ public class ProductUnitServiceImpl implements ProductUnitService {
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     // 중복 확인
-    if (productUnitRepository.existsByProductIdAndUnitCode(productId, command.unitCode())) {
+    if (productUnitRepository.existsByProductIdAndUnit_Code(productId, command.unitCode())) {
       throw new BusinessException(ErrorCode.COMMON_005);
     }
 
@@ -86,7 +86,7 @@ public class ProductUnitServiceImpl implements ProductUnitService {
 
     var productUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(productId, unitCode)
+            .findByProductIdAndUnit_Code(productId, unitCode)
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     productUnit.update(
@@ -105,7 +105,7 @@ public class ProductUnitServiceImpl implements ProductUnitService {
 
     var productUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(productId, unitCode)
+            .findByProductIdAndUnit_Code(productId, unitCode)
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     productUnit.deactivate(context.userId());
@@ -128,13 +128,13 @@ public class ProductUnitServiceImpl implements ProductUnitService {
     // 원본 단위 조회
     var fromProductUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(productId, fromUnitCode)
+            .findByProductIdAndUnit_Code(productId, fromUnitCode)
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     // 대상 단위 조회
     var toProductUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(productId, toUnitCode)
+            .findByProductIdAndUnit_Code(productId, toUnitCode)
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     // 변환 계산: (원본수량 * 원본변환율) / 대상변환율

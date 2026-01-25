@@ -25,6 +25,22 @@ public class LocationFixture {
         .build();
   }
 
+  /** 두 번째 로케이션 엔티티 생성 */
+  public static Location secondLocation(Warehouse warehouse) {
+    return Location.builder()
+        .warehouse(warehouse)
+        .code("B-01-01-01")
+        .name("B구역 1통로 1선반 1층")
+        .zone("B")
+        .aisle("01")
+        .rack("01")
+        .level("01")
+        .locationType("STORAGE")
+        .description("보조 보관 로케이션")
+        .createdBy(1L)
+        .build();
+  }
+
   /** 커스텀 로케이션 생성 */
   public static Location location(Warehouse warehouse, String code, String locationType) {
     return Location.builder()

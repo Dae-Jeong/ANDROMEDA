@@ -44,7 +44,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하는 상품 ID로 조회하면")
     class WithExistingId {
 
-      /** Given: ID가 1인 상품이 존재함 When: getProduct(1L) 호출 Then: 해당 상품 정보 반환 */
+      /**
+       * 상품 단건 조회 - 정상
+       *
+       * <p>시나리오: 존재하는 상품 ID로 조회 시 상품 정보를 반환한다
+       *
+       * <p>관점: Repository 조회 결과를 ProductInfo로 변환하여 반환하는지 검증
+       *
+       * <p>Given: ID가 1인 상품이 존재함 When: getProduct(1L) 호출 Then: 해당 상품 정보 반환
+       */
       @Test
       @DisplayName("상품 정보를 반환한다")
       void returnsProductInfo() {
@@ -67,7 +75,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하지 않는 상품 ID로 조회하면")
     class WithNonExistingId {
 
-      /** Given: ID가 999인 상품이 존재하지 않음 When: getProduct(999L) 호출 Then: BusinessException 발생 */
+      /**
+       * 상품 단건 조회 - 예외 (존재하지 않는 상품)
+       *
+       * <p>시나리오: 존재하지 않는 상품 ID로 조회 시 예외가 발생한다
+       *
+       * <p>관점: 조회 결과가 없을 때 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 상품이 존재하지 않음 When: getProduct(999L) 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -91,7 +107,15 @@ class ProductServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 중복되지 않는 상품 코드를 가진 생성 커맨드 When: createProduct() 호출 Then: 상품이 생성되고 정보가 반환됨 */
+      /**
+       * 상품 생성 - 정상
+       *
+       * <p>시나리오: 유효한 생성 커맨드로 상품을 생성하고 정보를 반환한다
+       *
+       * <p>관점: 상품 엔티티가 올바르게 생성되고 저장되는지, 생성자 정보가 기록되는지 검증
+       *
+       * <p>Given: 중복되지 않는 상품 코드를 가진 생성 커맨드 When: createProduct() 호출 Then: 상품이 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("상품을 생성하고 정보를 반환한다")
       void createsAndReturnsProductInfo() {
@@ -134,7 +158,15 @@ class ProductServiceImplTest {
     @DisplayName("이미 존재하는 코드로 호출하면")
     class WithDuplicateCode {
 
-      /** Given: 이미 존재하는 상품 코드 When: createProduct() 호출 Then: BusinessException 발생 */
+      /**
+       * 상품 생성 - 예외 (중복 코드)
+       *
+       * <p>시나리오: 이미 존재하는 상품 코드로 생성 시도 시 예외가 발생한다
+       *
+       * <p>관점: 상품 코드 중복 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 이미 존재하는 상품 코드 When: createProduct() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -154,7 +186,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하지 않는 카테고리 ID로 호출하면")
     class WithNonExistingCategory {
 
-      /** Given: 존재하지 않는 카테고리 ID를 가진 생성 커맨드 When: createProduct() 호출 Then: BusinessException 발생 */
+      /**
+       * 상품 생성 - 예외 (존재하지 않는 카테고리)
+       *
+       * <p>시나리오: 존재하지 않는 카테고리 ID로 상품 생성 시도 시 예외가 발생한다
+       *
+       * <p>관점: 카테고리 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 존재하지 않는 카테고리 ID를 가진 생성 커맨드 When: createProduct() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -182,7 +222,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하는 상품을 수정하면")
     class WithExistingProduct {
 
-      /** Given: ID가 1인 상품이 존재함 When: updateProduct() 호출 Then: 상품 정보가 수정되고 반환됨 */
+      /**
+       * 상품 수정 - 정상
+       *
+       * <p>시나리오: 존재하는 상품을 유효한 커맨드로 수정하고 정보를 반환한다
+       *
+       * <p>관점: 상품 엔티티의 필드가 올바르게 수정되고 수정자 정보가 기록되는지 검증
+       *
+       * <p>Given: ID가 1인 상품이 존재함 When: updateProduct() 호출 Then: 상품 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 상품 정보를 반환한다")
       void updatesAndReturnsProductInfo() {
@@ -212,7 +260,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하지 않는 상품을 수정하면")
     class WithNonExistingProduct {
 
-      /** Given: ID가 999인 상품이 존재하지 않음 When: updateProduct() 호출 Then: BusinessException 발생 */
+      /**
+       * 상품 수정 - 예외 (존재하지 않는 상품)
+       *
+       * <p>시나리오: 존재하지 않는 상품을 수정 시도 시 예외가 발생한다
+       *
+       * <p>관점: 수정 대상 상품의 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: ID가 999인 상품이 존재하지 않음 When: updateProduct() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -239,7 +295,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하는 상품을 삭제하면")
     class WithExistingProduct {
 
-      /** Given: ID가 1인 상품이 존재함 When: deleteProduct() 호출 Then: 상품이 비활성화됨 (soft delete) */
+      /**
+       * 상품 삭제 - 정상
+       *
+       * <p>시나리오: 존재하는 상품을 삭제하면 비활성화(soft delete)된다
+       *
+       * <p>관점: 상품의 active 필드가 false로 변경되고 수정자 정보가 기록되는지 검증
+       *
+       * <p>Given: ID가 1인 상품이 존재함 When: deleteProduct() 호출 Then: 상품이 비활성화됨 (soft delete)
+       */
       @Test
       @DisplayName("상품을 비활성화한다")
       void deactivatesProduct() {
@@ -263,7 +327,15 @@ class ProductServiceImplTest {
     @DisplayName("존재하지 않는 상품을 삭제하면")
     class WithNonExistingProduct {
 
-      /** Given: ID가 999인 상품이 존재하지 않음 When: deleteProduct() 호출 Then: BusinessException 발생 */
+      /**
+       * 상품 삭제 - 예외 (존재하지 않는 상품)
+       *
+       * <p>시나리오: 존재하지 않는 상품을 삭제 시도 시 예외가 발생한다
+       *
+       * <p>관점: 삭제 대상 상품의 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: ID가 999인 상품이 존재하지 않음 When: deleteProduct() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {

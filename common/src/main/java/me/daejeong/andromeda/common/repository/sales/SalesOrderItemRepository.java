@@ -11,8 +11,8 @@ public interface SalesOrderItemRepository extends JpaRepository<SalesOrderItem, 
   List<SalesOrderItem> findBySalesOrderId(Long salesOrderId);
 
   /** 주문의 특정 제품+단위 품목 존재 여부 확인 */
-  boolean existsBySalesOrderIdAndProductIdAndUnitCode(
-      Long salesOrderId, Long productId, String unitCode);
+  boolean existsBySalesOrderIdAndProductIdAndUnitSnapshot(
+      Long salesOrderId, Long productId, String unitSnapshot);
 
   /** 주문의 품목 삭제 */
   void deleteBySalesOrderId(Long salesOrderId);

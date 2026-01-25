@@ -33,7 +33,27 @@ public class LocationServiceImpl implements LocationService {
   @Override
   public List<LocationInfo> getLocations(
       LocationSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 창고 ID로 필터링 조건이 있는 경우
+    if (condition.warehouseId() != null) {
+      return locationRepository.findByWarehouseId(condition.warehouseId()).stream()
+          .map(this::toInfo)
+          .toList();
+    }
+
+    // 전체 조회
+    return locationRepository.findAll().stream()
+        .filter(
+            l -> {
+              if (condition.code() != null && !l.getCode().contains(condition.code())) {
+                return false;
+              }
+              if (condition.active() != null && !condition.active().equals(l.getActive())) {
+                return false;
+              }
+              return true;
+            })
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override

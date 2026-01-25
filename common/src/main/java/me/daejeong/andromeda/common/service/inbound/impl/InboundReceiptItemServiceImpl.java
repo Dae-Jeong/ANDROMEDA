@@ -12,6 +12,7 @@ import me.daejeong.andromeda.common.exception.BusinessException;
 import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.inbound.InboundReceiptItemRepository;
 import me.daejeong.andromeda.common.repository.inbound.InboundReceiptRepository;
+import me.daejeong.andromeda.common.repository.inventory.LocationRepository;
 import me.daejeong.andromeda.common.repository.product.ProductRepository;
 import me.daejeong.andromeda.common.service.inbound.InboundReceiptItemService;
 import me.daejeong.andromeda.common.support.ServiceContext;
@@ -27,11 +28,19 @@ public class InboundReceiptItemServiceImpl implements InboundReceiptItemService 
   private final InboundReceiptItemRepository inboundReceiptItemRepository;
   private final InboundReceiptRepository inboundReceiptRepository;
   private final ProductRepository productRepository;
+  private final LocationRepository locationRepository;
 
   @Override
   public List<InboundReceiptItemInfo> getInboundReceiptItems(
       Long receiptId, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 입고 접수 존재 여부 확인
+    inboundReceiptRepository
+        .findById(receiptId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.INBOUND_001));
+
+    // 해당 입고 접수의 품목 목록 조회
+    var items = inboundReceiptItemRepository.findByInboundReceiptId(receiptId);
+    return items.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -122,7 +131,38 @@ public class InboundReceiptItemServiceImpl implements InboundReceiptItemService 
       Long itemId,
       InspectInboundReceiptItemCommand command,
       ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 입고 접수 존재 여부 확인
+    inboundReceiptRepository
+        .findById(receiptId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.INBOUND_001));
+
+    // 입고 품목 조회
+    var item =
+        inboundReceiptItemRepository
+            .findById(itemId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INBOUND_001));
+
+    // 로케이션 조회 (선택적)
+    if (command.locationId() != null) {
+      var location =
+          locationRepository
+              .findById(command.locationId())
+              .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_001));
+      item.update(
+          item.getReceivedQuantity(),
+          item.getUnitSnapshot(),
+          item.getConversionRateSnapshot(),
+          command.lotNumber() != null ? command.lotNumber() : item.getLotNumber(),
+          command.manufactureDate() != null ? command.manufactureDate() : item.getManufactureDate(),
+          command.expirationDate() != null ? command.expirationDate() : item.getExpirationDate(),
+          location,
+          command.notes() != null ? command.notes() : item.getNotes());
+    }
+
+    // 검수 수행
+    item.inspect(command.acceptedQuantity(), command.rejectedQuantity());
+
+    return toInfo(item);
   }
 
   /** 엔티티를 Info DTO로 변환 */

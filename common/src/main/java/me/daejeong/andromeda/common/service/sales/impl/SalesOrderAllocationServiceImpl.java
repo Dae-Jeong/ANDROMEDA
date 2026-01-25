@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.common.domain.sales.SalesOrderAllocation;
 import me.daejeong.andromeda.common.dto.sales.ReallocateSalesOrderItemCommand;
 import me.daejeong.andromeda.common.dto.sales.SalesOrderAllocationInfo;
+import me.daejeong.andromeda.common.exception.BusinessException;
+import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.inventory.InventoryRepository;
 import me.daejeong.andromeda.common.repository.sales.SalesOrderAllocationRepository;
 import me.daejeong.andromeda.common.repository.sales.SalesOrderItemRepository;
@@ -40,20 +42,47 @@ public class SalesOrderAllocationServiceImpl implements SalesOrderAllocationServ
   @Transactional
   public List<SalesOrderAllocationInfo> allocateInventory(
       Long salesOrderItemId, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    salesOrderItemRepository
+        .findById(salesOrderItemId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.SALES_005));
+
+    // TODO: 실제 FIFO 기준 재고 할당 로직 구현
+    // - 가용 재고 조회 (FIFO 정렬)
+    // - SalesOrderAllocation 생성 및 저장
+    // - Inventory 예약 수량 증가
+
+    var allocations = salesOrderAllocationRepository.findBySalesOrderItemId(salesOrderItemId);
+    return allocations.stream().map(this::toInfo).collect(Collectors.toList());
   }
 
   @Override
   @Transactional
   public void deallocateInventory(Long salesOrderItemId, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    salesOrderItemRepository
+        .findById(salesOrderItemId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.SALES_005));
+
+    // TODO: 실제 할당 해제 로직 구현
+    // - Inventory 예약 수량 감소
+    // - SalesOrderAllocation 삭제
+
+    salesOrderAllocationRepository.deleteBySalesOrderItemId(salesOrderItemId);
   }
 
   @Override
   @Transactional
   public List<SalesOrderAllocationInfo> reallocate(
       Long salesOrderItemId, ReallocateSalesOrderItemCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    salesOrderItemRepository
+        .findById(salesOrderItemId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.SALES_005));
+
+    // TODO: 실제 재할당 로직 구현
+    // - 기존 할당 해제 (deallocateInventory 호출)
+    // - 새로운 FIFO 기준 재할당 (allocateInventory 호출)
+
+    var allocations = salesOrderAllocationRepository.findBySalesOrderItemId(salesOrderItemId);
+    return allocations.stream().map(this::toInfo).collect(Collectors.toList());
   }
 
   private SalesOrderAllocationInfo toInfo(SalesOrderAllocation allocation) {

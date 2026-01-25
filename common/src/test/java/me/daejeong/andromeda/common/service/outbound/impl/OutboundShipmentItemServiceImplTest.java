@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import me.daejeong.andromeda.common.domain.outbound.OutboundShipmentItem;
 import me.daejeong.andromeda.common.domain.sales.SalesOrderItem;
@@ -44,22 +45,133 @@ class OutboundShipmentItemServiceImplTest {
   @DisplayName("getOutboundShipmentItems 메서드는")
   class GetOutboundShipmentItems {
 
-    /**
-     * Given: 출고 ID와 컨텍스트가 주어짐 When: getOutboundShipmentItems() 호출 Then:
-     * UnsupportedOperationException 발생 (미구현)
-     */
-    @Test
-    @DisplayName("호출하면 UnsupportedOperationException이 발생한다 (미구현)")
-    void notImplemented_throwsException() {
-      // given
-      Long shipmentId = 1L;
-      ServiceContext context = adminContext();
+    @Nested
+    @DisplayName("출고 품목 데이터가 없을 때")
+    class WithNoData {
 
-      // when & then
-      assertThatThrownBy(
-              () -> outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context))
-          .isInstanceOf(UnsupportedOperationException.class)
-          .hasMessage("Not implemented yet");
+      /**
+       * 출고 품목 목록 조회 - 빈 결과
+       *
+       * <p>시나리오: 출고에 등록된 품목이 없는 상태에서 목록 조회를 요청하는 상황
+       *
+       * <p>관점: 데이터가 없을 때 빈 리스트를 반환하는지 검증
+       *
+       * <p>Given: 출고 ID 1에 등록된 품목이 없음 When: getOutboundShipmentItems(1L, context) 호출 Then: 빈 리스트 반환
+       */
+      @Test
+      @DisplayName("빈 리스트를 반환한다")
+      void returnsEmptyList() {
+        // given
+        Long shipmentId = 1L;
+        ServiceContext context = adminContext();
+
+        var customer = customer();
+        ReflectionTestUtils.setField(customer, "id", 1L);
+        var salesOrder = salesOrder(customer);
+        ReflectionTestUtils.setField(salesOrder, "id", 1L);
+        var outboundShipment = outboundShipment(salesOrder, customer);
+        ReflectionTestUtils.setField(outboundShipment, "id", 1L);
+
+        given(outboundShipmentRepository.findById(shipmentId))
+            .willReturn(Optional.of(outboundShipment));
+        given(outboundShipmentItemRepository.findByOutboundShipmentId(shipmentId))
+            .willReturn(List.of());
+
+        // when
+        var result = outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context);
+
+        // then
+        assertThat(result).isEmpty();
+      }
+    }
+
+    @Nested
+    @DisplayName("출고 품목 데이터가 있을 때")
+    class WithData {
+
+      /**
+       * 출고 품목 목록 조회 - 결과 있음
+       *
+       * <p>시나리오: 출고에 등록된 품목이 존재하는 상태에서 목록 조회를 요청하는 상황
+       *
+       * <p>관점: 저장된 출고 품목 데이터가 올바르게 Info DTO로 변환되어 반환되는지 검증
+       *
+       * <p>Given: 출고 ID 1에 2개의 품목이 등록되어 있음 When: getOutboundShipmentItems(1L, context) 호출 Then: 2개의
+       * 출고 품목 정보가 담긴 리스트 반환
+       */
+      @Test
+      @DisplayName("출고 품목 목록을 반환한다")
+      void returnsOutboundShipmentItemList() {
+        // given
+        Long shipmentId = 1L;
+        ServiceContext context = adminContext();
+
+        var customer = customer();
+        ReflectionTestUtils.setField(customer, "id", 1L);
+        var salesOrder = salesOrder(customer);
+        ReflectionTestUtils.setField(salesOrder, "id", 1L);
+        var outboundShipment = outboundShipment(salesOrder, customer);
+        ReflectionTestUtils.setField(outboundShipment, "id", 1L);
+
+        var product1 = product();
+        ReflectionTestUtils.setField(product1, "id", 1L);
+        var salesOrderItem1 = createSalesOrderItem(salesOrder, product1);
+        ReflectionTestUtils.setField(salesOrderItem1, "id", 1L);
+        var item1 = outboundShipmentItem(outboundShipment, salesOrderItem1, product1);
+        ReflectionTestUtils.setField(item1, "id", 1L);
+
+        var product2 = product();
+        ReflectionTestUtils.setField(product2, "id", 2L);
+        var salesOrderItem2 = createSalesOrderItem(salesOrder, product2);
+        ReflectionTestUtils.setField(salesOrderItem2, "id", 2L);
+        var item2 = outboundShipmentItem(outboundShipment, salesOrderItem2, product2);
+        ReflectionTestUtils.setField(item2, "id", 2L);
+
+        given(outboundShipmentRepository.findById(shipmentId))
+            .willReturn(Optional.of(outboundShipment));
+        given(outboundShipmentItemRepository.findByOutboundShipmentId(shipmentId))
+            .willReturn(List.of(item1, item2));
+
+        // when
+        var result = outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context);
+
+        // then
+        assertThat(result).hasSize(2);
+        assertThat(result.get(0).id()).isEqualTo(1L);
+        assertThat(result.get(0).productId()).isEqualTo(1L);
+        assertThat(result.get(1).id()).isEqualTo(2L);
+        assertThat(result.get(1).productId()).isEqualTo(2L);
+      }
+    }
+
+    @Nested
+    @DisplayName("존재하지 않는 출고 ID로 조회하면")
+    class WithNonExistingShipmentId {
+
+      /**
+       * 존재하지 않는 출고의 품목 조회 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 출고 ID로 품목 목록을 조회하려는 상황
+       *
+       * <p>관점: 부모 엔티티 부재 시 예외 처리가 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하지 않는 출고 ID 999 When: getOutboundShipmentItems(999L, context) 호출 Then:
+       * BusinessException 발생
+       */
+      @Test
+      @DisplayName("BusinessException을 던진다")
+      void throwsBusinessException() {
+        // given
+        Long shipmentId = 999L;
+        ServiceContext context = adminContext();
+
+        given(outboundShipmentRepository.findById(shipmentId)).willReturn(Optional.empty());
+
+        // when & then
+        assertThatThrownBy(
+                () -> outboundShipmentItemService.getOutboundShipmentItems(shipmentId, context))
+            .isInstanceOf(BusinessException.class);
+      }
     }
   }
 
@@ -74,8 +186,14 @@ class OutboundShipmentItemServiceImplTest {
     class WithValidCommand {
 
       /**
-       * Given: 존재하는 출고 ID와 판매 주문 품목 ID를 가진 생성 커맨드 When: addOutboundShipmentItem() 호출 Then: 출고 품목이
-       * 추가되고 정보가 반환됨
+       * 출고 품목 추가 - 정상 케이스
+       *
+       * <p>시나리오: 유효한 출고 ID와 판매 주문 품목 ID로 출고 품목을 추가하는 상황
+       *
+       * <p>관점: 출고 품목 엔티티 생성, 저장, Info DTO 변환이 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하는 출고 ID와 판매 주문 품목 ID를 가진 생성 커맨드 When: addOutboundShipmentItem() 호출 Then: 출고
+       * 품목이 추가되고 정보가 반환됨
        */
       @Test
       @DisplayName("출고 품목을 추가하고 정보를 반환한다")
@@ -128,7 +246,15 @@ class OutboundShipmentItemServiceImplTest {
     @DisplayName("존재하지 않는 출고 ID로 호출하면")
     class WithNonExistingShipmentId {
 
-      /** Given: 존재하지 않는 출고 ID 999 When: addOutboundShipmentItem() 호출 Then: BusinessException 발생 */
+      /**
+       * 존재하지 않는 출고에 품목 추가 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 출고 ID로 품목을 추가하려는 상황
+       *
+       * <p>관점: 부모 엔티티 부재 시 예외 처리가 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하지 않는 출고 ID 999 When: addOutboundShipmentItem() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -156,7 +282,15 @@ class OutboundShipmentItemServiceImplTest {
     @DisplayName("존재하는 품목을 수정하면")
     class WithExistingItem {
 
-      /** Given: ID가 1인 출고 품목이 존재함 When: updateOutboundShipmentItem() 호출 Then: 출고 품목 정보가 수정되고 반환됨 */
+      /**
+       * 출고 품목 수정 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 출고 품목의 수량, 비고 등을 수정하는 상황
+       *
+       * <p>관점: 엔티티 필드 업데이트와 Info DTO 변환이 올바르게 수행되는지 검증
+       *
+       * <p>Given: ID가 1인 출고 품목이 존재함 When: updateOutboundShipmentItem() 호출 Then: 출고 품목 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 출고 품목 정보를 반환한다")
       void updatesAndReturnsOutboundShipmentItemInfo() {
@@ -200,7 +334,14 @@ class OutboundShipmentItemServiceImplTest {
     class WithNonExistingShipmentId {
 
       /**
-       * Given: 존재하지 않는 출고 ID 999 When: updateOutboundShipmentItem() 호출 Then: BusinessException 발생
+       * 존재하지 않는 출고의 품목 수정 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 출고 ID로 품목을 수정하려는 상황
+       *
+       * <p>관점: 부모 엔티티 부재 시 예외 처리가 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하지 않는 출고 ID 999 When: updateOutboundShipmentItem() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -225,7 +366,14 @@ class OutboundShipmentItemServiceImplTest {
     class WithNonExistingItemId {
 
       /**
-       * Given: 존재하지 않는 품목 ID 999 When: updateOutboundShipmentItem() 호출 Then: BusinessException 발생
+       * 존재하지 않는 품목 수정 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 품목 ID로 수정하려는 상황
+       *
+       * <p>관점: 대상 엔티티 부재 시 예외 처리가 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하지 않는 품목 ID 999 When: updateOutboundShipmentItem() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -264,7 +412,15 @@ class OutboundShipmentItemServiceImplTest {
     @DisplayName("존재하는 품목을 삭제하면")
     class WithExistingItem {
 
-      /** Given: ID가 1인 출고 품목이 존재함 When: deleteOutboundShipmentItem() 호출 Then: 출고 품목이 삭제됨 */
+      /**
+       * 출고 품목 삭제 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 출고 품목을 삭제하는 상황
+       *
+       * <p>관점: 출고 품목 엔티티 삭제가 올바르게 수행되는지 검증
+       *
+       * <p>Given: ID가 1인 출고 품목이 존재함 When: deleteOutboundShipmentItem() 호출 Then: 출고 품목이 삭제됨
+       */
       @Test
       @DisplayName("출고 품목을 삭제한다")
       void deletesOutboundShipmentItem() {
@@ -302,7 +458,14 @@ class OutboundShipmentItemServiceImplTest {
     class WithNonExistingShipmentId {
 
       /**
-       * Given: 존재하지 않는 출고 ID 999 When: deleteOutboundShipmentItem() 호출 Then: BusinessException 발생
+       * 존재하지 않는 출고의 품목 삭제 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 출고 ID로 품목을 삭제하려는 상황
+       *
+       * <p>관점: 부모 엔티티 부재 시 예외 처리가 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하지 않는 출고 ID 999 When: deleteOutboundShipmentItem() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -324,7 +487,14 @@ class OutboundShipmentItemServiceImplTest {
     class WithNonExistingItemId {
 
       /**
-       * Given: 존재하지 않는 품목 ID 999 When: deleteOutboundShipmentItem() 호출 Then: BusinessException 발생
+       * 존재하지 않는 품목 삭제 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 품목 ID로 삭제하려는 상황
+       *
+       * <p>관점: 대상 엔티티 부재 시 예외 처리가 올바르게 수행되는지 검증
+       *
+       * <p>Given: 존재하지 않는 품목 ID 999 When: deleteOutboundShipmentItem() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")

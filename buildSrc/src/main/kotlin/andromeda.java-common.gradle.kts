@@ -46,6 +46,7 @@ dependencies {
     "testImplementation"("org.testcontainers:testcontainers:2.0.3")
     "testImplementation"("org.testcontainers:testcontainers-junit-jupiter:2.0.3")
     "testImplementation"("org.testcontainers:testcontainers-postgresql:2.0.3")
+    "testImplementation"("org.springframework.boot:spring-boot-testcontainers")
 }
 
 // =============================================================================

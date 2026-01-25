@@ -36,7 +36,7 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
   /** 가용 재고가 있는 재고 목록 조회 (FIFO 정렬) */
   @Query(
       "SELECT i FROM Inventory i JOIN i.lot l "
-          + "WHERE i.product.id = :productId AND i.availableQuantity > 0 "
+          + "WHERE i.product.id = :productId AND (i.quantity - i.reservedQuantity) > 0 "
           + "ORDER BY l.manufactureDate ASC, l.id ASC")
   List<Inventory> findAvailableByProductIdOrderByFifo(@Param("productId") Long productId);
 

@@ -40,7 +40,15 @@ class RoleServiceImplTest {
     @DisplayName("존재하는 역할 ID로 조회하면")
     class WithExistingId {
 
-      /** Given: ID가 1인 역할이 존재함 When: getRole(1L) 호출 Then: 해당 역할 정보 반환 */
+      /**
+       * 역할 단건 조회 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 역할 ID로 조회 시 역할 정보를 정상적으로 반환한다.
+       *
+       * <p>관점: 역할 조회 기본 동작 검증
+       *
+       * <p>Given: ID가 1인 역할이 존재함 When: getRole(1L) 호출 Then: 해당 역할 정보 반환
+       */
       @Test
       @DisplayName("역할 정보를 반환한다")
       void returnsRoleInfo() {
@@ -64,7 +72,15 @@ class RoleServiceImplTest {
     @DisplayName("존재하지 않는 역할 ID로 조회하면")
     class WithNonExistingId {
 
-      /** Given: ID가 999인 역할이 존재하지 않음 When: getRole(999L) 호출 Then: BusinessException 발생 */
+      /**
+       * 역할 단건 조회 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 역할 ID로 조회 시 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 조회 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 역할이 존재하지 않음 When: getRole(999L) 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -88,7 +104,15 @@ class RoleServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 중복되지 않는 역할 코드를 가진 생성 커맨드 When: createRole() 호출 Then: 역할이 생성되고 정보가 반환됨 */
+      /**
+       * 역할 생성 - 정상 케이스
+       *
+       * <p>시나리오: 유효한 역할 정보로 생성 요청 시 역할이 생성되고 정보가 반환된다.
+       *
+       * <p>관점: 역할 생성 기본 동작 및 엔티티 저장 검증
+       *
+       * <p>Given: 중복되지 않는 역할 코드를 가진 생성 커맨드 When: createRole() 호출 Then: 역할이 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("역할을 생성하고 정보를 반환한다")
       void createsAndReturnsRoleInfo() {
@@ -127,7 +151,15 @@ class RoleServiceImplTest {
     @DisplayName("이미 존재하는 역할 코드로 호출하면")
     class WithDuplicateCode {
 
-      /** Given: 이미 존재하는 역할 코드 "ROLE_NEW" When: createRole() 호출 Then: BusinessException 발생 */
+      /**
+       * 역할 생성 - 코드 중복 예외 케이스
+       *
+       * <p>시나리오: 이미 존재하는 역할 코드로 생성 요청 시 예외가 발생한다.
+       *
+       * <p>관점: 역할 코드 유일성 제약 조건 검증
+       *
+       * <p>Given: 이미 존재하는 역할 코드 "ROLE_NEW" When: createRole() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -154,7 +186,15 @@ class RoleServiceImplTest {
     @DisplayName("존재하는 역할을 수정하면")
     class WithExistingRole {
 
-      /** Given: ID가 1인 역할이 존재함 When: updateRole() 호출 Then: 역할 정보가 수정되고 반환됨 */
+      /**
+       * 역할 수정 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 역할 정보를 수정하면 변경된 정보가 반환된다.
+       *
+       * <p>관점: 역할 수정 기본 동작 검증
+       *
+       * <p>Given: ID가 1인 역할이 존재함 When: updateRole() 호출 Then: 역할 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 역할 정보를 반환한다")
       void updatesAndReturnsRoleInfo() {
@@ -180,7 +220,15 @@ class RoleServiceImplTest {
     @DisplayName("존재하지 않는 역할을 수정하면")
     class WithNonExistingRole {
 
-      /** Given: ID가 999인 역할이 존재하지 않음 When: updateRole() 호출 Then: BusinessException 발생 */
+      /**
+       * 역할 수정 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 역할을 수정하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 수정 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 역할이 존재하지 않음 When: updateRole() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -208,7 +256,13 @@ class RoleServiceImplTest {
     class WithExistingRole {
 
       /**
-       * Given: ID가 1인 역할이 존재하고 사용 중인 사용자가 없음 When: deleteRole() 호출 Then: 역할이 비활성화됨 (soft delete)
+       * 역할 삭제 - 정상 케이스 (Soft Delete)
+       *
+       * <p>시나리오: 존재하는 역할을 삭제하면 비활성화(soft delete) 처리된다.
+       *
+       * <p>관점: 역할 삭제 시 물리적 삭제가 아닌 비활성화 처리 검증
+       *
+       * <p>Given: ID가 1인 역할이 존재하고 사용 중인 사용자가 없음 When: deleteRole() 호출 Then: 역할이 비활성화됨 (soft delete)
        */
       @Test
       @DisplayName("역할을 비활성화한다")
@@ -234,7 +288,15 @@ class RoleServiceImplTest {
     @DisplayName("존재하지 않는 역할을 삭제하면")
     class WithNonExistingRole {
 
-      /** Given: ID가 999인 역할이 존재하지 않음 When: deleteRole() 호출 Then: BusinessException 발생 */
+      /**
+       * 역할 삭제 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 역할을 삭제하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 삭제 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 역할이 존재하지 않음 When: deleteRole() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -253,7 +315,15 @@ class RoleServiceImplTest {
     @DisplayName("사용 중인 역할을 삭제하면")
     class WithRoleInUse {
 
-      /** Given: ID가 1인 역할이 사용자에 의해 사용 중 When: deleteRole() 호출 Then: BusinessException 발생 */
+      /**
+       * 역할 삭제 - 사용 중 예외 케이스
+       *
+       * <p>시나리오: 사용자에게 할당된 역할을 삭제하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 참조 무결성 보장을 위한 삭제 제한 검증 (FK 제약)
+       *
+       * <p>Given: ID가 1인 역할이 사용자에 의해 사용 중 When: deleteRole() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {

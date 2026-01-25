@@ -37,7 +37,9 @@ public class InboundReceiptServiceImpl implements InboundReceiptService {
   @Override
   public List<InboundReceiptInfo> getInboundReceipts(
       InboundReceiptSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // TODO: 검색 조건 적용 로직 추가 필요
+    var inboundReceipts = inboundReceiptRepository.findAll();
+    return inboundReceipts.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -109,19 +111,37 @@ public class InboundReceiptServiceImpl implements InboundReceiptService {
   @Transactional
   public InboundReceiptInfo inspectInboundReceipt(
       Long id, InspectInboundReceiptCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var inboundReceipt =
+        inboundReceiptRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INBOUND_001));
+
+    // PENDING → INSPECTING → INSPECTED 상태 전이
+    inboundReceipt.startInspection(context.userId());
+    inboundReceipt.completeInspection(context.userId());
+
+    return toInfo(inboundReceipt);
   }
 
   @Override
   @Transactional
   public InboundReceiptInfo completeInboundReceipt(
       Long id, CompleteInboundReceiptCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var inboundReceipt =
+        inboundReceiptRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INBOUND_001));
+
+    // INSPECTED → COMPLETED 상태 전이
+    inboundReceipt.complete(context.userId());
+
+    return toInfo(inboundReceipt);
   }
 
   @Override
   public List<InboundReceiptInfo> getPendingInspection(PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pendingReceipts = inboundReceiptRepository.findByStatus("PENDING");
+    return pendingReceipts.stream().map(this::toInfo).toList();
   }
 
   /** 입고 번호 생성 */

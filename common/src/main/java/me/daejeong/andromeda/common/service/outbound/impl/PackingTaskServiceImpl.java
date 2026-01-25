@@ -13,6 +13,7 @@ import me.daejeong.andromeda.common.exception.BusinessException;
 import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.outbound.PackingTaskRepository;
 import me.daejeong.andromeda.common.repository.outbound.PickingTaskRepository;
+import me.daejeong.andromeda.common.repository.user.UserRepository;
 import me.daejeong.andromeda.common.service.outbound.PackingTaskService;
 import me.daejeong.andromeda.common.support.PageRequest;
 import me.daejeong.andromeda.common.support.ServiceContext;
@@ -27,11 +28,20 @@ public class PackingTaskServiceImpl implements PackingTaskService {
 
   private final PackingTaskRepository packingTaskRepository;
   private final PickingTaskRepository pickingTaskRepository;
+  private final UserRepository userRepository;
 
   @Override
   public List<PackingTaskInfo> getPackingTasks(
       PackingTaskSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    List<PackingTask> packingTasks;
+
+    if (condition.status() != null) {
+      packingTasks = packingTaskRepository.findByStatus(condition.status());
+    } else {
+      packingTasks = packingTaskRepository.findAll();
+    }
+
+    return packingTasks.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -73,25 +83,56 @@ public class PackingTaskServiceImpl implements PackingTaskService {
   @Transactional
   public PackingTaskInfo assignPackingTask(
       Long id, AssignPackingTaskCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var packingTask =
+        packingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    var packer =
+        userRepository
+            .findByIdAndActiveTrue(command.packerId())
+            .orElseThrow(() -> new BusinessException(ErrorCode.USER_001));
+
+    packingTask.assign(packer, context.userId());
+
+    return toInfo(packingTask);
   }
 
   @Override
   @Transactional
   public PackingTaskInfo startPackingTask(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var packingTask =
+        packingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    packingTask.start(context.userId());
+
+    return toInfo(packingTask);
   }
 
   @Override
   @Transactional
   public PackingTaskInfo completePackingTask(
       Long id, CompletePackingTaskCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var packingTask =
+        packingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    packingTask.complete(
+        command.boxCount(), command.totalWeight(), command.completionNotes(), context.userId());
+
+    return toInfo(packingTask);
   }
 
   @Override
   public List<PackingTaskInfo> getMyPackingTasks(PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var packingTasks =
+        packingTaskRepository.findByPackerIdAndStatusIn(
+            context.userId(), List.of("ASSIGNED", "IN_PROGRESS"));
+
+    return packingTasks.stream().map(this::toInfo).toList();
   }
 
   private String generateTaskNumber() {

@@ -37,7 +37,15 @@ class UnitServiceImplTest {
     @DisplayName("존재하는 단위 코드로 조회하면")
     class WithExistingCode {
 
-      /** Given: 코드가 "EA"인 단위가 존재함 When: getUnit("EA") 호출 Then: 해당 단위 정보 반환 */
+      /**
+       * 단위 단건 조회 - 정상
+       *
+       * <p>시나리오: 존재하는 단위 코드로 조회 시 단위 정보를 반환한다
+       *
+       * <p>관점: Repository 조회 결과를 UnitInfo로 변환하여 반환하는지 검증
+       *
+       * <p>Given: 코드가 "EA"인 단위가 존재함 When: getUnit("EA") 호출 Then: 해당 단위 정보 반환
+       */
       @Test
       @DisplayName("단위 정보를 반환한다")
       void returnsUnitInfo() {
@@ -60,7 +68,13 @@ class UnitServiceImplTest {
     class WithNonExistingCode {
 
       /**
-       * Given: 코드가 "INVALID"인 단위가 존재하지 않음 When: getUnit("INVALID") 호출 Then: BusinessException 발생
+       * 단위 단건 조회 - 예외 (존재하지 않는 단위)
+       *
+       * <p>시나리오: 존재하지 않는 단위 코드로 조회 시 예외가 발생한다
+       *
+       * <p>관점: 조회 결과가 없을 때 적절한 예외 처리 검증
+       *
+       * <p>Given: 코드가 "INVALID"인 단위가 존재하지 않음 When: getUnit("INVALID") 호출 Then: BusinessException 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -85,7 +99,15 @@ class UnitServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 중복되지 않는 단위 코드를 가진 생성 커맨드 When: createUnit() 호출 Then: 단위가 생성되고 정보가 반환됨 */
+      /**
+       * 단위 생성 - 정상
+       *
+       * <p>시나리오: 유효한 생성 커맨드로 단위를 생성하고 정보를 반환한다
+       *
+       * <p>관점: 단위 엔티티가 올바르게 생성되고 저장되는지, 생성자 정보가 기록되는지 검증
+       *
+       * <p>Given: 중복되지 않는 단위 코드를 가진 생성 커맨드 When: createUnit() 호출 Then: 단위가 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("단위를 생성하고 정보를 반환한다")
       void createsAndReturnsUnitInfo() {
@@ -118,7 +140,15 @@ class UnitServiceImplTest {
     @DisplayName("이미 존재하는 코드로 호출하면")
     class WithDuplicateCode {
 
-      /** Given: 이미 존재하는 단위 코드 When: createUnit() 호출 Then: BusinessException 발생 */
+      /**
+       * 단위 생성 - 예외 (중복 코드)
+       *
+       * <p>시나리오: 이미 존재하는 단위 코드로 생성 시도 시 예외가 발생한다
+       *
+       * <p>관점: 단위 코드 중복 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 이미 존재하는 단위 코드 When: createUnit() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -145,7 +175,15 @@ class UnitServiceImplTest {
     @DisplayName("존재하는 단위를 수정하면")
     class WithExistingUnit {
 
-      /** Given: 코드가 "EA"인 단위가 존재함 When: updateUnit() 호출 Then: 단위 정보가 수정되고 반환됨 */
+      /**
+       * 단위 수정 - 정상
+       *
+       * <p>시나리오: 존재하는 단위를 유효한 커맨드로 수정하고 정보를 반환한다
+       *
+       * <p>관점: 단위 엔티티의 필드가 올바르게 수정되고 수정자 정보가 기록되는지 검증
+       *
+       * <p>Given: 코드가 "EA"인 단위가 존재함 When: updateUnit() 호출 Then: 단위 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 단위 정보를 반환한다")
       void updatesAndReturnsUnitInfo() {
@@ -171,7 +209,15 @@ class UnitServiceImplTest {
     @DisplayName("존재하지 않는 단위를 수정하면")
     class WithNonExistingUnit {
 
-      /** Given: 코드가 "INVALID"인 단위가 존재하지 않음 When: updateUnit() 호출 Then: BusinessException 발생 */
+      /**
+       * 단위 수정 - 예외 (존재하지 않는 단위)
+       *
+       * <p>시나리오: 존재하지 않는 단위를 수정 시도 시 예외가 발생한다
+       *
+       * <p>관점: 수정 대상 단위의 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 코드가 "INVALID"인 단위가 존재하지 않음 When: updateUnit() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -198,7 +244,15 @@ class UnitServiceImplTest {
     @DisplayName("존재하는 단위를 삭제하면")
     class WithExistingUnit {
 
-      /** Given: 코드가 "EA"인 단위가 존재함 When: deleteUnit() 호출 Then: 단위가 비활성화됨 (soft delete) */
+      /**
+       * 단위 삭제 - 정상
+       *
+       * <p>시나리오: 존재하는 단위를 삭제하면 비활성화(soft delete)된다
+       *
+       * <p>관점: 단위의 active 필드가 false로 변경되고 수정자 정보가 기록되는지 검증
+       *
+       * <p>Given: 코드가 "EA"인 단위가 존재함 When: deleteUnit() 호출 Then: 단위가 비활성화됨 (soft delete)
+       */
       @Test
       @DisplayName("단위를 비활성화한다")
       void deactivatesUnit() {
@@ -221,7 +275,15 @@ class UnitServiceImplTest {
     @DisplayName("존재하지 않는 단위를 삭제하면")
     class WithNonExistingUnit {
 
-      /** Given: 코드가 "INVALID"인 단위가 존재하지 않음 When: deleteUnit() 호출 Then: BusinessException 발생 */
+      /**
+       * 단위 삭제 - 예외 (존재하지 않는 단위)
+       *
+       * <p>시나리오: 존재하지 않는 단위를 삭제 시도 시 예외가 발생한다
+       *
+       * <p>관점: 삭제 대상 단위의 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 코드가 "INVALID"인 단위가 존재하지 않음 When: deleteUnit() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {

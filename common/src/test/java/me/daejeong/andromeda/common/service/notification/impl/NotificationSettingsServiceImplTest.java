@@ -42,7 +42,15 @@ class NotificationSettingsServiceImplTest {
     @DisplayName("설정이 존재하는 사용자가 조회하면")
     class WithExistingSettings {
 
-      /** Given: 사용자의 알림 설정이 존재함 When: getNotificationSettings(context) 호출 Then: 해당 설정 정보 반환 */
+      /**
+       * 알림 설정 조회 - 정상 (설정 존재)
+       *
+       * <p>시나리오: 이미 알림 설정이 존재하는 사용자가 설정을 조회하는 경우
+       *
+       * <p>관점: 기존 설정이 정상적으로 반환되는지 검증
+       *
+       * <p>Given: 사용자의 알림 설정이 존재함 When: getNotificationSettings(context) 호출 Then: 해당 설정 정보 반환
+       */
       @Test
       @DisplayName("알림 설정 정보를 반환한다")
       void returnsNotificationSettingsInfo() {
@@ -66,7 +74,14 @@ class NotificationSettingsServiceImplTest {
     class WithNonExistingSettings {
 
       /**
-       * Given: 사용자의 알림 설정이 존재하지 않음 When: getNotificationSettings(context) 호출 Then: 새 설정이 생성되어 반환됨
+       * 알림 설정 조회 - 정상 (설정 미존재, 자동 생성)
+       *
+       * <p>시나리오: 알림 설정이 없는 사용자가 설정을 조회하는 경우
+       *
+       * <p>관점: 설정이 없을 때 기본 설정이 자동 생성되어 반환되는지 검증
+       *
+       * <p>Given: 사용자의 알림 설정이 존재하지 않음 When: getNotificationSettings(context) 호출 Then: 새 설정이 생성되어
+       * 반환됨
        */
       @Test
       @DisplayName("새 설정을 생성하고 반환한다")
@@ -109,8 +124,14 @@ class NotificationSettingsServiceImplTest {
     class WithExistingSettings {
 
       /**
-       * Given: 사용자의 알림 설정이 존재함 When: updateNotificationSettings(command, context) 호출 Then: 설정이 수정되고
-       * 정보가 반환됨
+       * 알림 설정 수정 - 정상 (설정 존재)
+       *
+       * <p>시나리오: 기존 알림 설정이 있는 사용자가 설정을 수정하는 경우
+       *
+       * <p>관점: 기존 설정이 정상적으로 업데이트되는지 검증
+       *
+       * <p>Given: 사용자의 알림 설정이 존재함 When: updateNotificationSettings(command, context) 호출 Then: 설정이
+       * 수정되고 정보가 반환됨
        */
       @Test
       @DisplayName("수정된 알림 설정 정보를 반환한다")
@@ -136,7 +157,13 @@ class NotificationSettingsServiceImplTest {
     class WithNonExistingSettings {
 
       /**
-       * Given: 사용자의 알림 설정이 존재하지 않음 When: updateNotificationSettings(command, context) 호출 Then: 새
+       * 알림 설정 수정 - 정상 (설정 미존재, 자동 생성 후 수정)
+       *
+       * <p>시나리오: 알림 설정이 없는 사용자가 설정을 수정하려는 경우
+       *
+       * <p>관점: 설정이 없을 때 기본 설정 생성 후 수정 내용이 적용되는지 검증
+       *
+       * <p>Given: 사용자의 알림 설정이 존재하지 않음 When: updateNotificationSettings(command, context) 호출 Then: 새
        * 설정이 생성되고 수정 후 반환됨
        */
       @Test
@@ -174,7 +201,15 @@ class NotificationSettingsServiceImplTest {
     @DisplayName("존재하는 템플릿 ID로 조회하면")
     class WithExistingId {
 
-      /** Given: ID가 1인 템플릿이 존재함 When: getNotificationTemplate(1L, context) 호출 Then: 해당 템플릿 정보 반환 */
+      /**
+       * 알림 템플릿 단건 조회 - 정상
+       *
+       * <p>시나리오: 관리자가 존재하는 템플릿을 ID로 조회하는 경우
+       *
+       * <p>관점: 템플릿 정보가 정상적으로 반환되는지 검증
+       *
+       * <p>Given: ID가 1인 템플릿이 존재함 When: getNotificationTemplate(1L, context) 호출 Then: 해당 템플릿 정보 반환
+       */
       @Test
       @DisplayName("템플릿 정보를 반환한다")
       void returnsNotificationTemplateInfo() {
@@ -200,7 +235,13 @@ class NotificationSettingsServiceImplTest {
     class WithNonExistingId {
 
       /**
-       * Given: ID가 999인 템플릿이 존재하지 않음 When: getNotificationTemplate(999L, context) 호출 Then:
+       * 알림 템플릿 단건 조회 - 예외 (존재하지 않는 ID)
+       *
+       * <p>시나리오: 존재하지 않는 템플릿 ID로 조회를 시도하는 경우
+       *
+       * <p>관점: 존재하지 않는 리소스에 대한 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 템플릿이 존재하지 않음 When: getNotificationTemplate(999L, context) 호출 Then:
        * BusinessException 발생
        */
       @Test
@@ -228,7 +269,14 @@ class NotificationSettingsServiceImplTest {
     class WithValidCommand {
 
       /**
-       * Given: 중복되지 않는 타입을 가진 생성 커맨드 When: createNotificationTemplate() 호출 Then: 템플릿이 생성되고 정보가 반환됨
+       * 알림 템플릿 생성 - 정상
+       *
+       * <p>시나리오: 중복되지 않는 타입으로 새 템플릿을 생성하는 경우
+       *
+       * <p>관점: 템플릿 엔티티가 올바르게 생성되고 저장되는지 검증
+       *
+       * <p>Given: 중복되지 않는 타입을 가진 생성 커맨드 When: createNotificationTemplate() 호출 Then: 템플릿이 생성되고 정보가
+       * 반환됨
        */
       @Test
       @DisplayName("템플릿을 생성하고 정보를 반환한다")
@@ -269,8 +317,14 @@ class NotificationSettingsServiceImplTest {
     class WithDuplicateType {
 
       /**
-       * Given: 이미 존재하는 타입 "LOW_STOCK" When: createNotificationTemplate() 호출 Then: BusinessException
-       * 발생
+       * 알림 템플릿 생성 - 예외 (중복 타입)
+       *
+       * <p>시나리오: 이미 존재하는 타입으로 템플릿을 생성하려는 경우
+       *
+       * <p>관점: 중복 타입에 대한 비즈니스 규칙 검증
+       *
+       * <p>Given: 이미 존재하는 타입 "LOW_STOCK" When: createNotificationTemplate() 호출 Then:
+       * BusinessException 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -299,7 +353,15 @@ class NotificationSettingsServiceImplTest {
     @DisplayName("존재하는 템플릿을 수정하면")
     class WithExistingTemplate {
 
-      /** Given: ID가 1인 템플릿이 존재함 When: updateNotificationTemplate() 호출 Then: 템플릿이 수정되고 정보가 반환됨 */
+      /**
+       * 알림 템플릿 수정 - 정상
+       *
+       * <p>시나리오: 존재하는 템플릿의 내용을 수정하는 경우
+       *
+       * <p>관점: 템플릿 엔티티의 필드가 올바르게 업데이트되는지 검증
+       *
+       * <p>Given: ID가 1인 템플릿이 존재함 When: updateNotificationTemplate() 호출 Then: 템플릿이 수정되고 정보가 반환됨
+       */
       @Test
       @DisplayName("수정된 템플릿 정보를 반환한다")
       void updatesAndReturnsNotificationTemplateInfo() {
@@ -327,8 +389,14 @@ class NotificationSettingsServiceImplTest {
     class WithNonExistingTemplate {
 
       /**
-       * Given: ID가 999인 템플릿이 존재하지 않음 When: updateNotificationTemplate() 호출 Then: BusinessException
-       * 발생
+       * 알림 템플릿 수정 - 예외 (존재하지 않는 ID)
+       *
+       * <p>시나리오: 존재하지 않는 템플릿을 수정하려는 경우
+       *
+       * <p>관점: 존재하지 않는 리소스에 대한 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 템플릿이 존재하지 않음 When: updateNotificationTemplate() 호출 Then:
+       * BusinessException 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -359,7 +427,13 @@ class NotificationSettingsServiceImplTest {
     class WithExistingTemplate {
 
       /**
-       * Given: ID가 1인 템플릿이 존재함 When: deleteNotificationTemplate(1L, context) 호출 Then: 템플릿이 비활성화됨
+       * 알림 템플릿 삭제 - 정상 (소프트 삭제)
+       *
+       * <p>시나리오: 존재하는 템플릿을 삭제(비활성화)하는 경우
+       *
+       * <p>관점: 물리적 삭제가 아닌 논리적 삭제(비활성화)가 수행되는지 검증
+       *
+       * <p>Given: ID가 1인 템플릿이 존재함 When: deleteNotificationTemplate(1L, context) 호출 Then: 템플릿이 비활성화됨
        * (soft delete)
        */
       @Test
@@ -386,7 +460,13 @@ class NotificationSettingsServiceImplTest {
     class WithNonExistingTemplate {
 
       /**
-       * Given: ID가 999인 템플릿이 존재하지 않음 When: deleteNotificationTemplate(999L, context) 호출 Then:
+       * 알림 템플릿 삭제 - 예외 (존재하지 않는 ID)
+       *
+       * <p>시나리오: 존재하지 않는 템플릿을 삭제하려는 경우
+       *
+       * <p>관점: 존재하지 않는 리소스에 대한 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 템플릿이 존재하지 않음 When: deleteNotificationTemplate(999L, context) 호출 Then:
        * BusinessException 발생
        */
       @Test

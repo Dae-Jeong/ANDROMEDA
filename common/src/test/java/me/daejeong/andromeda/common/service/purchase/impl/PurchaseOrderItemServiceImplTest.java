@@ -51,7 +51,14 @@ class PurchaseOrderItemServiceImplTest {
     class WithExistingPurchaseOrderId {
 
       /**
-       * Given: ID가 1인 발주서와 2개의 품목이 존재함 When: getPurchaseOrderItems(1L, context) 호출 Then: 품목 목록 반환
+       * 발주서 품목 목록 조회 - 정상
+       *
+       * <p>시나리오: 존재하는 발주서 ID로 품목 목록 조회
+       *
+       * <p>관점: 발주서에 연결된 품목들이 Info DTO 리스트로 정상 반환되는지 검증
+       *
+       * <p>Given: ID가 1인 발주서와 2개의 품목이 존재함 When: getPurchaseOrderItems(1L, context) 호출 Then: 품목 목록
+       * 반환
        */
       @Test
       @DisplayName("품목 목록을 반환한다")
@@ -93,7 +100,13 @@ class PurchaseOrderItemServiceImplTest {
     class WithNonExistingPurchaseOrderId {
 
       /**
-       * Given: ID가 999인 발주서가 존재하지 않음 When: getPurchaseOrderItems(999L, context) 호출 Then:
+       * 발주서 품목 목록 조회 - 예외 (발주서 없음)
+       *
+       * <p>시나리오: 존재하지 않는 발주서 ID로 품목 목록 조회 시도
+       *
+       * <p>관점: 존재하지 않는 발주서 참조 시 적절한 비즈니스 예외가 발생하는지 검증
+       *
+       * <p>Given: ID가 999인 발주서가 존재하지 않음 When: getPurchaseOrderItems(999L, context) 호출 Then:
        * BusinessException 발생
        */
       @Test
@@ -120,7 +133,15 @@ class PurchaseOrderItemServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 존재하는 발주서, 제품, 단위 When: addPurchaseOrderItem() 호출 Then: 품목이 추가되고 정보가 반환됨 */
+      /**
+       * 발주서 품목 추가 - 정상
+       *
+       * <p>시나리오: 유효한 발주서, 제품, 단위로 품목 추가 요청
+       *
+       * <p>관점: 품목 엔티티가 정상 생성되고 저장되며, Info DTO로 변환되어 반환되는지 검증
+       *
+       * <p>Given: 존재하는 발주서, 제품, 단위 When: addPurchaseOrderItem() 호출 Then: 품목이 추가되고 정보가 반환됨
+       */
       @Test
       @DisplayName("품목을 추가하고 정보를 반환한다")
       void addsAndReturnsPurchaseOrderItemInfo() {
@@ -142,7 +163,7 @@ class PurchaseOrderItemServiceImplTest {
 
         given(purchaseOrderRepository.findById(1L)).willReturn(Optional.of(purchaseOrder));
         given(productRepository.findById(1L)).willReturn(Optional.of(product));
-        given(productUnitRepository.findByProductIdAndUnitCode(1L, "EA"))
+        given(productUnitRepository.findByProductIdAndUnit_Code(1L, "EA"))
             .willReturn(Optional.of(productUnit));
         given(purchaseOrderItemRepository.save(any(PurchaseOrderItem.class)))
             .willAnswer(
@@ -174,7 +195,15 @@ class PurchaseOrderItemServiceImplTest {
     @DisplayName("존재하지 않는 발주서 ID로 호출하면")
     class WithNonExistingPurchaseOrderId {
 
-      /** Given: 존재하지 않는 발주서 ID 999 When: addPurchaseOrderItem() 호출 Then: BusinessException 발생 */
+      /**
+       * 발주서 품목 추가 - 예외 (발주서 없음)
+       *
+       * <p>시나리오: 존재하지 않는 발주서 ID로 품목 추가 시도
+       *
+       * <p>관점: 유효하지 않은 발주서 참조 시 적절한 비즈니스 예외가 발생하는지 검증
+       *
+       * <p>Given: 존재하지 않는 발주서 ID 999 When: addPurchaseOrderItem() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -195,7 +224,15 @@ class PurchaseOrderItemServiceImplTest {
     @DisplayName("존재하지 않는 제품 ID로 호출하면")
     class WithNonExistingProductId {
 
-      /** Given: 존재하지 않는 제품 ID 999 When: addPurchaseOrderItem() 호출 Then: BusinessException 발생 */
+      /**
+       * 발주서 품목 추가 - 예외 (제품 없음)
+       *
+       * <p>시나리오: 존재하지 않는 제품 ID로 품목 추가 시도
+       *
+       * <p>관점: 유효하지 않은 제품 참조 시 적절한 비즈니스 예외가 발생하는지 검증
+       *
+       * <p>Given: 존재하지 않는 제품 ID 999 When: addPurchaseOrderItem() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -229,7 +266,15 @@ class PurchaseOrderItemServiceImplTest {
     @DisplayName("존재하는 품목을 수정하면")
     class WithExistingItem {
 
-      /** Given: ID가 1인 발주서와 품목이 존재함 When: updatePurchaseOrderItem() 호출 Then: 품목 정보가 수정되고 반환됨 */
+      /**
+       * 발주서 품목 수정 - 정상
+       *
+       * <p>시나리오: 존재하는 발주서와 품목 정보 수정 요청
+       *
+       * <p>관점: 품목 엔티티가 정상적으로 업데이트되고 Info DTO로 반환되는지 검증
+       *
+       * <p>Given: ID가 1인 발주서와 품목이 존재함 When: updatePurchaseOrderItem() 호출 Then: 품목 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 품목 정보를 반환한다")
       void updatesAndReturnsPurchaseOrderItemInfo() {
@@ -254,7 +299,7 @@ class PurchaseOrderItemServiceImplTest {
 
         given(purchaseOrderRepository.findById(1L)).willReturn(Optional.of(purchaseOrder));
         given(purchaseOrderItemRepository.findById(1L)).willReturn(Optional.of(item));
-        given(productUnitRepository.findByProductIdAndUnitCode(1L, "EA"))
+        given(productUnitRepository.findByProductIdAndUnit_Code(1L, "EA"))
             .willReturn(Optional.of(productUnit));
 
         // when
@@ -273,7 +318,14 @@ class PurchaseOrderItemServiceImplTest {
     class WithNonExistingItem {
 
       /**
-       * Given: ID가 999인 품목이 존재하지 않음 When: updatePurchaseOrderItem() 호출 Then: BusinessException 발생
+       * 발주서 품목 수정 - 예외 (품목 없음)
+       *
+       * <p>시나리오: 존재하지 않는 품목 ID로 수정 시도
+       *
+       * <p>관점: 존재하지 않는 품목 수정 시 적절한 비즈니스 예외가 발생하는지 검증
+       *
+       * <p>Given: ID가 999인 품목이 존재하지 않음 When: updatePurchaseOrderItem() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -308,7 +360,15 @@ class PurchaseOrderItemServiceImplTest {
     @DisplayName("존재하는 품목을 삭제하면")
     class WithExistingItem {
 
-      /** Given: ID가 1인 발주서와 품목이 존재함 When: deletePurchaseOrderItem() 호출 Then: 품목이 삭제됨 */
+      /**
+       * 발주서 품목 삭제 - 정상
+       *
+       * <p>시나리오: 존재하는 발주서의 품목 삭제 요청
+       *
+       * <p>관점: 품목 엔티티가 정상적으로 삭제되는지 검증 (물리적 삭제)
+       *
+       * <p>Given: ID가 1인 발주서와 품목이 존재함 When: deletePurchaseOrderItem() 호출 Then: 품목이 삭제됨
+       */
       @Test
       @DisplayName("품목을 삭제한다")
       void deletesThePurchaseOrderItem() {
@@ -342,7 +402,14 @@ class PurchaseOrderItemServiceImplTest {
     class WithNonExistingItem {
 
       /**
-       * Given: ID가 999인 품목이 존재하지 않음 When: deletePurchaseOrderItem() 호출 Then: BusinessException 발생
+       * 발주서 품목 삭제 - 예외 (품목 없음)
+       *
+       * <p>시나리오: 존재하지 않는 품목 삭제 시도
+       *
+       * <p>관점: 존재하지 않는 품목 삭제 시 적절한 비즈니스 예외가 발생하는지 검증
+       *
+       * <p>Given: ID가 999인 품목이 존재하지 않음 When: deletePurchaseOrderItem() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")

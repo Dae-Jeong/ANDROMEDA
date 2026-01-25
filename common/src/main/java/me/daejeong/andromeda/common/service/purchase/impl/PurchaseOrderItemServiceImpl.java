@@ -60,7 +60,7 @@ public class PurchaseOrderItemServiceImpl implements PurchaseOrderItemService {
     // 제품 단위 조회 (변환율 확인)
     var productUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(command.productId(), command.unit())
+            .findByProductIdAndUnit_Code(command.productId(), command.unit())
             .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_007));
 
     // 발주 품목 생성
@@ -101,7 +101,7 @@ public class PurchaseOrderItemServiceImpl implements PurchaseOrderItemService {
     // 제품 단위 조회 (변환율 확인)
     var productUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(item.getProduct().getId(), command.unit())
+            .findByProductIdAndUnit_Code(item.getProduct().getId(), command.unit())
             .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_007));
 
     // 품목 수정

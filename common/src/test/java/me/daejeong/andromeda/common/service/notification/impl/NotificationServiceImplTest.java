@@ -38,7 +38,15 @@ class NotificationServiceImplTest {
     @DisplayName("존재하는 알림 ID와 본인 알림이면")
     class WithExistingIdAndOwner {
 
-      /** Given: ID가 1인 알림이 존재하고 본인 소유임 When: getNotification(1L, context) 호출 Then: 해당 알림 정보 반환 */
+      /**
+       * 알림 단건 조회 - 정상
+       *
+       * <p>시나리오: 사용자가 본인 소유의 알림을 ID로 조회하는 경우
+       *
+       * <p>관점: 알림 조회 시 본인 소유 검증과 함께 정상적으로 알림 정보가 반환되는지 확인
+       *
+       * <p>Given: ID가 1인 알림이 존재하고 본인 소유임 When: getNotification(1L, context) 호출 Then: 해당 알림 정보 반환
+       */
       @Test
       @DisplayName("알림 정보를 반환한다")
       void returnsNotificationInfo() {
@@ -65,8 +73,14 @@ class NotificationServiceImplTest {
     class WithNonExistingId {
 
       /**
-       * Given: ID가 999인 알림이 존재하지 않음 When: getNotification(999L, context) 호출 Then: BusinessException
-       * 발생
+       * 알림 단건 조회 - 예외 (존재하지 않는 ID)
+       *
+       * <p>시나리오: 존재하지 않는 알림 ID로 조회를 시도하는 경우
+       *
+       * <p>관점: 존재하지 않는 리소스에 대한 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 알림이 존재하지 않음 When: getNotification(999L, context) 호출 Then:
+       * BusinessException 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -86,7 +100,13 @@ class NotificationServiceImplTest {
     class WithNonOwner {
 
       /**
-       * Given: ID가 1인 알림이 존재하지만 다른 사용자 소유임 When: getNotification(1L, context) 호출 Then:
+       * 알림 단건 조회 - 예외 (접근 권한 없음)
+       *
+       * <p>시나리오: 다른 사용자 소유의 알림을 조회하려는 경우
+       *
+       * <p>관점: 본인 소유가 아닌 알림에 대한 접근 제어 검증
+       *
+       * <p>Given: ID가 1인 알림이 존재하지만 다른 사용자 소유임 When: getNotification(1L, context) 호출 Then:
        * BusinessException 발생 (접근 권한 없음)
        */
       @Test
@@ -116,7 +136,15 @@ class NotificationServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 유효한 알림 생성 커맨드 When: createNotification() 호출 Then: 알림이 생성되고 정보가 반환됨 */
+      /**
+       * 알림 생성 - 정상
+       *
+       * <p>시나리오: 유효한 커맨드로 새 알림을 생성하는 경우
+       *
+       * <p>관점: 알림 엔티티가 올바르게 생성되고 저장되는지 검증
+       *
+       * <p>Given: 유효한 알림 생성 커맨드 When: createNotification() 호출 Then: 알림이 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("알림을 생성하고 정보를 반환한다")
       void createsAndReturnsNotificationInfo() {
@@ -162,7 +190,15 @@ class NotificationServiceImplTest {
     @DisplayName("존재하는 본인 알림을 읽음 처리하면")
     class WithExistingOwnNotification {
 
-      /** Given: ID가 1인 본인 소유 알림이 존재함 When: markAsRead(1L, context) 호출 Then: 알림이 읽음 처리되고 정보가 반환됨 */
+      /**
+       * 알림 읽음 처리 - 정상
+       *
+       * <p>시나리오: 본인 소유의 알림을 읽음 상태로 변경하는 경우
+       *
+       * <p>관점: 알림의 읽음 상태와 읽은 시간이 올바르게 업데이트되는지 검증
+       *
+       * <p>Given: ID가 1인 본인 소유 알림이 존재함 When: markAsRead(1L, context) 호출 Then: 알림이 읽음 처리되고 정보가 반환됨
+       */
       @Test
       @DisplayName("읽음 처리된 알림 정보를 반환한다")
       void marksAsReadAndReturnsInfo() {
@@ -189,7 +225,14 @@ class NotificationServiceImplTest {
     class WithNonExistingNotification {
 
       /**
-       * Given: ID가 999인 알림이 존재하지 않음 When: markAsRead(999L, context) 호출 Then: BusinessException 발생
+       * 알림 읽음 처리 - 예외 (존재하지 않는 ID)
+       *
+       * <p>시나리오: 존재하지 않는 알림을 읽음 처리하려는 경우
+       *
+       * <p>관점: 존재하지 않는 리소스에 대한 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 알림이 존재하지 않음 When: markAsRead(999L, context) 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -215,7 +258,15 @@ class NotificationServiceImplTest {
     @DisplayName("존재하는 본인 알림을 삭제하면")
     class WithExistingOwnNotification {
 
-      /** Given: ID가 1인 본인 소유 알림이 존재함 When: deleteNotification(1L, context) 호출 Then: 알림이 삭제됨 */
+      /**
+       * 알림 삭제 - 정상
+       *
+       * <p>시나리오: 본인 소유의 알림을 삭제하는 경우
+       *
+       * <p>관점: 본인 소유 검증 후 알림이 정상적으로 삭제되는지 검증
+       *
+       * <p>Given: ID가 1인 본인 소유 알림이 존재함 When: deleteNotification(1L, context) 호출 Then: 알림이 삭제됨
+       */
       @Test
       @DisplayName("알림을 삭제한다")
       void deletesNotification() {
@@ -239,7 +290,13 @@ class NotificationServiceImplTest {
     class WithNonExistingNotification {
 
       /**
-       * Given: ID가 999인 알림이 존재하지 않음 When: deleteNotification(999L, context) 호출 Then:
+       * 알림 삭제 - 예외 (존재하지 않는 ID)
+       *
+       * <p>시나리오: 존재하지 않는 알림을 삭제하려는 경우
+       *
+       * <p>관점: 존재하지 않는 리소스에 대한 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 알림이 존재하지 않음 When: deleteNotification(999L, context) 호출 Then:
        * BusinessException 발생
        */
       @Test
@@ -260,7 +317,13 @@ class NotificationServiceImplTest {
     class WithNonOwner {
 
       /**
-       * Given: ID가 1인 알림이 존재하지만 다른 사용자 소유임 When: deleteNotification(1L, context) 호출 Then:
+       * 알림 삭제 - 예외 (접근 권한 없음)
+       *
+       * <p>시나리오: 다른 사용자 소유의 알림을 삭제하려는 경우
+       *
+       * <p>관점: 본인 소유가 아닌 알림에 대한 접근 제어 검증
+       *
+       * <p>Given: ID가 1인 알림이 존재하지만 다른 사용자 소유임 When: deleteNotification(1L, context) 호출 Then:
        * BusinessException 발생 (접근 권한 없음)
        */
       @Test
@@ -290,7 +353,15 @@ class NotificationServiceImplTest {
     @DisplayName("읽지 않은 알림이 있으면")
     class WithUnreadNotifications {
 
-      /** Given: 사용자에게 읽지 않은 알림이 5개 있음 When: getUnreadCount(context) 호출 Then: 읽지 않은 알림 개수 5 반환 */
+      /**
+       * 읽지 않은 알림 개수 조회 - 정상 (알림 존재)
+       *
+       * <p>시나리오: 사용자에게 읽지 않은 알림이 있는 경우 개수를 조회
+       *
+       * <p>관점: 특정 사용자의 읽지 않은 알림 개수가 정확히 반환되는지 검증
+       *
+       * <p>Given: 사용자에게 읽지 않은 알림이 5개 있음 When: getUnreadCount(context) 호출 Then: 읽지 않은 알림 개수 5 반환
+       */
       @Test
       @DisplayName("읽지 않은 알림 개수를 반환한다")
       void returnsUnreadCount() {
@@ -310,7 +381,15 @@ class NotificationServiceImplTest {
     @DisplayName("읽지 않은 알림이 없으면")
     class WithNoUnreadNotifications {
 
-      /** Given: 사용자에게 읽지 않은 알림이 없음 When: getUnreadCount(context) 호출 Then: 0 반환 */
+      /**
+       * 읽지 않은 알림 개수 조회 - 경계 (알림 없음)
+       *
+       * <p>시나리오: 사용자에게 읽지 않은 알림이 없는 경우 개수를 조회
+       *
+       * <p>관점: 읽지 않은 알림이 없을 때 0이 반환되는지 검증 (경계값)
+       *
+       * <p>Given: 사용자에게 읽지 않은 알림이 없음 When: getUnreadCount(context) 호출 Then: 0 반환
+       */
       @Test
       @DisplayName("0을 반환한다")
       void returnsZero() {
@@ -337,7 +416,15 @@ class NotificationServiceImplTest {
     @DisplayName("호출하면")
     class WhenCalled {
 
-      /** Given: 사용자 컨텍스트 When: markAllAsRead(context) 호출 Then: 해당 사용자의 모든 알림이 읽음 처리됨 */
+      /**
+       * 모든 알림 읽음 처리 - 정상
+       *
+       * <p>시나리오: 사용자의 모든 알림을 일괄 읽음 처리하는 경우
+       *
+       * <p>관점: 특정 사용자의 모든 알림에 대해 읽음 처리 메서드가 호출되는지 검증
+       *
+       * <p>Given: 사용자 컨텍스트 When: markAllAsRead(context) 호출 Then: 해당 사용자의 모든 알림이 읽음 처리됨
+       */
       @Test
       @DisplayName("모든 알림을 읽음 처리한다")
       void marksAllAsRead() {

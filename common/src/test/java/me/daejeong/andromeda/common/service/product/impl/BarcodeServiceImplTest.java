@@ -42,8 +42,14 @@ class BarcodeServiceImplTest {
     class WithExistingBarcode {
 
       /**
-       * Given: 바코드 "8801234567890"이 존재함 When: getProductByBarcode("8801234567890") 호출 Then: 해당 상품
-       * 정보 반환
+       * 바코드로 상품 조회 - 정상
+       *
+       * <p>시나리오: 존재하는 바코드로 조회 시 해당 상품 정보를 반환한다
+       *
+       * <p>관점: 바코드를 통해 연결된 상품 정보를 ProductInfo로 변환하여 반환하는지 검증
+       *
+       * <p>Given: 바코드 "8801234567890"이 존재함 When: getProductByBarcode("8801234567890") 호출 Then: 해당
+       * 상품 정보 반환
        */
       @Test
       @DisplayName("상품 정보를 반환한다")
@@ -71,7 +77,13 @@ class BarcodeServiceImplTest {
     class WithNonExistingBarcode {
 
       /**
-       * Given: 바코드 "0000000000000"이 존재하지 않음 When: getProductByBarcode("0000000000000") 호출 Then:
+       * 바코드로 상품 조회 - 예외 (존재하지 않는 바코드)
+       *
+       * <p>시나리오: 존재하지 않는 바코드로 조회 시 예외가 발생한다
+       *
+       * <p>관점: 바코드 조회 결과가 없을 때 적절한 예외 처리 검증
+       *
+       * <p>Given: 바코드 "0000000000000"이 존재하지 않음 When: getProductByBarcode("0000000000000") 호출 Then:
        * BusinessException 발생
        */
       @Test
@@ -97,7 +109,15 @@ class BarcodeServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 중복되지 않는 바코드 값을 가진 생성 커맨드 When: createBarcode() 호출 Then: 바코드가 생성되고 정보가 반환됨 */
+      /**
+       * 바코드 생성 - 정상
+       *
+       * <p>시나리오: 유효한 생성 커맨드로 바코드를 생성하고 정보를 반환한다
+       *
+       * <p>관점: 바코드 엔티티가 올바르게 생성되고 저장되는지, 생성자 정보가 기록되는지 검증
+       *
+       * <p>Given: 중복되지 않는 바코드 값을 가진 생성 커맨드 When: createBarcode() 호출 Then: 바코드가 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("바코드를 생성하고 정보를 반환한다")
       void createsAndReturnsBarcodeInfo() {
@@ -138,7 +158,15 @@ class BarcodeServiceImplTest {
     @DisplayName("이미 존재하는 바코드로 호출하면")
     class WithDuplicateBarcode {
 
-      /** Given: 이미 존재하는 바코드 값 When: createBarcode() 호출 Then: BusinessException 발생 */
+      /**
+       * 바코드 생성 - 예외 (중복 바코드)
+       *
+       * <p>시나리오: 이미 존재하는 바코드 값으로 생성 시도 시 예외가 발생한다
+       *
+       * <p>관점: 바코드 값 중복 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 이미 존재하는 바코드 값 When: createBarcode() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -161,7 +189,15 @@ class BarcodeServiceImplTest {
     @DisplayName("존재하지 않는 상품에 바코드를 생성하면")
     class WithNonExistingProduct {
 
-      /** Given: 존재하지 않는 상품 ID When: createBarcode() 호출 Then: BusinessException 발생 */
+      /**
+       * 바코드 생성 - 예외 (존재하지 않는 상품)
+       *
+       * <p>시나리오: 존재하지 않는 상품에 바코드 생성 시도 시 예외가 발생한다
+       *
+       * <p>관점: 상품 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 존재하지 않는 상품 ID When: createBarcode() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -188,7 +224,15 @@ class BarcodeServiceImplTest {
     @DisplayName("존재하는 바코드를 수정하면")
     class WithExistingBarcode {
 
-      /** Given: ID가 1인 바코드가 존재함 When: updateBarcode() 호출 Then: 바코드 정보가 수정되고 반환됨 */
+      /**
+       * 바코드 수정 - 정상
+       *
+       * <p>시나리오: 존재하는 바코드를 유효한 커맨드로 수정하고 정보를 반환한다
+       *
+       * <p>관점: 바코드 엔티티의 필드가 올바르게 수정되고 수정자 정보가 기록되는지 검증
+       *
+       * <p>Given: ID가 1인 바코드가 존재함 When: updateBarcode() 호출 Then: 바코드 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 바코드 정보를 반환한다")
       void updatesAndReturnsBarcodeInfo() {
@@ -216,7 +260,15 @@ class BarcodeServiceImplTest {
     @DisplayName("존재하지 않는 바코드를 수정하면")
     class WithNonExistingBarcode {
 
-      /** Given: ID가 999인 바코드가 존재하지 않음 When: updateBarcode() 호출 Then: BusinessException 발생 */
+      /**
+       * 바코드 수정 - 예외 (존재하지 않는 바코드)
+       *
+       * <p>시나리오: 존재하지 않는 바코드를 수정 시도 시 예외가 발생한다
+       *
+       * <p>관점: 수정 대상 바코드의 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: ID가 999인 바코드가 존재하지 않음 When: updateBarcode() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -238,7 +290,14 @@ class BarcodeServiceImplTest {
     class WithDifferentProductBarcode {
 
       /**
-       * Given: 상품 ID 2에 속한 바코드를 상품 ID 1에서 수정 시도 When: updateBarcode() 호출 Then: BusinessException 발생
+       * 바코드 수정 - 예외 (다른 상품의 바코드)
+       *
+       * <p>시나리오: 다른 상품에 속한 바코드를 수정 시도 시 예외가 발생한다
+       *
+       * <p>관점: 바코드와 상품 간의 소유권 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: 상품 ID 2에 속한 바코드를 상품 ID 1에서 수정 시도 When: updateBarcode() 호출 Then: BusinessException
+       * 발생
        */
       @Test
       @DisplayName("BusinessException을 던진다")
@@ -271,7 +330,15 @@ class BarcodeServiceImplTest {
     @DisplayName("존재하는 바코드를 삭제하면")
     class WithExistingBarcode {
 
-      /** Given: ID가 1인 바코드가 존재함 When: deleteBarcode() 호출 Then: 바코드가 비활성화됨 (soft delete) */
+      /**
+       * 바코드 삭제 - 정상
+       *
+       * <p>시나리오: 존재하는 바코드를 삭제하면 비활성화(soft delete)된다
+       *
+       * <p>관점: 바코드의 active 필드가 false로 변경되고 수정자 정보가 기록되는지 검증
+       *
+       * <p>Given: ID가 1인 바코드가 존재함 When: deleteBarcode() 호출 Then: 바코드가 비활성화됨 (soft delete)
+       */
       @Test
       @DisplayName("바코드를 비활성화한다")
       void deactivatesBarcode() {
@@ -298,7 +365,15 @@ class BarcodeServiceImplTest {
     @DisplayName("존재하지 않는 바코드를 삭제하면")
     class WithNonExistingBarcode {
 
-      /** Given: ID가 999인 바코드가 존재하지 않음 When: deleteBarcode() 호출 Then: BusinessException 발생 */
+      /**
+       * 바코드 삭제 - 예외 (존재하지 않는 바코드)
+       *
+       * <p>시나리오: 존재하지 않는 바코드를 삭제 시도 시 예외가 발생한다
+       *
+       * <p>관점: 삭제 대상 바코드의 존재 여부 검증 로직이 올바르게 동작하는지 검증
+       *
+       * <p>Given: ID가 999인 바코드가 존재하지 않음 When: deleteBarcode() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {

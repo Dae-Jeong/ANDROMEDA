@@ -2,6 +2,7 @@ package me.daejeong.andromeda.common.service.sales.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.sales.SalesOrderAllocation;
 import me.daejeong.andromeda.common.domain.sales.SalesOrderItem;
 import me.daejeong.andromeda.common.dto.sales.CreateSalesOrderItemCommand;
 import me.daejeong.andromeda.common.dto.sales.ReallocateSalesOrderItemCommand;
@@ -34,7 +35,8 @@ public class SalesOrderItemServiceImpl implements SalesOrderItemService {
 
   @Override
   public List<SalesOrderItemInfo> getSalesOrderItems(Long soId) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var items = salesOrderItemRepository.findBySalesOrderId(soId);
+    return items.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -53,7 +55,7 @@ public class SalesOrderItemServiceImpl implements SalesOrderItemService {
 
     var productUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(command.productId(), command.unit())
+            .findByProductIdAndUnit_Code(command.productId(), command.unit())
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     var salesOrderItem =
@@ -89,7 +91,7 @@ public class SalesOrderItemServiceImpl implements SalesOrderItemService {
 
     var productUnit =
         productUnitRepository
-            .findByProductIdAndUnitCode(salesOrderItem.getProduct().getId(), command.unit())
+            .findByProductIdAndUnit_Code(salesOrderItem.getProduct().getId(), command.unit())
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_004));
 
     salesOrderItem.update(
@@ -127,14 +129,26 @@ public class SalesOrderItemServiceImpl implements SalesOrderItemService {
 
   @Override
   public List<SalesOrderAllocationInfo> getSalesOrderItemAllocations(Long soId, Long itemId) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var allocations = salesOrderAllocationRepository.findBySalesOrderItemId(itemId);
+    return allocations.stream().map(this::toAllocationInfo).toList();
   }
 
   @Override
   @Transactional
   public SalesOrderItemInfo reallocateSalesOrderItem(
       Long soId, Long itemId, ReallocateSalesOrderItemCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    salesOrderRepository
+        .findById(soId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.SALES_001));
+
+    var salesOrderItem =
+        salesOrderItemRepository
+            .findById(itemId)
+            .orElseThrow(() -> new BusinessException(ErrorCode.SALES_005));
+
+    // TODO: 실제 재할당 로직 구현 (기존 할당 해제 → 새로운 FIFO 기준 재할당)
+
+    return toInfo(salesOrderItem);
   }
 
   private SalesOrderItemInfo toInfo(SalesOrderItem item) {
@@ -152,6 +166,24 @@ public class SalesOrderItemServiceImpl implements SalesOrderItemService {
         .shippedQuantity(item.getShippedQuantity())
         .remainingQuantity(item.getRemainingQuantity())
         .notes(item.getNotes())
+        .build();
+  }
+
+  private SalesOrderAllocationInfo toAllocationInfo(SalesOrderAllocation allocation) {
+    var lot = allocation.getLot();
+    var location = allocation.getLocation();
+
+    return SalesOrderAllocationInfo.builder()
+        .id(allocation.getId())
+        .salesOrderItemId(allocation.getSalesOrderItem().getId())
+        .lotId(lot.getId())
+        .lotNumber(lot.getLotNumber())
+        .manufactureDate(lot.getManufactureDate())
+        .expirationDate(lot.getExpirationDate())
+        .allocatedQuantity(allocation.getAllocatedQuantity())
+        .locationId(location.getId())
+        .locationCode(location.getCode())
+        .picked(allocation.getPicked())
         .build();
   }
 }

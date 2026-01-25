@@ -59,7 +59,7 @@ public class OutboundShipmentFixture {
 
   /** 출고 발송 커맨드 */
   public static ShipOutboundCommand shipOutboundCommand() {
-    return new ShipOutboundCommand("CJ대한통운", "1234567890");
+    return new ShipOutboundCommand("CJ대한통운", "1234567890", "배송 출발");
   }
 
   /** 출고 완료 커맨드 */

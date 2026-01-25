@@ -14,5 +14,5 @@ public interface RolePermissionRepository extends JpaRepository<RolePermission, 
   void deleteByRoleId(Long roleId);
 
   /** 역할에 특정 권한 존재 여부 확인 */
-  boolean existsByRoleIdAndPermissionId(Long roleId, Long permissionId);
+  boolean existsByRoleIdAndPermission_Code(Long roleId, String permissionCode);
 }

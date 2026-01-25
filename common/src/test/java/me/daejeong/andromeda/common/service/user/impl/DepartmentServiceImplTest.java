@@ -40,7 +40,15 @@ class DepartmentServiceImplTest {
     @DisplayName("존재하는 부서 ID로 조회하면")
     class WithExistingId {
 
-      /** Given: ID가 1인 부서가 존재함 When: getDepartment(1L) 호출 Then: 해당 부서 정보 반환 */
+      /**
+       * 부서 단건 조회 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 부서 ID로 조회 시 부서 정보를 정상적으로 반환한다.
+       *
+       * <p>관점: 부서 조회 기본 동작 검증
+       *
+       * <p>Given: ID가 1인 부서가 존재함 When: getDepartment(1L) 호출 Then: 해당 부서 정보 반환
+       */
       @Test
       @DisplayName("부서 정보를 반환한다")
       void returnsDepartmentInfo() {
@@ -64,7 +72,15 @@ class DepartmentServiceImplTest {
     @DisplayName("존재하지 않는 부서 ID로 조회하면")
     class WithNonExistingId {
 
-      /** Given: ID가 999인 부서가 존재하지 않음 When: getDepartment(999L) 호출 Then: BusinessException 발생 */
+      /**
+       * 부서 단건 조회 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 부서 ID로 조회 시 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 조회 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 부서가 존재하지 않음 When: getDepartment(999L) 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -88,7 +104,15 @@ class DepartmentServiceImplTest {
     @DisplayName("유효한 커맨드로 호출하면")
     class WithValidCommand {
 
-      /** Given: 중복되지 않는 부서 코드를 가진 생성 커맨드 When: createDepartment() 호출 Then: 부서가 생성되고 정보가 반환됨 */
+      /**
+       * 부서 생성 - 정상 케이스
+       *
+       * <p>시나리오: 유효한 부서 정보로 생성 요청 시 부서가 생성되고 정보가 반환된다.
+       *
+       * <p>관점: 부서 생성 기본 동작 및 엔티티 저장 검증
+       *
+       * <p>Given: 중복되지 않는 부서 코드를 가진 생성 커맨드 When: createDepartment() 호출 Then: 부서가 생성되고 정보가 반환됨
+       */
       @Test
       @DisplayName("부서를 생성하고 정보를 반환한다")
       void createsAndReturnsDepartmentInfo() {
@@ -127,7 +151,15 @@ class DepartmentServiceImplTest {
     @DisplayName("이미 존재하는 부서 코드로 호출하면")
     class WithDuplicateCode {
 
-      /** Given: 이미 존재하는 부서 코드 "DEPT-NEW" When: createDepartment() 호출 Then: BusinessException 발생 */
+      /**
+       * 부서 생성 - 코드 중복 예외 케이스
+       *
+       * <p>시나리오: 이미 존재하는 부서 코드로 생성 요청 시 예외가 발생한다.
+       *
+       * <p>관점: 부서 코드 유일성 제약 조건 검증
+       *
+       * <p>Given: 이미 존재하는 부서 코드 "DEPT-NEW" When: createDepartment() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -147,7 +179,15 @@ class DepartmentServiceImplTest {
     @DisplayName("상위 부서를 지정하여 호출하면")
     class WithParentDepartment {
 
-      /** Given: 상위 부서 ID가 지정된 생성 커맨드 When: createDepartment() 호출 Then: 상위 부서가 설정된 부서가 생성됨 */
+      /**
+       * 부서 생성 - 상위 부서 지정 케이스
+       *
+       * <p>시나리오: 상위 부서를 지정하여 하위 부서를 생성하면 계층 구조가 설정된다.
+       *
+       * <p>관점: 부서 계층 구조(트리) 생성 기능 검증
+       *
+       * <p>Given: 상위 부서 ID가 지정된 생성 커맨드 When: createDepartment() 호출 Then: 상위 부서가 설정된 부서가 생성됨
+       */
       @Test
       @DisplayName("상위 부서가 설정된 부서를 생성한다")
       void createsWithParentDepartment() {
@@ -187,7 +227,15 @@ class DepartmentServiceImplTest {
     @DisplayName("존재하는 부서를 수정하면")
     class WithExistingDepartment {
 
-      /** Given: ID가 1인 부서가 존재함 When: updateDepartment() 호출 Then: 부서 정보가 수정되고 반환됨 */
+      /**
+       * 부서 수정 - 정상 케이스
+       *
+       * <p>시나리오: 존재하는 부서 정보를 수정하면 변경된 정보가 반환된다.
+       *
+       * <p>관점: 부서 수정 기본 동작 검증
+       *
+       * <p>Given: ID가 1인 부서가 존재함 When: updateDepartment() 호출 Then: 부서 정보가 수정되고 반환됨
+       */
       @Test
       @DisplayName("수정된 부서 정보를 반환한다")
       void updatesAndReturnsDepartmentInfo() {
@@ -213,7 +261,15 @@ class DepartmentServiceImplTest {
     @DisplayName("존재하지 않는 부서를 수정하면")
     class WithNonExistingDepartment {
 
-      /** Given: ID가 999인 부서가 존재하지 않음 When: updateDepartment() 호출 Then: BusinessException 발생 */
+      /**
+       * 부서 수정 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 부서를 수정하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 수정 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 부서가 존재하지 않음 When: updateDepartment() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -241,8 +297,14 @@ class DepartmentServiceImplTest {
     class WithExistingDepartment {
 
       /**
-       * Given: ID가 1인 부서가 존재하고 하위 부서 및 소속 사용자가 없음 When: deleteDepartment() 호출 Then: 부서가 비활성화됨 (soft
-       * delete)
+       * 부서 삭제 - 정상 케이스 (Soft Delete)
+       *
+       * <p>시나리오: 존재하는 부서를 삭제하면 비활성화(soft delete) 처리된다.
+       *
+       * <p>관점: 부서 삭제 시 물리적 삭제가 아닌 비활성화 처리 검증
+       *
+       * <p>Given: ID가 1인 부서가 존재하고 하위 부서 및 소속 사용자가 없음 When: deleteDepartment() 호출 Then: 부서가 비활성화됨
+       * (soft delete)
        */
       @Test
       @DisplayName("부서를 비활성화한다")
@@ -269,7 +331,15 @@ class DepartmentServiceImplTest {
     @DisplayName("존재하지 않는 부서를 삭제하면")
     class WithNonExistingDepartment {
 
-      /** Given: ID가 999인 부서가 존재하지 않음 When: deleteDepartment() 호출 Then: BusinessException 발생 */
+      /**
+       * 부서 삭제 - 예외 케이스
+       *
+       * <p>시나리오: 존재하지 않는 부서를 삭제하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 존재하지 않는 리소스 삭제 시 적절한 예외 처리 검증
+       *
+       * <p>Given: ID가 999인 부서가 존재하지 않음 When: deleteDepartment() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -288,7 +358,15 @@ class DepartmentServiceImplTest {
     @DisplayName("하위 부서가 있는 부서를 삭제하면")
     class WithChildDepartments {
 
-      /** Given: ID가 1인 부서에 하위 부서가 존재함 When: deleteDepartment() 호출 Then: BusinessException 발생 */
+      /**
+       * 부서 삭제 - 하위 부서 존재 예외 케이스
+       *
+       * <p>시나리오: 하위 부서가 있는 부서를 삭제하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 계층 구조 무결성 보장을 위한 삭제 제한 검증
+       *
+       * <p>Given: ID가 1인 부서에 하위 부서가 존재함 When: deleteDepartment() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {
@@ -310,7 +388,15 @@ class DepartmentServiceImplTest {
     @DisplayName("소속 사용자가 있는 부서를 삭제하면")
     class WithDepartmentUsers {
 
-      /** Given: ID가 1인 부서에 소속 사용자가 존재함 When: deleteDepartment() 호출 Then: BusinessException 발생 */
+      /**
+       * 부서 삭제 - 소속 사용자 존재 예외 케이스
+       *
+       * <p>시나리오: 소속 사용자가 있는 부서를 삭제하려고 하면 예외가 발생한다.
+       *
+       * <p>관점: 참조 무결성 보장을 위한 삭제 제한 검증 (FK 제약)
+       *
+       * <p>Given: ID가 1인 부서에 소속 사용자가 존재함 When: deleteDepartment() 호출 Then: BusinessException 발생
+       */
       @Test
       @DisplayName("BusinessException을 던진다")
       void throwsBusinessException() {

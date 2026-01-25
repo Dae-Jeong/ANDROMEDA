@@ -25,7 +25,7 @@ public class InventoryTransactionServiceImpl implements InventoryTransactionServ
   @Override
   public List<InventoryTransactionInfo> getTransactions(
       InventoryTransactionSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return inventoryTransactionRepository.findAll().stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -41,25 +41,39 @@ public class InventoryTransactionServiceImpl implements InventoryTransactionServ
   @Override
   public List<InventoryTransactionInfo> getTransactionsByReference(
       String referenceType, Long referenceId, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return inventoryTransactionRepository
+        .findByReferenceTypeAndReferenceId(referenceType, referenceId)
+        .stream()
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override
   public List<InventoryTransactionInfo> getTransactionsByProduct(
       Long productId, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return inventoryTransactionRepository
+        .findByProductIdOrderByTransactionAtDesc(productId)
+        .stream()
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override
   public List<InventoryTransactionInfo> getTransactionsByLot(
       Long lotId, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return inventoryTransactionRepository.findByLotIdOrderByTransactionAtDesc(lotId).stream()
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override
   public List<InventoryTransactionInfo> getTransactionsByLocation(
       Long locationId, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return inventoryTransactionRepository
+        .findByLocationIdOrderByTransactionAtDesc(locationId)
+        .stream()
+        .map(this::toInfo)
+        .toList();
   }
 
   private InventoryTransactionInfo toInfo(InventoryTransaction transaction) {

@@ -12,11 +12,11 @@ public interface ProductUnitRepository extends JpaRepository<ProductUnit, Long> 
   List<ProductUnit> findByProductId(Long productId);
 
   /** 제품 ID와 단위 코드로 조회 */
-  Optional<ProductUnit> findByProductIdAndUnitCode(Long productId, String unitCode);
+  Optional<ProductUnit> findByProductIdAndUnit_Code(Long productId, String unitCode);
 
   /** 제품 ID와 단위 코드 존재 여부 확인 */
-  boolean existsByProductIdAndUnitCode(Long productId, String unitCode);
+  boolean existsByProductIdAndUnit_Code(Long productId, String unitCode);
 
   /** 특정 단위를 사용하는 제품 단위 존재 여부 확인 */
-  boolean existsByUnitCode(String unitCode);
+  boolean existsByUnit_Code(String unitCode);
 }

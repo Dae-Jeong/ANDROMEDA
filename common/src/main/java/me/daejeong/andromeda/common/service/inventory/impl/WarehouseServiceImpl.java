@@ -32,7 +32,22 @@ public class WarehouseServiceImpl implements WarehouseService {
   @Override
   public List<WarehouseInfo> getWarehouses(
       WarehouseSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return warehouseRepository.findAll().stream()
+        .filter(
+            w -> {
+              if (condition.name() != null && !w.getName().contains(condition.name())) {
+                return false;
+              }
+              if (condition.code() != null && !w.getCode().contains(condition.code())) {
+                return false;
+              }
+              if (condition.active() != null && !condition.active().equals(w.getActive())) {
+                return false;
+              }
+              return true;
+            })
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override
@@ -104,7 +119,33 @@ public class WarehouseServiceImpl implements WarehouseService {
   @Override
   public List<LocationInfo> getWarehouseLocations(
       Long id, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    warehouseRepository
+        .findById(id)
+        .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_006));
+
+    return locationRepository.findByWarehouseId(id).stream().map(this::toLocationInfo).toList();
+  }
+
+  private LocationInfo toLocationInfo(
+      me.daejeong.andromeda.common.domain.inventory.Location location) {
+    return LocationInfo.builder()
+        .id(location.getId())
+        .warehouseId(location.getWarehouse().getId())
+        .warehouseName(location.getWarehouse().getName())
+        .code(location.getCode())
+        .name(location.getName())
+        .zone(location.getZone())
+        .aisle(location.getAisle())
+        .rack(location.getRack())
+        .level(location.getLevel())
+        .locationType(location.getLocationType())
+        .description(location.getDescription())
+        .active(location.getActive())
+        .createdAt(location.getCreatedAt())
+        .createdBy(location.getCreatedBy())
+        .updatedAt(location.getUpdatedAt())
+        .updatedBy(location.getUpdatedBy())
+        .build();
   }
 
   private WarehouseInfo toInfo(Warehouse warehouse) {

@@ -111,7 +111,7 @@ public class CategoryServiceImpl implements CategoryService {
     if (!categoryRepository.existsById(id)) {
       throw new BusinessException(ErrorCode.PRODUCT_005);
     }
-    return categoryRepository.findByParentId(id).stream().map(this::toInfo).toList();
+    return categoryRepository.findByParentCategoryId(id).stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -123,7 +123,7 @@ public class CategoryServiceImpl implements CategoryService {
   @Override
   public List<CategoryInfo> getCategoryTree() {
     // 최상위 카테고리부터 조회
-    return categoryRepository.findByParentIsNull().stream().map(this::toInfo).toList();
+    return categoryRepository.findByParentCategoryIsNull().stream().map(this::toInfo).toList();
   }
 
   @Override

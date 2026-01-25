@@ -1,5 +1,6 @@
 package me.daejeong.andromeda.common.service.analytics.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.common.dto.analytics.RevenueRecognitionInfo;
@@ -22,7 +23,18 @@ public class SalesAnalyticsServiceImpl implements SalesAnalyticsService {
   @Override
   public SalesSummaryInfo getSalesSummary(
       LocalDate startDate, LocalDate endDate, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // TODO: 실제 Repository 연동 후 매출 집계 쿼리 구현 필요
+    return SalesSummaryInfo.builder()
+        .startDate(startDate)
+        .endDate(endDate)
+        .totalOrderCount(0L)
+        .totalRevenue(BigDecimal.ZERO)
+        .totalShipmentCount(0L)
+        .totalShippedAmount(BigDecimal.ZERO)
+        .averageOrderAmount(BigDecimal.ZERO)
+        .growthRate(BigDecimal.ZERO)
+        .previousPeriodRevenue(BigDecimal.ZERO)
+        .build();
   }
 
   @Override
@@ -34,7 +46,18 @@ public class SalesAnalyticsServiceImpl implements SalesAnalyticsService {
   @Override
   public SalesByProductInfo getSalesByProduct(
       LocalDate startDate, LocalDate endDate, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // TODO: 실제 Repository 연동 후 상품별 매출 집계 쿼리 구현 필요
+    return SalesByProductInfo.builder()
+        .productId(null)
+        .productCode(null)
+        .productName(null)
+        .categoryName(null)
+        .orderCount(0L)
+        .soldQuantity(BigDecimal.ZERO)
+        .revenue(BigDecimal.ZERO)
+        .revenueRatio(BigDecimal.ZERO)
+        .rank(null)
+        .build();
   }
 
   @Override

@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface LocationRepository extends JpaRepository<Location, Long> {
 
   /** 활성 로케이션 조회 */
-  Optional<Location> findByIdAndIsActiveTrue(Long id);
+  Optional<Location> findByIdAndActiveTrue(Long id);
 
   /** 로케이션 코드로 조회 */
   Optional<Location> findByCode(String code);

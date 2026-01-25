@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /** 공급사 Repository */
 public interface SupplierRepository extends JpaRepository<Supplier, Long> {
 
-  /** 삭제되지 않은 공급사 조회 */
-  Optional<Supplier> findByIdAndDeletedAtIsNull(Long id);
+  /** 활성화된 공급사 조회 */
+  Optional<Supplier> findByIdAndActiveTrue(Long id);
 
   /** 공급사 코드로 조회 */
   Optional<Supplier> findByCode(String code);

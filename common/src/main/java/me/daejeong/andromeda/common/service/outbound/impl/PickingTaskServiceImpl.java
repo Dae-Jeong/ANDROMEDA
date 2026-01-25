@@ -14,6 +14,7 @@ import me.daejeong.andromeda.common.exception.BusinessException;
 import me.daejeong.andromeda.common.exception.ErrorCode;
 import me.daejeong.andromeda.common.repository.outbound.PickingTaskRepository;
 import me.daejeong.andromeda.common.repository.sales.SalesOrderRepository;
+import me.daejeong.andromeda.common.repository.user.UserRepository;
 import me.daejeong.andromeda.common.service.outbound.PickingTaskService;
 import me.daejeong.andromeda.common.support.PageRequest;
 import me.daejeong.andromeda.common.support.ServiceContext;
@@ -28,11 +29,20 @@ public class PickingTaskServiceImpl implements PickingTaskService {
 
   private final PickingTaskRepository pickingTaskRepository;
   private final SalesOrderRepository salesOrderRepository;
+  private final UserRepository userRepository;
 
   @Override
   public List<PickingTaskInfo> getPickingTasks(
       PickingTaskSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    List<PickingTask> pickingTasks;
+
+    if (condition.status() != null) {
+      pickingTasks = pickingTaskRepository.findByStatus(condition.status());
+    } else {
+      pickingTasks = pickingTaskRepository.findAll();
+    }
+
+    return pickingTasks.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -73,30 +83,73 @@ public class PickingTaskServiceImpl implements PickingTaskService {
   @Transactional
   public PickingTaskInfo assignPickingTask(
       Long id, AssignPickingTaskCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pickingTask =
+        pickingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    var picker =
+        userRepository
+            .findByIdAndActiveTrue(command.pickerId())
+            .orElseThrow(() -> new BusinessException(ErrorCode.USER_001));
+
+    pickingTask.assign(picker, context.userId());
+
+    return toInfo(pickingTask);
   }
 
   @Override
   @Transactional
   public PickingTaskInfo startPickingTask(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pickingTask =
+        pickingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    pickingTask.start(context.userId());
+
+    return toInfo(pickingTask);
   }
 
   @Override
   @Transactional
   public PickingTaskInfo completePickingTask(
       Long id, CompletePickingTaskCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pickingTask =
+        pickingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    pickingTask.complete(context.userId());
+
+    return toInfo(pickingTask);
   }
 
   @Override
   public List<PickingTaskLotInfo> getPickingTaskLots(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pickingTask =
+        pickingTaskRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.OUTBOUND_001));
+
+    // LOT 목록 정보 조회 (현재는 빈 목록 반환, 향후 실제 LOT 조회 로직 구현 필요)
+    return List.of(
+        PickingTaskLotInfo.builder()
+            .pickingTaskId(pickingTask.getId())
+            .orderNumber(pickingTask.getSalesOrder().getOrderNumber())
+            .totalItemCount(0)
+            .completedItemCount(0)
+            .lots(List.of())
+            .build());
   }
 
   @Override
   public List<PickingTaskInfo> getMyPickingTasks(PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var pickingTasks =
+        pickingTaskRepository.findByPickerIdAndStatusIn(
+            context.userId(), List.of("ASSIGNED", "IN_PROGRESS"));
+
+    return pickingTasks.stream().map(this::toInfo).toList();
   }
 
   private String generateTaskNumber() {

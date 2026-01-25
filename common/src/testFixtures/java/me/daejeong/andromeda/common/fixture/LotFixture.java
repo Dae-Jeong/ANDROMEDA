@@ -23,6 +23,18 @@ public class LotFixture {
         .build();
   }
 
+  /** 두 번째 LOT 엔티티 생성 */
+  public static Lot secondLot(Product product) {
+    return Lot.builder()
+        .product(product)
+        .lotNumber("LOT-20241010-002")
+        .manufactureDate(LocalDate.now().minusDays(20))
+        .expirationDate(LocalDate.now().plusMonths(8))
+        .notes("테스트 LOT 2")
+        .createdBy(1L)
+        .build();
+  }
+
   /** 커스텀 LOT 생성 */
   public static Lot lot(Product product, String lotNumber) {
     return Lot.builder()

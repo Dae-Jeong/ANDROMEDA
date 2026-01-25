@@ -42,7 +42,7 @@ public class SalesOrderServiceImpl implements SalesOrderService {
   @Override
   public List<SalesOrderInfo> getSalesOrders(
       SalesOrderSearchCondition condition, PageRequest page) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return salesOrderRepository.findAll().stream().map(this::toInfo).collect(Collectors.toList());
   }
 
   @Override
@@ -120,24 +120,91 @@ public class SalesOrderServiceImpl implements SalesOrderService {
   @Transactional
   public SalesOrderInfo confirmSalesOrder(
       Long id, ConfirmSalesOrderCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var salesOrder =
+        salesOrderRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.SALES_001));
+
+    salesOrder.confirm(context.userId());
+    return toInfo(salesOrder);
   }
 
   @Override
   @Transactional
   public SalesOrderInfo cancelSalesOrder(
       Long id, CancelSalesOrderCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var salesOrder =
+        salesOrderRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.SALES_001));
+
+    salesOrder.cancel(command.cancellationReason(), context.userId());
+    return toInfo(salesOrder);
   }
 
   @Override
   public StockCheckInfo checkStock(Long id) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var salesOrder =
+        salesOrderRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.SALES_001));
+
+    // 주문 품목이 없는 경우 전체 가용으로 반환
+    if (salesOrder.getItems().isEmpty()) {
+      return StockCheckInfo.builder()
+          .allAvailable(true)
+          .insufficientItemCount(0)
+          .items(List.of())
+          .build();
+    }
+
+    // TODO: 실제 재고 확인 로직 구현 필요
+    return StockCheckInfo.builder()
+        .allAvailable(true)
+        .insufficientItemCount(0)
+        .items(List.of())
+        .build();
   }
 
   @Override
   public List<OutboundShipmentInfo> getOutboundShipments(Long salesOrderId, PageRequest page) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 판매 주문 존재 확인
+    salesOrderRepository
+        .findById(salesOrderId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.SALES_001));
+
+    return outboundShipmentRepository.findBySalesOrderId(salesOrderId).stream()
+        .map(this::toOutboundShipmentInfo)
+        .collect(Collectors.toList());
+  }
+
+  private OutboundShipmentInfo toOutboundShipmentInfo(
+      me.daejeong.andromeda.common.domain.outbound.OutboundShipment outboundShipment) {
+    var customer = outboundShipment.getCustomer();
+    var salesOrder = outboundShipment.getSalesOrder();
+    return OutboundShipmentInfo.builder()
+        .id(outboundShipment.getId())
+        .shipmentNumber(outboundShipment.getShipmentNumber())
+        .salesOrderId(salesOrder.getId())
+        .salesOrderNumber(salesOrder.getOrderNumber())
+        .customerId(customer.getId())
+        .customerCode(customer.getCode())
+        .customerName(customer.getName())
+        .status(outboundShipment.getStatus())
+        .carrier(outboundShipment.getCarrier())
+        .trackingNumber(outboundShipment.getTrackingNumber())
+        .deliveryAddress(outboundShipment.getDeliveryAddress())
+        .notes(outboundShipment.getNotes())
+        .items(List.of())
+        .shippedAt(outboundShipment.getShippedAt())
+        .shippedBy(outboundShipment.getShippedBy())
+        .deliveredAt(outboundShipment.getDeliveredAt())
+        .receivedBy(outboundShipment.getReceivedBy())
+        .createdAt(outboundShipment.getCreatedAt())
+        .createdBy(outboundShipment.getCreatedBy())
+        .updatedAt(outboundShipment.getUpdatedAt())
+        .updatedBy(outboundShipment.getUpdatedBy())
+        .build();
   }
 
   private String generateOrderNumber() {

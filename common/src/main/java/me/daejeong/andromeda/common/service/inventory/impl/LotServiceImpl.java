@@ -37,7 +37,28 @@ public class LotServiceImpl implements LotService {
   @Override
   public List<LotInfo> getLots(
       LotSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 제품 ID로 필터링 조건이 있는 경우
+    if (condition.productId() != null) {
+      return lotRepository.findByProductId(condition.productId()).stream()
+          .map(this::toInfo)
+          .toList();
+    }
+
+    // 전체 조회
+    return lotRepository.findAll().stream()
+        .filter(
+            l -> {
+              if (condition.lotNumber() != null
+                  && !l.getLotNumber().contains(condition.lotNumber())) {
+                return false;
+              }
+              if (condition.active() != null && !condition.active().equals(l.getActive())) {
+                return false;
+              }
+              return true;
+            })
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override
@@ -56,7 +77,7 @@ public class LotServiceImpl implements LotService {
     // 제품 존재 여부 확인
     var product =
         productRepository
-            .findByIdAndDeletedAtIsNull(command.productId())
+            .findByIdAndActiveTrue(command.productId())
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
 
     // LOT 번호 중복 검증
@@ -126,18 +147,98 @@ public class LotServiceImpl implements LotService {
 
   @Override
   public LotInventoryInfo getLotInventory(Long id, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var lot =
+        lotRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_003));
+
+    var inventories = inventoryRepository.findByLotId(id);
+
+    List<LotInventoryInfo.LocationDetail> locations =
+        inventories.stream()
+            .map(
+                inv ->
+                    LotInventoryInfo.LocationDetail.builder()
+                        .inventoryId(inv.getId())
+                        .warehouseId(inv.getLocation().getWarehouse().getId())
+                        .warehouseCode(inv.getLocation().getWarehouse().getCode())
+                        .warehouseName(inv.getLocation().getWarehouse().getName())
+                        .locationId(inv.getLocation().getId())
+                        .locationCode(inv.getLocation().getCode())
+                        .quantity(inv.getQuantity())
+                        .reservedQuantity(inv.getReservedQuantity())
+                        .availableQuantity(inv.getQuantity().subtract(inv.getReservedQuantity()))
+                        .build())
+            .toList();
+
+    var totalQuantity =
+        inventories.stream()
+            .map(me.daejeong.andromeda.common.domain.inventory.Inventory::getQuantity)
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+    var totalReserved =
+        inventories.stream()
+            .map(me.daejeong.andromeda.common.domain.inventory.Inventory::getReservedQuantity)
+            .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+    return LotInventoryInfo.builder()
+        .lotId(lot.getId())
+        .lotNumber(lot.getLotNumber())
+        .productId(lot.getProduct().getId())
+        .productCode(lot.getProduct().getCode())
+        .productName(lot.getProduct().getName())
+        .baseUnitCode(
+            lot.getProduct().getBaseUnit() != null
+                ? lot.getProduct().getBaseUnit().getCode()
+                : null)
+        .manufactureDate(lot.getManufactureDate())
+        .expirationDate(lot.getExpirationDate())
+        .status(lot.getActive() ? "ACTIVE" : "INACTIVE")
+        .totalQuantity(totalQuantity)
+        .totalReservedQuantity(totalReserved)
+        .totalAvailableQuantity(totalQuantity.subtract(totalReserved))
+        .locations(locations)
+        .build();
   }
 
   @Override
   public List<InventoryTransactionInfo> getLotTransactions(
       Long id, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    lotRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_003));
+
+    return inventoryTransactionRepository.findByLotId(id).stream()
+        .map(this::toTransactionInfo)
+        .toList();
+  }
+
+  private InventoryTransactionInfo toTransactionInfo(
+      me.daejeong.andromeda.common.domain.inventory.InventoryTransaction tx) {
+    var location = tx.getLocation();
+    return InventoryTransactionInfo.builder()
+        .id(tx.getId())
+        .productId(tx.getProduct().getId())
+        .productCode(tx.getProduct().getCode())
+        .productName(tx.getProduct().getName())
+        .lotId(tx.getLot() != null ? tx.getLot().getId() : null)
+        .lotNumber(tx.getLot() != null ? tx.getLot().getLotNumber() : null)
+        .locationId(location != null ? location.getId() : null)
+        .locationCode(location != null ? location.getCode() : null)
+        .transactionType(tx.getTransactionType())
+        .quantity(tx.getQuantityChange())
+        .referenceType(tx.getReferenceType())
+        .referenceId(tx.getReferenceId())
+        .reason(tx.getReason())
+        .transactedAt(tx.getTransactionAt())
+        .transactedBy(tx.getCreatedBy())
+        .build();
   }
 
   @Override
   public List<LotInfo> getExpiringSoonLots(PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 30일 이내에 만료되는 LOT 조회
+    var expirationThreshold = java.time.LocalDate.now().plusDays(30);
+    return lotRepository.findByExpirationDateBefore(expirationThreshold).stream()
+        .map(this::toInfo)
+        .toList();
   }
 
   private LotInfo toInfo(Lot lot) {

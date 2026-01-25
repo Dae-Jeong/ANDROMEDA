@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /** 고객 Repository */
 public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
-  /** 삭제되지 않은 고객 조회 */
-  Optional<Customer> findByIdAndDeletedAtIsNull(Long id);
+  /** 활성화된 고객 조회 */
+  Optional<Customer> findByIdAndActiveTrue(Long id);
 
   /** 고객 코드로 조회 */
   Optional<Customer> findByCode(String code);

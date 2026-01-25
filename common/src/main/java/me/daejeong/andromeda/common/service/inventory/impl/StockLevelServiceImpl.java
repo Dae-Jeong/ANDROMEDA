@@ -32,7 +32,32 @@ public class StockLevelServiceImpl implements StockLevelService {
   @Override
   public List<StockLevelInfo> getStockLevels(
       StockLevelSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return stockLevelRepository.findAll().stream()
+        .filter(
+            sl -> {
+              if (condition.productId() != null
+                  && !condition.productId().equals(sl.getProduct().getId())) {
+                return false;
+              }
+              if (condition.locationId() != null
+                  && !condition.locationId().equals(sl.getLocation().getId())) {
+                return false;
+              }
+              if (condition.warehouseId() != null
+                  && !condition.warehouseId().equals(sl.getLocation().getWarehouse().getId())) {
+                return false;
+              }
+              if (condition.reorderStrategy() != null
+                  && !condition.reorderStrategy().equals(sl.getReplenishmentStrategy())) {
+                return false;
+              }
+              if (condition.active() != null && !condition.active().equals(sl.getActive())) {
+                return false;
+              }
+              return true;
+            })
+        .map(this::toInfo)
+        .toList();
   }
 
   @Override
@@ -51,7 +76,7 @@ public class StockLevelServiceImpl implements StockLevelService {
     // 제품 조회
     var product =
         productRepository
-            .findByIdAndDeletedAtIsNull(command.productId())
+            .findByIdAndActiveTrue(command.productId())
             .orElseThrow(() -> new BusinessException(ErrorCode.PRODUCT_001));
 
     // 로케이션 조회
@@ -117,13 +142,19 @@ public class StockLevelServiceImpl implements StockLevelService {
   @Override
   public List<StockLevelHistoryInfo> getStockLevelHistory(
       Long id, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 재고 수준 존재 여부 검증
+    stockLevelRepository
+        .findById(id)
+        .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_016));
+
+    // 현재 이력 테이블이 없으므로 빈 목록 반환
+    return List.of();
   }
 
   @Override
   public List<StockLevelInfo> getReorderNeededStockLevels(
       PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return stockLevelRepository.findReorderNeeded().stream().map(this::toInfo).toList();
   }
 
   private StockLevelInfo toInfo(StockLevel stockLevel) {

@@ -27,6 +27,19 @@ public class ProductFixture {
         .build();
   }
 
+  /** 두 번째 상품 생성 */
+  public static Product secondProduct() {
+    return Product.builder()
+        .code("PROD-002")
+        .name("테스트 상품 2")
+        .description("테스트용 상품 2입니다")
+        .manufacturer("테스트 제조사 2")
+        .origin("일본")
+        .sku("SKU-002")
+        .createdBy(1L)
+        .build();
+  }
+
   /** 카테고리와 단위를 포함한 상품 생성 */
   public static Product product(Category category, Unit baseUnit) {
     return Product.builder()

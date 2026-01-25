@@ -10,8 +10,8 @@ public interface PurchaseSuggestionRepository extends JpaRepository<PurchaseSugg
   /** 상태별 제안 목록 조회 */
   List<PurchaseSuggestion> findByStatus(String status);
 
-  /** 제품과 로케이션으로 PENDING 상태 제안 존재 여부 확인 */
-  boolean existsByProductIdAndLocationIdAndStatus(Long productId, Long locationId, String status);
+  /** 제품과 상태로 제안 존재 여부 확인 */
+  boolean existsByProductIdAndStatus(Long productId, String status);
 
   /** 제품별 제안 목록 조회 */
   List<PurchaseSuggestion> findByProductId(Long productId);

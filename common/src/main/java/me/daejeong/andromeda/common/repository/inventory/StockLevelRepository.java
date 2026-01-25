@@ -29,6 +29,6 @@ public interface StockLevelRepository extends JpaRepository<StockLevel, Long> {
           + "WHERE i.product.id = sl.product.id "
           + "AND i.location.id = sl.location.id "
           + "GROUP BY i.product.id, i.location.id "
-          + "HAVING COALESCE(SUM(i.availableQuantity), 0) <= sl.reorderPoint)")
+          + "HAVING COALESCE(SUM(i.quantity - i.reservedQuantity), 0) <= sl.reorderPoint)")
   List<StockLevel> findReorderNeeded();
 }

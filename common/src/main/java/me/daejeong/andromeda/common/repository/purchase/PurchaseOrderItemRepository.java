@@ -11,8 +11,8 @@ public interface PurchaseOrderItemRepository extends JpaRepository<PurchaseOrder
   List<PurchaseOrderItem> findByPurchaseOrderId(Long purchaseOrderId);
 
   /** 발주서의 특정 제품+단위 품목 존재 여부 확인 */
-  boolean existsByPurchaseOrderIdAndProductIdAndUnitCode(
-      Long purchaseOrderId, Long productId, String unitCode);
+  boolean existsByPurchaseOrderIdAndProductIdAndUnitSnapshot(
+      Long purchaseOrderId, Long productId, String unitSnapshot);
 
   /** 발주서의 품목 삭제 */
   void deleteByPurchaseOrderId(Long purchaseOrderId);

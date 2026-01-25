@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import me.daejeong.andromeda.common.domain.purchase.PurchaseOrder;
 import me.daejeong.andromeda.common.dto.inbound.InboundReceiptInfo;
+import me.daejeong.andromeda.common.dto.inbound.InboundReceiptItemInfo;
 import me.daejeong.andromeda.common.dto.purchase.ApprovePurchaseOrderCommand;
 import me.daejeong.andromeda.common.dto.purchase.CancelPurchaseOrderCommand;
 import me.daejeong.andromeda.common.dto.purchase.CreatePurchaseOrderCommand;
@@ -39,7 +40,8 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
   @Override
   public List<PurchaseOrderInfo> getPurchaseOrders(
       PurchaseOrderSearchCondition condition, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var purchaseOrders = purchaseOrderRepository.findAll();
+    return purchaseOrders.stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -119,27 +121,51 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
   @Transactional
   public PurchaseOrderInfo approvePurchaseOrder(
       Long id, ApprovePurchaseOrderCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var purchaseOrder =
+        purchaseOrderRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_001));
+
+    purchaseOrder.approve(context.userId());
+    return toInfo(purchaseOrder);
   }
 
   @Override
   @Transactional
   public PurchaseOrderInfo rejectPurchaseOrder(
       Long id, RejectPurchaseOrderCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var purchaseOrder =
+        purchaseOrderRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_001));
+
+    purchaseOrder.reject(command.rejectionReason(), context.userId());
+    return toInfo(purchaseOrder);
   }
 
   @Override
   @Transactional
   public PurchaseOrderInfo cancelPurchaseOrder(
       Long id, CancelPurchaseOrderCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var purchaseOrder =
+        purchaseOrderRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_001));
+
+    purchaseOrder.cancel(context.userId());
+    return toInfo(purchaseOrder);
   }
 
   @Override
   public List<InboundReceiptInfo> getInboundReceipts(
       Long purchaseOrderId, PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // 발주서 존재 여부 확인
+    purchaseOrderRepository
+        .findById(purchaseOrderId)
+        .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_001));
+
+    var inboundReceipts = inboundReceiptRepository.findByPurchaseOrderId(purchaseOrderId);
+    return inboundReceipts.stream().map(this::toInboundReceiptInfo).toList();
   }
 
   /** 발주 번호 생성 (PO-yyyyMMdd-HHmmssSSS) */
@@ -192,6 +218,64 @@ public class PurchaseOrderServiceImpl implements PurchaseOrderService {
         .createdBy(purchaseOrder.getCreatedBy())
         .updatedAt(purchaseOrder.getUpdatedAt())
         .updatedBy(purchaseOrder.getUpdatedBy())
+        .build();
+  }
+
+  /** InboundReceipt -> InboundReceiptInfo 변환 */
+  private InboundReceiptInfo toInboundReceiptInfo(
+      me.daejeong.andromeda.common.domain.inbound.InboundReceipt inboundReceipt) {
+    var supplier = inboundReceipt.getSupplier();
+    var purchaseOrder = inboundReceipt.getPurchaseOrder();
+    List<InboundReceiptItemInfo> itemInfos = new ArrayList<>();
+
+    // 품목 정보 변환
+    for (var item : inboundReceipt.getItems()) {
+      var product = item.getProduct();
+      var purchaseOrderItem = item.getPurchaseOrderItem();
+      var lot = item.getLot();
+      var location = item.getLocation();
+
+      itemInfos.add(
+          InboundReceiptItemInfo.builder()
+              .id(item.getId())
+              .purchaseOrderItemId(purchaseOrderItem != null ? purchaseOrderItem.getId() : null)
+              .productId(product.getId())
+              .productCode(product.getCode())
+              .productName(product.getName())
+              .receivedQuantity(item.getReceivedQuantity())
+              .unitSnapshot(item.getUnitSnapshot())
+              .conversionRateSnapshot(item.getConversionRateSnapshot())
+              .acceptedQuantity(item.getAcceptedQuantity())
+              .rejectedQuantity(item.getRejectedQuantity())
+              .baseQuantity(item.getBaseQuantity())
+              .lotId(lot != null ? lot.getId() : null)
+              .lotNumber(item.getLotNumber())
+              .manufactureDate(item.getManufactureDate())
+              .expirationDate(item.getExpirationDate())
+              .locationId(location != null ? location.getId() : null)
+              .locationCode(location != null ? location.getCode() : null)
+              .notes(item.getNotes())
+              .build());
+    }
+
+    return InboundReceiptInfo.builder()
+        .id(inboundReceipt.getId())
+        .receiptNumber(inboundReceipt.getReceiptNumber())
+        .purchaseOrderId(purchaseOrder != null ? purchaseOrder.getId() : null)
+        .purchaseOrderNumber(purchaseOrder != null ? purchaseOrder.getOrderNumber() : null)
+        .supplierId(supplier.getId())
+        .supplierCode(supplier.getCode())
+        .supplierName(supplier.getName())
+        .status(inboundReceipt.getStatus())
+        .receivedDate(inboundReceipt.getReceivedDate())
+        .notes(inboundReceipt.getNotes())
+        .items(itemInfos)
+        .inspectedBy(inboundReceipt.getInspectedBy())
+        .inspectedAt(inboundReceipt.getInspectedAt())
+        .createdAt(inboundReceipt.getCreatedAt())
+        .createdBy(inboundReceipt.getCreatedBy())
+        .updatedAt(inboundReceipt.getUpdatedAt())
+        .updatedBy(inboundReceipt.getUpdatedBy())
         .build();
   }
 }

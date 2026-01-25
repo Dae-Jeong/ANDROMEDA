@@ -2,6 +2,7 @@ package me.daejeong.andromeda.common.service.purchase.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import me.daejeong.andromeda.common.domain.purchase.PurchaseOrder;
 import me.daejeong.andromeda.common.domain.purchase.PurchaseSuggestion;
 import me.daejeong.andromeda.common.dto.purchase.ApprovePurchaseSuggestionCommand;
 import me.daejeong.andromeda.common.dto.purchase.BulkApprovePurchaseSuggestionCommand;
@@ -31,7 +32,7 @@ public class PurchaseSuggestionServiceImpl implements PurchaseSuggestionService 
   @Override
   public List<PurchaseSuggestionInfo> getPurchaseSuggestions(
       PageRequest page, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    return purchaseSuggestionRepository.findAll().stream().map(this::toInfo).toList();
   }
 
   @Override
@@ -48,28 +49,101 @@ public class PurchaseSuggestionServiceImpl implements PurchaseSuggestionService 
   @Transactional
   public List<PurchaseSuggestionInfo> generatePurchaseSuggestions(
       GeneratePurchaseSuggestionCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    // TODO: 재고 분석 기반 자동 발주 제안 생성 로직 구현 예정
+    // 현재는 빈 목록 반환
+    return List.of();
   }
 
   @Override
   @Transactional
   public PurchaseOrderInfo approvePurchaseSuggestion(
       Long id, ApprovePurchaseSuggestionCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var suggestion =
+        purchaseSuggestionRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_006));
+
+    suggestion.approve(context.userId());
+
+    // 발주서 생성 및 연결
+    var purchaseOrder =
+        PurchaseOrder.builder()
+            .orderNumber(generateOrderNumber())
+            .supplier(suggestion.getSupplier())
+            .notes(command != null ? command.approvalNotes() : null)
+            .createdBy(context.userId())
+            .build();
+
+    purchaseOrderRepository.save(purchaseOrder);
+    suggestion.linkPurchaseOrder(purchaseOrder, context.userId());
+
+    return toPurchaseOrderInfo(purchaseOrder);
+  }
+
+  /** 발주 번호 생성 */
+  private String generateOrderNumber() {
+    return "PO-"
+        + java.time.LocalDate.now().toString().replace("-", "")
+        + "-"
+        + System.currentTimeMillis() % 10000;
+  }
+
+  /** PurchaseOrder -> PurchaseOrderInfo 변환 */
+  private PurchaseOrderInfo toPurchaseOrderInfo(PurchaseOrder order) {
+    var supplier = order.getSupplier();
+    return PurchaseOrderInfo.builder()
+        .id(order.getId())
+        .orderNumber(order.getOrderNumber())
+        .supplierId(supplier != null ? supplier.getId() : null)
+        .supplierCode(supplier != null ? supplier.getCode() : null)
+        .supplierName(supplier != null ? supplier.getName() : null)
+        .status(order.getStatus())
+        .expectedDeliveryDate(order.getExpectedDeliveryDate())
+        .actualDeliveryDate(order.getActualDeliveryDate())
+        .totalAmount(order.getTotalAmount())
+        .notes(order.getNotes())
+        .items(List.of())
+        .approvedBy(order.getApprovedBy())
+        .approvedAt(order.getApprovedAt())
+        .createdAt(order.getCreatedAt())
+        .createdBy(order.getCreatedBy())
+        .updatedAt(order.getUpdatedAt())
+        .updatedBy(order.getUpdatedBy())
+        .build();
   }
 
   @Override
   @Transactional
   public PurchaseSuggestionInfo rejectPurchaseSuggestion(
       Long id, RejectPurchaseSuggestionCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    var suggestion =
+        purchaseSuggestionRepository
+            .findById(id)
+            .orElseThrow(() -> new BusinessException(ErrorCode.PURCHASE_006));
+
+    suggestion.reject(context.userId());
+
+    return toInfo(suggestion);
   }
 
   @Override
   @Transactional
   public List<PurchaseOrderInfo> bulkApprovePurchaseSuggestions(
       BulkApprovePurchaseSuggestionCommand command, ServiceContext context) {
-    throw new UnsupportedOperationException("Not implemented yet");
+    if (command == null || command.suggestionIds() == null || command.suggestionIds().isEmpty()) {
+      return List.of();
+    }
+
+    return command.suggestionIds().stream()
+        .map(
+            id ->
+                approvePurchaseSuggestion(
+                    id,
+                    ApprovePurchaseSuggestionCommand.builder()
+                        .approvalNotes(command.approvalNotes())
+                        .build(),
+                    context))
+        .toList();
   }
 
   /** PurchaseSuggestion -> PurchaseSuggestionInfo 변환 */

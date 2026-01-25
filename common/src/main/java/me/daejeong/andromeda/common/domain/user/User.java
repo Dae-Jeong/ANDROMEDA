@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 
 /** 사용자 */
 @Entity
+@Table(name = "users")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {

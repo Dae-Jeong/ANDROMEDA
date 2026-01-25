@@ -12,11 +12,14 @@ public interface InventoryTransactionRepository extends JpaRepository<InventoryT
       String referenceType, Long referenceId);
 
   /** 제품별 거래 내역 조회 */
-  List<InventoryTransaction> findByProductIdOrderByCreatedAtDesc(Long productId);
+  List<InventoryTransaction> findByProductIdOrderByTransactionAtDesc(Long productId);
 
   /** LOT별 거래 내역 조회 */
-  List<InventoryTransaction> findByLotIdOrderByCreatedAtDesc(Long lotId);
+  List<InventoryTransaction> findByLotIdOrderByTransactionAtDesc(Long lotId);
 
   /** 로케이션별 거래 내역 조회 */
-  List<InventoryTransaction> findByLocationIdOrderByCreatedAtDesc(Long locationId);
+  List<InventoryTransaction> findByLocationIdOrderByTransactionAtDesc(Long locationId);
+
+  /** LOT별 거래 내역 조회 (정렬 없음) */
+  List<InventoryTransaction> findByLotId(Long lotId);
 }

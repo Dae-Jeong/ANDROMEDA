@@ -33,7 +33,15 @@ class PermissionServiceImplTest {
     @DisplayName("조회하면")
     class WhenCalled {
 
-      /** Given: 여러 권한이 존재함 When: getPermissions() 호출 Then: 모든 권한 목록 반환 */
+      /**
+       * 권한 전체 조회 - 정상 케이스
+       *
+       * <p>시나리오: 등록된 모든 권한을 조회하면 전체 권한 목록이 반환된다.
+       *
+       * <p>관점: 권한 전체 조회 기본 동작 검증
+       *
+       * <p>Given: 여러 권한이 존재함 When: getPermissions() 호출 Then: 모든 권한 목록 반환
+       */
       @Test
       @DisplayName("모든 권한 목록을 반환한다")
       void returnsAllPermissions() {
@@ -56,7 +64,15 @@ class PermissionServiceImplTest {
     @DisplayName("권한이 없으면")
     class WithNoPermissions {
 
-      /** Given: 등록된 권한이 없음 When: getPermissions() 호출 Then: 빈 목록 반환 */
+      /**
+       * 권한 전체 조회 - 경계 케이스 (빈 목록)
+       *
+       * <p>시나리오: 등록된 권한이 없으면 빈 목록이 반환된다.
+       *
+       * <p>관점: 데이터가 없는 경우의 경계 조건 검증
+       *
+       * <p>Given: 등록된 권한이 없음 When: getPermissions() 호출 Then: 빈 목록 반환
+       */
       @Test
       @DisplayName("빈 목록을 반환한다")
       void returnsEmptyList() {
@@ -83,8 +99,14 @@ class PermissionServiceImplTest {
     class WithExistingCategory {
 
       /**
-       * Given: USER 카테고리에 여러 권한이 존재함 When: getPermissionsByDomain("USER") 호출 Then: 해당 카테고리의 권한 목록
-       * 반환
+       * 카테고리별 권한 조회 - 정상 케이스
+       *
+       * <p>시나리오: 특정 카테고리로 권한 조회 시 해당 카테고리의 권한 목록이 반환된다.
+       *
+       * <p>관점: 카테고리 필터링 기반 권한 조회 기본 동작 검증
+       *
+       * <p>Given: USER 카테고리에 여러 권한이 존재함 When: getPermissionsByDomain("USER") 호출 Then: 해당 카테고리의 권한
+       * 목록 반환
        */
       @Test
       @DisplayName("해당 카테고리의 권한 목록을 반환한다")
@@ -106,7 +128,15 @@ class PermissionServiceImplTest {
     @DisplayName("존재하지 않는 카테고리로 조회하면")
     class WithNonExistingCategory {
 
-      /** Given: UNKNOWN 카테고리에 권한이 없음 When: getPermissionsByDomain("UNKNOWN") 호출 Then: 빈 목록 반환 */
+      /**
+       * 카테고리별 권한 조회 - 경계 케이스 (빈 목록)
+       *
+       * <p>시나리오: 존재하지 않는 카테고리로 조회하면 빈 목록이 반환된다.
+       *
+       * <p>관점: 존재하지 않는 카테고리 조회 시 예외 대신 빈 목록 반환 검증
+       *
+       * <p>Given: UNKNOWN 카테고리에 권한이 없음 When: getPermissionsByDomain("UNKNOWN") 호출 Then: 빈 목록 반환
+       */
       @Test
       @DisplayName("빈 목록을 반환한다")
       void returnsEmptyList() {

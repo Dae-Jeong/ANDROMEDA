@@ -15,11 +15,11 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
   boolean existsByCode(String code);
 
   /** 상위 카테고리로 하위 카테고리 조회 */
-  List<Category> findByParentId(Long parentId);
+  List<Category> findByParentCategoryId(Long parentCategoryId);
 
   /** 최상위 카테고리 조회 */
-  List<Category> findByParentIsNull();
+  List<Category> findByParentCategoryIsNull();
 
   /** 하위 카테고리 존재 여부 확인 */
-  boolean existsByParentId(Long parentId);
+  boolean existsByParentCategoryId(Long parentCategoryId);
 }
